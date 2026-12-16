@@ -29,7 +29,7 @@ import { floorAt } from "./floor.js";
 import { isPlainWall, blocksSightFrom } from "./see-under.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import * as murals from "./compat/murals.js";
-import { leanReach, leanToward } from "./lean.js";
+import { leanReach, eyeLeanPoint, vantageFor } from "./lean.js";
 import { revealTexture } from "./token-reveal.js";
 import { quality, simplify, QUALITY } from "./quality.js";
 import { EPS, shadowBand, stripQuad, segmentDistance, farthestCorner, hiddenBehind } from "./geometry.js";
@@ -99,7 +99,8 @@ export function sourceInfo(visionSource) {
       : collection?.values?.() ?? [];
   } catch (err) { log(`strips: no edges for ${token.id}: ${err?.message ?? err}`); }
   const overhead = [];
-  const lean = leanReach(token);   // px toward each low wall (lean.js)
+  const lean = leanReach(token);   // px the token can lean (lean.js)
+  const leanWalls = [];            // walls with no strip of ours that still count for the lean
   const doorIds = new Set(), covered = [];
   const mode = los.config?.edgeDirectionMode;
   for (const e of candidates) {
@@ -123,10 +124,18 @@ export function sourceInfo(visionSource) {
       // lintel below it hides the floor up to the sill.)
       const floor = floorAt({ edge: e, origin: o, source: visionSource });
       const band = shadowBand(eye, floor, piece.bottom, piece.top);   // only for an eye above its top
-      if (band) walls.push({ ...seg, floor, ...band, v: leanToward(o, seg.a, seg.b, lean) });
+      if (band) walls.push({ ...seg, floor, ...band });
       continue;
     }
-    if (!isPlainWall(e, o, los.config?.externalRadius ?? 0) || facesAway(e, o, mode)) continue;
+    if (!isPlainWall(e, o, los.config?.externalRadius ?? 0) || facesAway(e, o, mode)) {
+      // A mural wall below the eye: no strip of Wall Profile's, but it counts for the lean.
+      const wallId = e.object?.id;
+      if (wallId && lean > 0 && murals.castsEyeShadow(wallId)) {
+        const { top } = getWallBounds(e.object);
+        if (Number.isFinite(top) && top < eye) leanWalls.push({ a: { x: e.a.x, y: e.a.y }, b: { x: e.b.x, y: e.b.y } });
+      }
+      continue;
+    }
     const { bottom, top } = getWallBounds(e.object);
     // Raised above the eye: Wall Height lets sight pass under it, but
     // something floating behind it can still be wholly hidden (token test only).
@@ -136,9 +145,12 @@ export function sourceInfo(visionSource) {
     const band = shadowBand(eye, floor, bottom, top);
     if (!band) continue;
     const a = { x: e.a.x, y: e.a.y }, b = { x: e.b.x, y: e.b.y };
-    walls.push({ id: e.id, a, b, bottom, top, floor, ...band, v: leanToward(o, a, b, lean) });
+    walls.push({ id: e.id, a, b, bottom, top, floor, ...band });
   }
-  const info = { o: { x: o.x, y: o.y }, eye, doors: doorGeneration, doorIds: [...doorIds], covered: coveredKey(doorIds, visionSource), walls, overhead, reach: bounds ? farthestCorner(o, bounds) : Infinity };
+  // One lean point for this eye (lean.js), every wall seen from it.
+  const leanAt = eyeLeanPoint(o, [...walls, ...leanWalls], lean);
+  for (const w of walls) w.v = vantageFor(o, leanAt, w.a, w.b);
+  const info = { o: { x: o.x, y: o.y }, eye, doors: doorGeneration, doorIds: [...doorIds], covered: coveredKey(doorIds, visionSource), walls, overhead, lean: leanAt, reach: bounds ? farthestCorner(o, bounds) : Infinity };
   infoByLos.set(los, info);
   if (debugOn() && token.controlled) {
     // One line per change: the walls see-under pushed in this line of sight,
@@ -148,6 +160,16 @@ export function sourceInfo(visionSource) {
     log(`${token.name} eye=${eye} pushed ${traceChanges(`push:${token.id}`, pushed)} | strips ${traceChanges(`strips:${token.id}`, strips)}`);
   }
   return info;
+}
+
+// The eye's one lean point for a vision source (api.leanPoint with no wall):
+// from its strips' info when heights apply, else its centre.
+export function eyeLean(visionSource) {
+  let info = null;
+  try { info = sourceInfo(visionSource); } catch { info = null; }
+  if (info?.lean) return { x: info.lean.x, y: info.lean.y };
+  const o = visionSource?.los?.origin ?? { x: visionSource?.x, y: visionSource?.y };
+  return Number.isFinite(o?.x) && Number.isFinite(o?.y) ? { x: o.x, y: o.y } : null;
 }
 
 // The strips as flat quads, each cut short where it runs past everything the

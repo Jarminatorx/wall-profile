@@ -14,6 +14,11 @@
 - `api.heightsProvider()`: who gives walls their heights.
 - Slow Doors and Penumbra need their `compat/wall-height.js` to accept Enhanced Wall Height 0.7 as a height provider; without that they ignore the heights once Wall Height is gone.
 
+## 0.6.5
+- One lean point per eye. 0.6.0 leaned toward each low wall separately, so two walls meeting at a corner were seen from two different points and their shadows overlapped at the corner (found by Wall Murals next to a plain wall). Now each token's eye leans to one point per frame, blended from the lean toward each low wall in range (nearer walls count more), and every wall is seen from it. Walls on opposite sides pull against each other.
+- Mural walls that cast Murals' eye shadow count toward that point, if Murals has `api.castsEyeShadow(wallId)`.
+- `api.leanPoint(visionSource)` with no wall gives that point; with a wall it still gives the per-wall point.
+
 ## 0.6.4
 - `api.leanFade(visionSource, a, b)`: how much of the lean that source has at wall a-b, 0..1 (1 at the wall, 0 at Lean Range and beyond or with Lean off; smoothstep between). `api.leanSettings()`: `{ on, inset, range }` in scene units. For Wall Murals, so its eye size fades exactly as EWH's lean does. Nothing else changed.
 

@@ -16,7 +16,7 @@ import * as wallHeight from "./compat/wall-height.js";
 import * as atv from "./compat/tokenvisibility.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import { identifyEdgesWrapper, seeUnder, sweepEye } from "./see-under.js";
-import { refreshVisibilityWrapper, testLOSWrapper, sourceInfo, tokenHidden, clearSilhouettes, measureStrips, doorsMoved } from "./shadow-strips.js";
+import { refreshVisibilityWrapper, testLOSWrapper, sourceInfo, eyeLean, tokenHidden, clearSilhouettes, measureStrips, doorsMoved } from "./shadow-strips.js";
 import { pushFactor } from "./geometry.js";
 import { floorAt } from "./floor.js";
 import { vantage, leanShare, leanSettings, DEFAULT_INSET, DEFAULT_RANGE } from "./lean.js";
@@ -210,7 +210,9 @@ Hooks.once("init", () => {
     // Lean: where a vision source looks over a low wall's segment a-b from
     // ({x, y}; its centre when Lean is off). Wall Murals and others can
     // cast their eye shadow from the same point.
-    leanPoint: (visionSource, a, b) => vantage(visionSource, a, b),
+    // With no wall (0.6.5): the eye's one lean point this frame, which Wall Profile
+    // sees every wall from (its centre when Lean is off or nothing is near).
+    leanPoint: (visionSource, a, b) => (a && b) ? vantage(visionSource, a, b) : eyeLean(visionSource),
     // The lean's fade for that source and wall, 0..1 (1 = full lean at the
     // wall, 0 at Lean Range or with Lean off; smoothstep between), and the
     // lean's settings { on, inset, range } in scene units.

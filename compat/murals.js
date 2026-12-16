@@ -20,3 +20,13 @@ export function coversDoorSight(wallId, visionSource) {
   if (typeof fn !== "function") return false;
   try { return fn(wallId, visionSource) === true; } catch { return false; }
 }
+
+// 0.6.5: whether a wall's mural casts the eye shadow for sight (Murals'
+// api.castsEyeShadow(wall), if it has one): such a wall counts toward the
+// eye's lean point like a low plain wall, so Murals and Wall Profile lean together.
+export function castsEyeShadow(wallId) {
+  if (!wallId || !isActive()) return false;
+  const fn = game.modules.get(MURALS_ID)?.api?.castsEyeShadow;
+  if (typeof fn !== "function") return false;
+  try { return fn(wallId) === true; } catch { return false; }
+}

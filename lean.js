@@ -85,3 +85,45 @@ export function leanShare(visionSource, a, b) {
 export function leanSettings() {
   return { on: leanOn(), inset: leanInset(), range: leanRange() };
 }
+
+// One lean point per eye (0.6.5). A head leans to one place and sees every
+// wall from there, so walls that meet at a corner line up. The point blends
+// the lean toward each low wall in range: each wall's own (faded) lean,
+// weighted by the square of its fade, so the nearest walls lead and the
+// point moves smoothly as the token walks. Walls on opposite sides pull
+// against each other (a token between two low walls leans to neither).
+// segs: [{ a, b }] the low walls that lean counts for.
+export function eyeLeanPoint(o, segs, reach) {
+  if (!(reach > 0) || !segs?.length) return { x: o.x, y: o.y };
+  let sx = 0, sy = 0, sw = 0;
+  for (const { a, b } of segs) {
+    const f = leanFade(segmentDistance(o, a, b));
+    if (!(f > 0)) continue;
+    const p = leanPoint(o, a, b, reach * f);
+    const w = f * f;
+    sx += w * (p.x - o.x); sy += w * (p.y - o.y); sw += w;
+  }
+  if (!(sw > 0)) return { x: o.x, y: o.y };
+  return { x: o.x + sx / sw, y: o.y + sy / sw };
+}
+
+// The eye's lean point as seen by wall a-b: the same point, unless the lean
+// would put it past that wall (a wall through the token's own square), when
+// it stops 1 px short of the wall along the way.
+export function vantageFor(o, v, a, b) {
+  const t = crossingShare(o, v, a, b);
+  if (t === null) return v;
+  const len = Math.hypot(v.x - o.x, v.y - o.y);
+  const s = len > 0 ? Math.max(0, t - 1 / len) : 0;
+  return { x: o.x + (v.x - o.x) * s, y: o.y + (v.y - o.y) * s };
+}
+
+// Where along o→v (0..1) it crosses segment a-b, or null.
+function crossingShare(o, v, a, b) {
+  const rx = v.x - o.x, ry = v.y - o.y, sx = b.x - a.x, sy = b.y - a.y;
+  const den = rx * sy - ry * sx;
+  if (Math.abs(den) < 1e-12) return null;
+  const qx = a.x - o.x, qy = a.y - o.y;
+  const t = (qx * sy - qy * sx) / den, u = (qx * ry - qy * rx) / den;
+  return t > 0 && t <= 1 && u >= 0 && u <= 1 ? t : null;
+}
