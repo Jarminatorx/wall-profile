@@ -17,7 +17,7 @@ ok(typeof hooks.renderWallConfig?.[0] === "function" && registered.find(r => r.k
 ok(typeof hooks.renderSettingsConfig?.[0] === "function", "Game Settings rows through the panel kit");
 ok(typeof hooks.refreshWall?.[0] === "function", "refreshWall hook for the window copy's label");
 ok(registered.find(r => r.key === "debug")?.cfg.scope === "client", "client debug setting");
-ok(registered.every(r => r.cfg.name.startsWith("ENHANCEDWALLHEIGHT.")), "setting names from lang/en.json");
+ok(registered.every(r => r.cfg.config === false || r.cfg.name.startsWith("ENHANCEDWALLHEIGHT.")), "setting names from lang/en.json");
 const targets = wrappers.map(w => w.target).join();
 ok(targets === "foundry.applications.sheets.WallConfig.prototype._createPreview,foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._identifyEdges,foundry.canvas.groups.CanvasVisibility.prototype.refreshVisibility,foundry.canvas.perception.DetectionMode.prototype._testLOS", `WRAPPERs on _identifyEdges, refreshVisibility, WallConfig#_createPreview, _testLOS (${targets})`);
 ok(wrappers.every(w => w.id === "enhanced-wall-height" && (w.type === "WRAPPER" || (w.type === "MIXED" && w.target.endsWith("_createPreview")))), "WRAPPERs (they always call through); MIXED only on the wall window's preview");
@@ -27,14 +27,33 @@ ok(typeof api?.floorAt === "function" && api.floorAt({ level: { elevation: { bas
 ok(typeof api?.leanPoint === "function", "leanPoint on the API");
 ok(typeof api?.leanFade === "function" && typeof api?.leanSettings === "function", "leanFade and leanSettings on the API");
 hooks.ready.forEach(f => f());
-ok(warned.length === 0, "no warning with Wall Height and libWrapper");
+ok(warned.length === 1 && warned[0] === "ENHANCEDWALLHEIGHT.Warnings.WallHeightRedundant", "Wall Height active: the GM is told to disable it");
+ok(!registered.some(r => r.key === "wallLabels") && !wrappers.some(w => w.target.endsWith("_testEdgeInclusion")), "Wall Height active: no built-in heights");
 // With Alternative Token Visibility active, token visibility is left to it.
 wrappers.length = 0; mods.get("tokenvisibility").active = true;
 hooks.init.forEach(f => f());
 ok(!wrappers.some(w => w.target.endsWith("_testLOS")) && wrappers.some(w => w.target.endsWith("refreshVisibility")), "ATV active: no _testLOS wrapper, strips still drawn");
 const lang = JSON.parse((await import("node:fs")).readFileSync(new URL("../lang/en.json", import.meta.url)));
-for (const key of ["Settings.Enabled.Name", "Settings.Enabled.Hint", "Settings.Debug.Name", "Settings.Debug.Hint", "Settings.LiveWallPoints.Name", "Settings.LeanRange.Name", "Settings.EyeFromDepth.Name", "Settings.Lean.Name", "Settings.LeanInset.Name", "Settings.ScrollHeights.Name", "Settings.ScrollHeights.Hint", "Settings.Outlines.All", "Settings.ApplyImmediately.Name", "Settings.ApplyImmediately.Hint", "Settings.LiveWallPoints.Hint", "Warnings.NoLibWrapper", "Warnings.NoWallHeight"])
+for (const key of ["Settings.Enabled.Name", "Settings.Enabled.Hint", "Settings.Debug.Name", "Settings.Debug.Hint", "Settings.LiveWallPoints.Name", "Settings.LeanRange.Name", "Settings.EyeFromDepth.Name", "Settings.Lean.Name", "Settings.LeanInset.Name", "Settings.ScrollHeights.Name", "Settings.ScrollHeights.Hint", "Settings.Outlines.All", "Settings.ApplyImmediately.Name", "Settings.ApplyImmediately.Hint", "Settings.LiveWallPoints.Hint", "Warnings.NoLibWrapper", "Warnings.WallHeightRedundant", "Warnings.NoHeights", "Heights.WallTop", "Heights.TokenHeightHint", "Settings.WallLabels.Name", "Settings.TokenHeightMultiplier.Hint", "Settings.AdvancedLighting.Name"])
   ok(key.split(".").reduce((o, k) => o?.[k], lang.ENHANCEDWALLHEIGHT), `lang has ${key}`);
+// Without Wall Height: heights built in, its settings and the line-of-sight filter registered, no notice.
+{
+  mods.get("wall-height").active = false;
+  mods.get("tokenvisibility").active = false;
+  registered.length = 0; wrappers.length = 0; warned.length = 0;
+  hooks.init.forEach(f => f());
+  const keys = registered.map(r => r.key);
+  ok(["wallLabels", "autoTokenHeight", "defaultTokenHeight", "tokenHeightMultiplier", "advancedLighting", "heightsImported"].every(k => keys.includes(k)), "height settings registered");
+  ok(registered.every(r => r.cfg.config === false || r.cfg.name.startsWith("ENHANCEDWALLHEIGHT.")), "height setting names from lang/en.json");
+  ok(wrappers.some(w => w.target.endsWith("_testEdgeInclusion")) && globalThis.WallHeight?.provider === "enhanced-wall-height", "built-in heights installed");
+  ok(mods.get("enhanced-wall-height").api.heightsProvider() === "enhanced-wall-height", "api.heightsProvider()");
+  ok(typeof hooks.renderWallConfig?.length === "number" && hooks.renderSceneConfig?.length === 1, "height fields hooked into the windows");
+  game.settings.storage = new Map([["world", { getSetting: () => undefined }]]);
+  game.settings.set = async () => {};
+  hooks.ready.forEach(f => f());
+  ok(warned.length === 0, "no dependency notice");
+  mods.get("wall-height").active = true;
+}
 console.warn = origWarn;
 // The settings cache: kept while running, cleared by any setting's onChange
 {

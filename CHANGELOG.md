@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+- **Wall Height no longer needed.** Wall Height stopped at Foundry 13 and is no longer supported. Enhanced Wall Height now gives walls and tokens their heights itself: Wall top and bottom in the wall's window, Token height in the token's, Advanced lighting and Range top in a light's or sound's, Advanced vision in the scene's, the numbers along walls on the walls layer, door controls only around the controlled token's eye. It reads and writes Wall Height's data (`flags["wall-height"]`) and installs `globalThis.WallHeight` with the same calls, so existing scenes and modules written for Wall Height carry on.
+- New world settings, carried across once from Wall Height's: Show Wall Heights, Automatic Token Height, Default Token Height, Token Height Multiplier, Advanced Lighting Everywhere.
+- With Wall Height still active, its heights are used and the GM is told to disable it.
+- Two changes from Wall Height's behaviour. With Advanced Lighting Everywhere off and no token controlled, a light or sound uses its own range, so walls with a height stop it (Wall Height let it through them). An animated door's art is hidden only when the door lies outside the controlled token's height; elsewhere Foundry draws it, dimmed under fog (Wall Height hid it whenever the door control was out of sight).
+- libWrapper is now required. If this Foundry version lacks what the heights need, the GM is told so and walls have no heights.
+- `api.heightsProvider()`: who gives walls their heights.
+- Slow Doors and Penumbra need their `compat/wall-height.js` to accept Enhanced Wall Height 0.7 as a height provider; without that they ignore the heights once Wall Height is gone.
+
 ## 0.6.4
 - `api.leanFade(visionSource, a, b)`: how much of the lean that source has at wall a-b, 0..1 (1 at the wall, 0 at Lean Range and beyond or with Lean off; smoothstep between). `api.leanSettings()`: `{ on, inset, range }` in scene units. For Wall Murals, so its eye size fades exactly as EWH's lean does. Nothing else changed.
 

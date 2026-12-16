@@ -15,10 +15,17 @@
 //   - all of it only while the scene's flags["wall-height"].advancedVision
 //     (default true)
 
+//
+// Since 0.7 the same rules also come from this module's own heights.js when
+// Wall Height isn't active: same flags, same globalThis.WallHeight helpers.
+
+import { builtInActive } from "../heights.js";
+
 const WALL_HEIGHT_ID = "wall-height";
 
+// Whether walls have heights here: Wall Height itself, or the built-in copy.
 export function isActive() {
-  return game.modules.get(WALL_HEIGHT_ID)?.active === true;
+  return game.modules.get(WALL_HEIGHT_ID)?.active === true || builtInActive();
 }
 
 // { bottom, top } for a WallDocument, as Wall Height sees it.
@@ -80,7 +87,7 @@ export function topOf(token) {
   return eyeOf(token);
 }
 
-// Whether Wall Height writes "top / bottom" on walls (its client setting
+// Whether Wall Height writes "top / bottom" on walls (its world setting
 // "enableWallText", cached as WallHeight._enableWallText).
 export function labelsOn() {
   const cached = globalThis.WallHeight?._enableWallText;

@@ -3,7 +3,7 @@
     "Settings": {
       "Enabled": {
         "Name": "Enhanced Wall Height",
-        "Hint": "Vision follows wall heights the way real walls do: a token sees the floor beyond under a raised wall, and the floor just behind a wall lower than its eye is hidden (like fog). Only where Wall Height applies heights (the scene's Advanced Vision on). Off: Wall Height's own vision.",
+        "Hint": "Vision follows wall heights the way real walls do: a token sees the floor beyond under a raised wall, and the floor just behind a wall lower than its eye is hidden (like fog). Only in scenes with Advanced Vision on. Off: walls simply block a token whose eye is between their bottom and top.",
         "Short": "Height-aware vision"
       },
       "Quality": {
@@ -29,7 +29,7 @@
       },
       "LiveWallPoints": {
         "Name": "Live Wall Points",
-        "Hint": "With a wall's configuration window open, the wall stays on the canvas: drag its points and see Wall Height's numbers on it. Changes in the window show once saved (Update Wall). Off: Foundry's preview copy, which shows the window's changes before saving, with Wall Height's numbers on it. This client only; takes effect the next time a wall's window opens.",
+        "Hint": "With a wall's configuration window open, the wall stays on the canvas: drag its points and see its heights on it. Changes in the window show once saved (Update Wall). Off: Foundry's preview copy, which shows the window's changes before saving, with the heights on it. This client only; takes effect the next time a wall's window opens.",
         "Short": "Drag points with the window open"
       },
       "ApplyImmediately": {
@@ -60,12 +60,53 @@
       "EyeFromDepth": {
         "Name": "Eye Height From Token Depth",
         "Short": "Token Z size sets its eye height",
-        "Hint": "A token's eye height follows its Z size (Size, Z in the token's settings) instead of its X / Y size: Z 2 puts the eye just under 10 ft, Z 0.5 about 2.2 ft (Wall Height's 0.89 of the height). Only while Wall Height's automatic token height is on and the token has no Token Height of its own; with Wall Height's fixed height, Z multiplies it. Every module that reads the eye height follows."
+        "Hint": "A token's eye height follows its Z size (Size, Z in the token's settings) instead of its X / Y size: Z 2 puts the eye just under 10 ft, Z 0.5 about 2.2 ft (0.89 of the height, the Token Height Multiplier). Only while Automatic Token Height is on and the token has no Token Height of its own; with Default Token Height, Z multiplies it. Every module that reads the eye height follows."
+      },
+      "WallLabels": {
+        "Name": "Show Wall Heights",
+        "Short": "Top / bottom written on walls",
+        "Hint": "On the walls layer, write each wall's top and bottom along it (\"10 / 0\"; Inf for no limit). Only on walls with a height, in scenes with Advanced Vision on."
+      },
+      "AutoTokenHeight": {
+        "Name": "Automatic Token Height",
+        "Short": "Eye height from token size",
+        "Hint": "A token's eye height follows its size: Token Height Multiplier × the grid distance × its size (its Z size with Eye Height From Token Depth). Off: every token uses Default Token Height. A token's own Token Height always wins."
+      },
+      "DefaultTokenHeight": {
+        "Name": "Default Token Height",
+        "Short": "Eye height with automatic off",
+        "Hint": "The eye height, in scene units, of a token without a Token Height of its own while Automatic Token Height is off. 6 by default."
+      },
+      "TokenHeightMultiplier": {
+        "Name": "Token Height Multiplier",
+        "Short": "Eye height per grid space of size",
+        "Hint": "With Automatic Token Height on, a token's eye sits this many grid distances up per grid space of size: 0.89 puts a size 1 token's eye at about 4.5 ft on a 5 ft grid."
+      },
+      "AdvancedLighting": {
+        "Name": "Advanced Lighting Everywhere",
+        "Short": "Lights use their own height range",
+        "Hint": "Every light and sound is stopped by walls according to its own elevation and Range Top. Off: only lights and sounds with Advanced Lighting ticked do; the rest follow the eye of the token you control, and use their own range while you control none."
       }
     },
     "Warnings": {
-      "NoLibWrapper": "Enhanced Wall Height needs libWrapper to change vision. Without it, vision is Wall Height's own.",
-      "NoWallHeight": "Enhanced Wall Height works on top of Wall Height, which isn't active. Without it, vision is Foundry's own."
+      "NoLibWrapper": "Enhanced Wall Height needs libWrapper. Without it, walls have no heights and vision is Foundry's own.",
+      "WallHeightRedundant": "Enhanced Wall Height includes Wall Height's features. Disable Wall Height: the walls keep their heights.",
+      "NoHeights": "Enhanced Wall Height can't give walls heights in this Foundry version. Walls block at every height and vision is Foundry's own."
+    },
+    "Heights": {
+      "Legend": "Heights",
+      "WallTop": "Wall top",
+      "WallBottom": "Wall bottom",
+      "TokenHeight": "Token height",
+      "TokenHeightHint": "Eye height {height} above the token's elevation, at {eye}.",
+      "Automatic": "Automatic",
+      "AdvancedLighting": "Advanced lighting",
+      "AdvancedLightingHint": "Walls stop this light or sound according to its own elevation and range top, instead of the eye of the token you control.",
+      "AdvancedLightingGlobal": "On for every light and sound in Enhanced Wall Height's settings.",
+      "RangeTop": "Range top",
+      "AdvancedVision": "Advanced vision",
+      "AdvancedVisionHint": "Walls with a top or bottom block sight, light and movement only within their height.",
+      "Distance": "distance"
     }
   }
 }

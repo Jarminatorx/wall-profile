@@ -1,7 +1,8 @@
 // Enhanced Wall Height — vision that respects wall heights the way real
-// walls do, on top of Wall Height. Heights apply only where Wall Height
-// applies them (active, scene Advanced Vision on); otherwise Foundry's own
-// behaviour, untouched.
+// walls do. Walls get their heights from Wall Height when it is active, and
+// otherwise from this module's own copy of it (heights.js, 0.7). Heights
+// apply only where the scene's Advanced Vision is on; otherwise Foundry's
+// own behaviour, untouched.
 //
 // 0.1: (1) seeing under raised walls (see-under.js).
 // 0.2: (2) shadow strips behind walls lower than the eye (shadow-strips.js).
@@ -24,6 +25,8 @@ import { installOverlay, drawOverlay } from "./overlay.js";
 import { createPreviewWrapper, labelPreview, watchChanges } from "./wall-config.js";
 import { installWallScroll } from "./wall-scroll.js";
 import { kit } from "./panel.js";
+import { installHeights, registerHeightSettings, importWallHeightSettings, wallHeightModuleActive, builtInActive } from "./heights.js";
+import { installHeightConfig } from "./height-config.js";
 
 let seeUnderAvailable = false, stripsAvailable = false, tokenHidingAvailable = false;
 
@@ -149,7 +152,10 @@ Hooks.once("init", () => {
     default: true,
     onChange: () => eyesChanged()
   });
+  // Wall Height's own settings stand in while it is active.
+  if (!wallHeightModuleActive()) registerHeightSettings(register);
   startSettingsCache();
+  if (installHeights()) installHeightConfig();
   installOverlay();
   installTokenHeight();
   installWallScroll();
@@ -192,8 +198,10 @@ Hooks.once("init", () => {
 
   const module = game.modules.get(MODULE_ID);
   if (module) module.api = {
-    // Whether height-aware sight is on in this scene (Wall Height active, Advanced Vision on, this module enabled).
+    // Whether height-aware sight is on in this scene (heights available, Advanced Vision on, this module enabled).
     heightsApply: (scene) => wallHeight.heightsApply(scene),
+    // Who gives walls their heights: "enhanced-wall-height" (built in), "wall-height", or null.
+    heightsProvider: () => (builtInActive() ? "enhanced-wall-height" : wallHeightModuleActive() ? "wall-height" : null),
     // k = (eye - floor) / (eye - h): how far past a wall's edge a line of sight over or under it meets the floor.
     pushFactor,
     // The ground height behind a wall for a line of sight (Wall Murals and
@@ -222,13 +230,16 @@ Hooks.once("init", () => {
     // Benchmarks: a vision source's strips worked out fresh at a quality ("high", "medium", "low").
     measureStrips
   };
-  log(`init complete, see-under ${seeUnderAvailable ? "on" : "off"}, strips ${stripsAvailable ? "on" : "off"}, live wall points ${livePoints ? "on" : "off"}, token hiding ${tokenHidingAvailable ? "on" : atv.isActive() ? "left to Alternative Token Visibility" : "off"}`);
+  log(`init complete, heights ${builtInActive() ? "built in" : wallHeightModuleActive() ? "from Wall Height" : "off"}, see-under ${seeUnderAvailable ? "on" : "off"}, strips ${stripsAvailable ? "on" : "off"}, live wall points ${livePoints ? "on" : "off"}, token hiding ${tokenHidingAvailable ? "on" : atv.isActive() ? "left to Alternative Token Visibility" : "off"}`);
 });
 
-// One warning for a missing soft dependency: console for everyone, a
-// notification for the GM (who can install it).
+// One message about dependencies: console for everyone, a notification for
+// the GM (who can install or disable modules).
 Hooks.once("ready", () => {
-  const key = !libWrapperCompat.isActive() ? "NoLibWrapper" : !wallHeight.isActive() ? "NoWallHeight" : null;
+  if (builtInActive()) importWallHeightSettings().catch(err => log(`settings import: ${err?.message ?? err}`));
+  const key = !libWrapperCompat.isActive() ? "NoLibWrapper"
+    : wallHeightModuleActive() ? "WallHeightRedundant"
+    : !builtInActive() ? "NoHeights" : null;
   if (!key) return;
   const message = game.i18n.localize(`ENHANCEDWALLHEIGHT.Warnings.${key}`);
   console.warn(`${MODULE_ID} | ${message}`);
