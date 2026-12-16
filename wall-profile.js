@@ -8,188 +8,58 @@
 // 0.3: floors at the scene level's base,
 //      tokens seen over a wall drawn above the fog, the outline view (overlay.js).
 
-import { MODULE_ID, log, clearSettingsCache, startSettingsCache } from "./const.js";
-import * as libWrapperCompat from "./compat/lib-wrapper.js";
+import { MODULE_ID, log, startSettingsCache } from "./const.js";
+import { wrap } from "./compat/lib-wrapper.js";
+import { registerSettings } from "./settings.js";
 import * as atv from "./compat/tokenvisibility.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import { identifyEdgesWrapper } from "./see-under.js";
 import { refreshVisibilityWrapper, testLOSWrapper, clearSilhouettes, doorsMoved } from "./shadow-strips.js";
-import { DEFAULT_INSET, DEFAULT_RANGE } from "./lean.js";
 import { installOverlay, drawOverlay } from "./overlay.js";
 import { createPreviewWrapper, labelPreview, watchChanges } from "./wall-config.js";
 import { installWallScroll } from "./wall-scroll.js";
-import { installHeights, registerHeightSettings, schedulePerceptionUpdate } from "./sight-wrappers.js";
+import { installHeights, refreshPerception, refreshWalls } from "./sight-wrappers.js";
 import { installHeightConfig, rootOf } from "./height-config.js";
 import { makeApi } from "./api.js";
 
-let seeUnderAvailable = false, stripsAvailable = false, tokenHidingAvailable = false;
+const REFRESHERS = {
+  redraw: () => refreshPerception("redraw"),
+  sight: () => refreshPerception("sight"),
+  all: () => refreshPerception("all"),
+  walls: () => refreshWalls(),
+  overlay: () => drawOverlay()
+};
 
-// Sight polygons must be swept again for a change to show.
-function refreshVision() {
-  // initializeVision rebuilds every vision source's line-of-sight sweep (and so
-  // the strips, cached on it); refreshVision redraws the vision mask with them.
-  if (globalThis.canvas?.ready) canvas.perception.update({ initializeVision: true, refreshVision: true });
-}
-
-// Every setting clears the settings cache (const.js) before its own onChange.
-function register(key, config) {
-  game.settings.register(MODULE_ID, key, { ...config, onChange: (...args) => { clearSettingsCache(); config.onChange?.(...args); } });
+// The wall window's preview: where V14 keeps it, the registered sheet's own last.
+function wrapWallPreview() {
+  const sheetKey = Object.keys(CONFIG.Wall.sheetClasses.base ?? {})[0];
+  const candidates = [
+    ["foundry.applications.sheets.WallConfig.prototype._createPreview", () => foundry.applications.sheets.WallConfig?.prototype._createPreview],
+    ["foundry.applications.sheets.PlaceableConfig.prototype._createPreview", () => foundry.applications.sheets.PlaceableConfig?.prototype._createPreview],
+    [`CONFIG.Wall.sheetClasses.base["${sheetKey}"].cls.prototype._createPreview`, () => sheetKey && CONFIG.Wall.sheetClasses.base[sheetKey]?.cls?.prototype._createPreview]
+  ];
+  for (const [target, find] of candidates) {
+    if (typeof find() === "function" && wrap(target, createPreviewWrapper, "MIXED")) return true;
+  }
+  console.warn(`${MODULE_ID} | Live Wall Points unavailable: no wall window preview to replace in this Foundry version.`);
+  return false;
 }
 
 Hooks.once("init", () => {
   // Always shown (not only with Debug Logging), to check which build is loaded.
   console.log(`${MODULE_ID} | v${game.modules.get(MODULE_ID)?.version ?? "?"} loaded`);
-  register("enabled", {
-    name: "WALLPROFILE.Settings.Enabled.Name",
-    hint: "WALLPROFILE.Settings.Enabled.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true,
-    onChange: refreshVision
-  });
-  register("debug", {
-    name: "WALLPROFILE.Settings.Debug.Name",
-    hint: "WALLPROFILE.Settings.Debug.Hint",
-    scope: "client",
-    config: true,
-    type: Boolean,
-    default: false
-  });
-  register("quality", {
-    name: "WALLPROFILE.Settings.Quality.Name",
-    hint: "WALLPROFILE.Settings.Quality.Hint",
-    scope: "client",
-    config: true,
-    type: String,
-    choices: {
-      high: "WALLPROFILE.Settings.Quality.High",
-      medium: "WALLPROFILE.Settings.Quality.Medium",
-      low: "WALLPROFILE.Settings.Quality.Low"
-    },
-    default: "high",
-    // Strips are cached per line of sight and quality: a redraw picks the new level up.
-    onChange: () => { if (globalThis.canvas?.ready) canvas.perception.update({ refreshVision: true }); }
-  });
-  register("outlines", {
-    name: "WALLPROFILE.Settings.Outlines.Name",
-    hint: "WALLPROFILE.Settings.Outlines.Hint",
-    scope: "client",
-    config: true,
-    type: String,
-    choices: {
-      off: "WALLPROFILE.Settings.Outlines.Off",
-      controlled: "WALLPROFILE.Settings.Outlines.Controlled",
-      all: "WALLPROFILE.Settings.Outlines.All"
-    },
-    default: "off",
-    onChange: () => drawOverlay()
-  });
-  register("liveWallPoints", {
-    name: "WALLPROFILE.Settings.LiveWallPoints.Name",
-    hint: "WALLPROFILE.Settings.LiveWallPoints.Hint",
-    scope: "client",
-    config: true,
-    type: Boolean,
-    default: true
-  });
-  register("applyImmediately", {
-    name: "WALLPROFILE.Settings.ApplyImmediately.Name",
-    hint: "WALLPROFILE.Settings.ApplyImmediately.Hint",
-    scope: "client",
-    config: true,
-    type: Boolean,
-    default: true
-  });
-  register("scrollHeights", {
-    name: "WALLPROFILE.Settings.ScrollHeights.Name",
-    hint: "WALLPROFILE.Settings.ScrollHeights.Hint",
-    scope: "client",
-    config: true,
-    type: Boolean,
-    default: true
-  });
-  register("lean", {
-    name: "WALLPROFILE.Settings.Lean.Name",
-    hint: "WALLPROFILE.Settings.Lean.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true,
-    onChange: refreshVision
-  });
-  register("leanInset", {
-    name: "WALLPROFILE.Settings.LeanInset.Name",
-    hint: "WALLPROFILE.Settings.LeanInset.Hint",
-    scope: "world",
-    config: true,
-    type: Number,
-    default: DEFAULT_INSET,
-    onChange: refreshVision
-  });
-  register("leanRange", {
-    name: "WALLPROFILE.Settings.LeanRange.Name",
-    hint: "WALLPROFILE.Settings.LeanRange.Hint",
-    scope: "world",
-    config: true,
-    type: Number,
-    default: DEFAULT_RANGE,
-    onChange: refreshVision
-  });
-  register("eyeFromDepth", {
-    name: "WALLPROFILE.Settings.EyeFromDepth.Name",
-    hint: "WALLPROFILE.Settings.EyeFromDepth.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true,
-    onChange: () => schedulePerceptionUpdate()
-  });
-  registerHeightSettings(register);
+  registerSettings(REFRESHERS);
   startSettingsCache();
   if (installHeights()) installHeightConfig();
   installOverlay();
   installWallScroll();
-
-  // The wall's window (wall-config.js): the real wall stays live while it's open.
-  let livePoints = false;
-  // Where V14 keeps the wall's window class; the last is the registered sheet itself.
-  const sheetKey = Object.keys(globalThis.CONFIG?.Wall?.sheetClasses?.base ?? {})[0];
-  const candidates = [
-    ["foundry.applications.sheets.WallConfig.prototype._createPreview", () => foundry.applications?.sheets?.WallConfig?.prototype?._createPreview],
-    ["foundry.applications.sheets.PlaceableConfig.prototype._createPreview", () => foundry.applications?.sheets?.PlaceableConfig?.prototype?._createPreview],
-    [`CONFIG.Wall.sheetClasses.base["${sheetKey}"].cls.prototype._createPreview`, () => sheetKey && CONFIG.Wall.sheetClasses.base[sheetKey]?.cls?.prototype?._createPreview]
-  ];
-  for (const [target, find] of candidates) {
-    let fn; try { fn = find(); } catch { fn = null; }
-    if (typeof fn !== "function") continue;
-    try { livePoints = libWrapperCompat.register(MODULE_ID, target, createPreviewWrapper, "MIXED"); break; }
-    catch (err) { log(`no ${target} to wrap: ${err?.message ?? err}`); }
-  }
-  if (!livePoints) console.warn(`${MODULE_ID} | Live Wall Points unavailable: no wall window preview to replace in this Foundry version.`);
-
-  try {
-    seeUnderAvailable = libWrapperCompat.register(MODULE_ID,
-      "foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._identifyEdges",
-      identifyEdgesWrapper, "WRAPPER", { perf_mode: "FAST" });
-  } catch (err) { log(`no _identifyEdges to wrap: ${err?.message ?? err}`); }
-  try {
-    stripsAvailable = libWrapperCompat.register(MODULE_ID,
-      "foundry.canvas.groups.CanvasVisibility.prototype.refreshVisibility",
-      refreshVisibilityWrapper, "WRAPPER", { perf_mode: "FAST" });
-  } catch (err) { log(`no refreshVisibility to wrap: ${err?.message ?? err}`); }
+  const livePoints = wrapWallPreview();
+  const seeUnder = wrap("foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._identifyEdges", identifyEdgesWrapper, "WRAPPER", { perf_mode: "FAST" });
+  const strips = wrap("foundry.canvas.groups.CanvasVisibility.prototype.refreshVisibility", refreshVisibilityWrapper, "WRAPPER", { perf_mode: "FAST" });
   // Alternative Token Visibility decides which tokens are seen when active.
-  if (!atv.isActive()) {
-    try {
-      tokenHidingAvailable = libWrapperCompat.register(MODULE_ID,
-        "foundry.canvas.perception.DetectionMode.prototype._testLOS",
-        testLOSWrapper, "WRAPPER", { perf_mode: "FAST" });
-    } catch (err) { log(`no _testLOS to wrap: ${err?.message ?? err}`); }
-  }
-
-  const module = game.modules.get(MODULE_ID);
-  if (module) module.api = makeApi();
-  log(`init complete, see-under ${seeUnderAvailable ? "on" : "off"}, strips ${stripsAvailable ? "on" : "off"}, live wall points ${livePoints ? "on" : "off"}, token hiding ${tokenHidingAvailable ? "on" : atv.isActive() ? "left to Alternative Token Visibility" : "off"}`);
+  const tokenHiding = !atv.isActive() && wrap("foundry.canvas.perception.DetectionMode.prototype._testLOS", testLOSWrapper, "WRAPPER", { perf_mode: "FAST" });
+  game.modules.get(MODULE_ID).api = makeApi();
+  log(`init complete, see-under ${seeUnder ? "on" : "off"}, strips ${strips ? "on" : "off"}, live wall points ${livePoints ? "on" : "off"}, token hiding ${tokenHiding ? "on" : atv.isActive() ? "left to Alternative Token Visibility" : "off"}`);
 });
 
 Hooks.on("canvasTearDown", () => clearSilhouettes());
@@ -208,7 +78,7 @@ Hooks.on("refreshWall", wall => {
 // when it stops): its piece edges are new, so every viewer's strips are
 // worked out again. refreshVision redraws the vision with them; it is
 // coalesced with the refresh Slow Doors itself asks for that frame.
-slowDoors.onEdgesChanged(wallDoc => {
+slowDoors.onEdgesChanged(() => {
   doorsMoved();
-  if (globalThis.canvas?.ready) canvas.perception.update({ refreshVision: true });
+  refreshPerception("redraw");
 });

@@ -47,20 +47,17 @@ export function doorsMoved() {
 
 function tokenOf(visionSource) {
   const object = visionSource?.object;
-  const TokenCls = globalThis.foundry?.canvas?.placeables?.Token;
-  if (!object || (TokenCls && !(object instanceof TokenCls))) return null;
-  return object;
+  return object instanceof foundry.canvas.placeables.Token ? object : null;
 }
 
 // Whether a one-way wall lets this eye's sight through (core's
 // _testEdgeInclusion rule, V14 14.367): then it hides nothing from it, low
 // or raised. Collinear with the eye: nothing either.
 function facesAway(edge, o, mode) {
-  if (typeof edge.orientPoint !== "function") return false;
   const side = edge.orientPoint(o);
   if (!side) return true;
   if (!edge.direction) return false;
-  const edm = globalThis.CONST?.EDGE_DIRECTION_MODES ?? { NORMAL: 0, REVERSED: 1, BOTH: 2 };
+  const edm = CONST.EDGE_DIRECTION_MODES;
   if (mode === edm.BOTH) return false;
   return ((mode ?? edm.NORMAL) === edm.NORMAL) === (side === edge.direction);
 }
@@ -71,6 +68,43 @@ function coveredKey(doorIds, visionSource) {
   let key = "";
   for (const id of doorIds ?? []) if (murals.coversDoorSight(id, visionSource)) key += `${id};`;
   return key;
+}
+
+const point = p => ({ x: p.x, y: p.y });
+
+// The band one edge throws for this viewer: { seg: { id, a, b, bottom, top },
+// floor: floorAt's context }, or null. A Slow Doors piece or lintel carries
+// its band on the edge; a plain wall in its flags. See-under and inclusion in
+// the sweep stay Slow Doors' own for its edges (an eye inside its band: Slow
+// Doors blocks it). Notes doors seen and mural walls the lean counts in `view`.
+function edgeBand(e, view) {
+  const { o, mode, radius, visionSource } = view;
+  const piece = slowDoors.pieceBounds(e);
+  if (piece) {
+    // A door Wall Murals shadows for this viewer: hidden by murals, not twice.
+    const doorId = slowDoors.doorWallId(e);
+    if (doorId) {
+      view.doorIds.add(doorId);
+      if (murals.coversDoorSight(doorId, visionSource)) return null;
+    }
+    if (!blocksSightFrom(e, o, radius) || facesAway(e, o, mode)) return null;
+    // The ground behind it: the level's floor, as for walls. (A lintel's own
+    // floor is the doorway's sill; when the doorway is raised, the lintel
+    // below it hides the floor up to the sill.)
+    const seg = { id: e.id, a: point(e.a), b: point(e.b), bottom: piece.bottom, top: piece.top, piece: true, lintel: piece.lintel };
+    return { seg, floor: { edge: e, origin: o, source: visionSource } };
+  }
+  if (!isPlainWall(e, o, radius) || facesAway(e, o, mode)) {
+    // A mural wall below the eye: no strip of Wall Profile's, but it counts for the lean.
+    const wallId = e.object?.id;
+    if (wallId && view.lean > 0 && murals.castsEyeShadow(wallId)) {
+      const { top } = wallBounds(e.object);
+      if (Number.isFinite(top) && top < view.eye) view.leanWalls.push({ a: point(e.a), b: point(e.b) });
+    }
+    return null;
+  }
+  const { bottom, top } = wallBounds(e.object);
+  return { seg: { id: e.id, a: point(e.a), b: point(e.b), bottom, top }, floor: { wall: e.object, edge: e, origin: o, source: visionSource } };
 }
 
 // The low walls a vision source looks over: { o, eye, walls: [{ a, b, bottom,
@@ -99,58 +133,30 @@ export function sourceInfo(visionSource) {
       : collection?.values?.() ?? [];
   } catch (err) { log(`strips: no edges for ${token.id}: ${err?.message ?? err}`); }
   const overhead = [];
-  const lean = leanReach(token);   // px the token can lean (lean.js)
-  const leanWalls = [];            // walls with no strip of ours that still count for the lean
-  const doorIds = new Set(), covered = [];
-  const mode = los.config?.edgeDirectionMode;
+  const view = {
+    o, eye, visionSource,
+    mode: los.config?.edgeDirectionMode,
+    radius: los.config?.externalRadius ?? 0,
+    lean: leanReach(token),   // px the token can lean (lean.js)
+    leanWalls: [],            // walls with no strip of ours that still count for the lean
+    doorIds: new Set()
+  };
   for (const e of candidates) {
-    // A Slow Doors piece or lintel: its band is on the edge; otherwise a
-    // wall like any other. See-under and its inclusion in the sweep are
-    // Slow Doors' own (an eye inside its band: Slow Doors blocks it).
-    const piece = slowDoors.pieceBounds(e);
-    if (piece) {
-      // A door Wall Murals shadows for this viewer: hidden by murals, not twice.
-      const doorId = slowDoors.doorWallId(e);
-      if (doorId) {
-        doorIds.add(doorId);
-        if (murals.coversDoorSight(doorId, visionSource)) continue;
-      }
-      if (!blocksSightFrom(e, o, los.config?.externalRadius ?? 0) || facesAway(e, o, mode)) continue;
-      const seg = { id: e.id, a: { x: e.a.x, y: e.a.y }, b: { x: e.b.x, y: e.b.y }, bottom: piece.bottom, top: piece.top, piece: true, lintel: piece.lintel };
-      if (Number.isFinite(piece.bottom) && piece.bottom - eye > EPS) { overhead.push(seg); continue; }   // raised above the eye: token test only
-      if (!Number.isFinite(piece.top)) continue;
-      // The ground behind it: the level's floor, as for walls. (A lintel's
-      // own floor is the doorway's sill; when the doorway is raised, the
-      // lintel below it hides the floor up to the sill.)
-      const floor = floorAt({ edge: e, origin: o, source: visionSource });
-      const band = shadowBand(eye, floor, piece.bottom, piece.top);   // only for an eye above its top
-      if (band) walls.push({ ...seg, floor, ...band });
-      continue;
-    }
-    if (!isPlainWall(e, o, los.config?.externalRadius ?? 0) || facesAway(e, o, mode)) {
-      // A mural wall below the eye: no strip of Wall Profile's, but it counts for the lean.
-      const wallId = e.object?.id;
-      if (wallId && lean > 0 && murals.castsEyeShadow(wallId)) {
-        const { top } = wallBounds(e.object);
-        if (Number.isFinite(top) && top < eye) leanWalls.push({ a: { x: e.a.x, y: e.a.y }, b: { x: e.b.x, y: e.b.y } });
-      }
-      continue;
-    }
-    const { bottom, top } = wallBounds(e.object);
-    // Raised above the eye: sight passes under it, but
-    // something floating behind it can still be wholly hidden (token test only).
-    if (Number.isFinite(bottom) && bottom - eye > EPS) { overhead.push({ id: e.id, a: { x: e.a.x, y: e.a.y }, b: { x: e.b.x, y: e.b.y }, bottom, top }); continue; }
-    if (!Number.isFinite(top)) continue;
-    const floor = floorAt({ wall: e.object, edge: e, origin: o, source: visionSource });
-    const band = shadowBand(eye, floor, bottom, top);
-    if (!band) continue;
-    const a = { x: e.a.x, y: e.a.y }, b = { x: e.b.x, y: e.b.y };
-    walls.push({ id: e.id, a, b, bottom, top, floor, ...band });
+    const found = edgeBand(e, view);
+    if (!found) continue;
+    const { seg } = found;
+    // Raised above the eye: sight passes under it, but something floating
+    // behind it can still be wholly hidden (token test only).
+    if (Number.isFinite(seg.bottom) && seg.bottom - eye > EPS) { overhead.push(seg); continue; }
+    if (!Number.isFinite(seg.top)) continue;
+    const floor = floorAt(found.floor);
+    const band = shadowBand(eye, floor, seg.bottom, seg.top);   // only for an eye above its top
+    if (band) walls.push({ ...seg, floor, ...band });
   }
   // One lean point for this eye (lean.js), every wall seen from it.
-  const leanAt = eyeLeanPoint(o, [...walls, ...leanWalls], lean);
+  const leanAt = eyeLeanPoint(o, [...walls, ...view.leanWalls], view.lean);
   for (const w of walls) w.v = vantageFor(o, leanAt, w.a, w.b);
-  const info = { o: { x: o.x, y: o.y }, eye, doors: doorGeneration, doorIds: [...doorIds], covered: coveredKey(doorIds, visionSource), walls, overhead, lean: leanAt, reach: bounds ? farthestCorner(o, bounds) : Infinity };
+  const info = { o: { x: o.x, y: o.y }, eye, doors: doorGeneration, doorIds: [...view.doorIds], covered: coveredKey(view.doorIds, visionSource), walls, overhead, lean: leanAt, reach: bounds ? farthestCorner(o, bounds) : Infinity };
   infoByLos.set(los, info);
   if (debugOn() && token.controlled) {
     // One line per change: the walls see-under pushed in this line of sight,
@@ -332,7 +338,6 @@ function piecesFor(shape, info) {
 
 // Draw the pieces into a Graphics already filling. false: couldn't (draw the shape instead).
 function drawPieces(g, pieces) {
-  if (typeof g.drawPolygon !== "function" || typeof g.beginHole !== "function" || typeof g.endHole !== "function") return false;
   for (const { outer, holes } of pieces) {
     if (outer.length < 6) continue;
     g.drawPolygon(outer);
@@ -473,8 +478,7 @@ export function testLOSWrapper(wrapped, visionSource, mode, target, test, ...res
   const seen = wrapped(visionSource, mode, target, test, ...rest);
   if (!seen || !this?.walls) return seen;
   try {
-    const TokenCls = globalThis.foundry?.canvas?.placeables?.Token;
-    if (!target || (TokenCls && !(target instanceof TokenCls))) return seen;
+    if (!(target instanceof foundry.canvas.placeables.Token)) return seen;
     if (tokenHidden(visionSource, target, test?.point)) return false;
   } catch (err) { log(`strips: token test failed: ${err?.message ?? err}`); }
   return seen;

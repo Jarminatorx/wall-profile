@@ -1,8 +1,6 @@
 // The height fields in Foundry's windows (height-config.js), on a fake DOM
 // holding the V14 14.371 fields each one is placed beside.
 import { mods, settings, ok, done } from "./stubs.mjs";
-globalThis.HTMLElement = class {};
-globalThis.foundry.utils = { escapeHTML: s => s.replace(/</g, "&lt;") };
 
 // Fields by name; insertAdjacentHTML records the names it adds.
 function fakeRoot(names) {

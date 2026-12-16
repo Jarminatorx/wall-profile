@@ -7,7 +7,7 @@ globalThis.libWrapper = { register: (id, target, fn, type, opts) => wrappers.pus
 globalThis.ui = { notifications: { warn: m => warned.push(m) } };
 const origWarn = console.warn; console.warn = () => {};
 mods.set("tokenvisibility", { active: false });
-globalThis.foundry.applications = { sheets: { WallConfig: class { _createPreview() {} } } };
+globalThis.foundry.applications.sheets.WallConfig = class { _createPreview() {} };
 await import("../wall-profile.js");
 hooks.init.forEach(f => f());
 const enabled = registered.find(r => r.key === "enabled");
@@ -44,8 +44,11 @@ wrappers.length = 0; mods.get("tokenvisibility").active = true;
 hooks.init.forEach(f => f());
 ok(!wrappers.some(w => w.target.endsWith("_testLOS")) && wrappers.some(w => w.target.endsWith("refreshVisibility")), "ATV active: no _testLOS wrapper, strips still drawn");
 const lang = JSON.parse((await import("node:fs")).readFileSync(new URL("../lang/en.json", import.meta.url)));
-for (const key of ["Settings.Enabled.Name", "Settings.Enabled.Hint", "Settings.Debug.Name", "Settings.Debug.Hint", "Settings.LiveWallPoints.Name", "Settings.LeanRange.Name", "Settings.EyeFromDepth.Name", "Settings.Lean.Name", "Settings.LeanInset.Name", "Settings.ScrollHeights.Name", "Settings.ScrollHeights.Hint", "Settings.Outlines.All", "Settings.ApplyImmediately.Name", "Settings.ApplyImmediately.Hint", "Settings.LiveWallPoints.Hint", "Heights.WallTop", "Heights.TokenHeightHint", "Settings.WallLabels.Name", "Settings.TokenHeightMultiplier.Hint", "Settings.AdvancedLighting.Name"])
-  ok(key.split(".").reduce((o, k) => o?.[k], lang.WALLPROFILE), `lang has ${key}`);
+const inLang = key => key.split(".").slice(1).reduce((o, k) => o?.[k], lang.WALLPROFILE) !== undefined;
+for (const { key, cfg } of registered) {
+  ok(inLang(cfg.name) && inLang(cfg.hint) && Object.values(cfg.choices ?? {}).every(inLang), `lang has ${key}'s name, hint and choices`);
+}
+for (const key of ["Heights.WallTop", "Heights.TokenHeightHint", "Heights.RangeTop", "Heights.AdvancedVision"]) ok(inLang(`WALLPROFILE.${key}`), `lang has ${key}`);
 // Heights: their settings, the line-of-sight filter and the window fields.
 {
   mods.get("tokenvisibility").active = false;

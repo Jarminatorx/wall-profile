@@ -12,10 +12,9 @@
 // line of sight still use the centre.
 
 import { setting } from "./const.js";
+import { DEFAULT_INSET, DEFAULT_RANGE } from "./settings.js";
 import { leanPoint, segmentDistance } from "./geometry.js";
 
-export const DEFAULT_INSET = 0.5;
-export const DEFAULT_RANGE = 20;
 
 // Lean Range (world, scene units): the lean fades out with the distance to
 // the wall, full at the wall, none at this distance (smoothly at both ends).

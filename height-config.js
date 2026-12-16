@@ -12,13 +12,11 @@ function t(key) {
 }
 
 function esc(value) {
-  const text = String(value ?? "");
-  const escape = globalThis.foundry?.utils?.escapeHTML;
-  return typeof escape === "function" ? escape(text) : text;
+  return foundry.utils.escapeHTML(String(value ?? ""));
 }
 
 export function rootOf(app, html) {
-  if (typeof HTMLElement !== "undefined" && html instanceof HTMLElement) return html;
+  if (html instanceof HTMLElement) return html;
   return html?.[0] ?? app?.element ?? null;
 }
 

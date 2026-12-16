@@ -36,9 +36,10 @@ import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "./g
 // Sight senses that block like a solid wall where they apply: Normal, and
 // Proximity / Reverse Proximity (0.5: once Foundry says their threshold
 // doesn't let this viewer through). Limited (glass) keeps the plain height band.
+let blocking = null;
 function blockingSenses() {
-  const T = globalThis.CONST?.EDGE_SENSE_TYPES ?? globalThis.CONST?.WALL_SENSE_TYPES ?? {};
-  return new Set([T.NORMAL ?? 20, T.PROXIMITY ?? 30, T.DISTANCE ?? 40]);
+  const T = CONST.EDGE_SENSE_TYPES;
+  return blocking ??= new Set([T.NORMAL, T.PROXIMITY, T.DISTANCE]);
 }
 
 // Whether a Proximity / Reverse Proximity edge lets sight from this point

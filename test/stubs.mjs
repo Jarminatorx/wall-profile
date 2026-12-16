@@ -82,8 +82,17 @@ export class Token { constructor(eye, elevation = 0) { this.document = { documen
 export class AmbientLight { constructor(e) { this.document = { elevation: e }; } }
 
 globalThis.PIXI = { Point, Rectangle };
-globalThis.CONST = { EDGE_SENSE_TYPES: { NONE: 0, LIMITED: 10, NORMAL: 20 } };
-globalThis.foundry = { canvas: { placeables: { Token } } };
+globalThis.CONST = {
+  EDGE_SENSE_TYPES: { NONE: 0, LIMITED: 10, NORMAL: 20, PROXIMITY: 30, DISTANCE: 40 },
+  EDGE_DIRECTION_MODES: { NORMAL: 0, REVERSED: 1, BOTH: 2 }
+};
+globalThis.CONFIG = { Wall: { sheetClasses: { base: {} } } };
+globalThis.HTMLElement = class {};
+globalThis.foundry = {
+  canvas: { placeables: { Token } },
+  applications: { sheets: {} },
+  utils: { escapeHTML: s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") }
+};
 globalThis.game = {
   modules: { get: id => mods.get(id) },
   settings: { get: (_, k) => settings[k], register() {} },

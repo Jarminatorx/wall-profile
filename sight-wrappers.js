@@ -3,8 +3,9 @@
 // the wall's band, tokens see from their eye, and doors follow the
 // controlled token's eye.
 
-import { MODULE_ID, log, setting } from "./const.js";
-import * as libWrapperCompat from "./compat/lib-wrapper.js";
+import { log } from "./const.js";
+import { settingOr } from "./settings.js";
+import { wrap } from "./compat/lib-wrapper.js";
 import { wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn, heightsChanged } from "./height-flags.js";
 import { drawLabel } from "./wall-label.js";
 
@@ -12,35 +13,6 @@ let installed = false;
 
 function moduleActive(id) {
   return game.modules.get(id)?.active === true;
-}
-
-export const SETTINGS = {
-  wallLabels: { type: Boolean, default: true, onChange: () => refreshWalls() },
-  autoTokenHeight: { type: Boolean, default: true, onChange: () => schedulePerceptionUpdate() },
-  defaultTokenHeight: { type: Number, default: 6, onChange: () => schedulePerceptionUpdate() },
-  tokenHeightMultiplier: { type: Number, default: 0.89, range: { min: 0.1, max: 2, step: 0.01 }, onChange: () => schedulePerceptionUpdate() },
-  advancedLighting: { type: Boolean, default: true, onChange: () => schedulePerceptionUpdate() }
-};
-
-function settingOr(key) {
-  return setting(key) ?? SETTINGS[key].default;
-}
-
-export function registerHeightSettings(register) {
-  for (const [key, { type, default: value, range, onChange }] of Object.entries(SETTINGS)) {
-    const label = key[0].toUpperCase() + key.slice(1);
-    const config = {
-      name: `WALLPROFILE.Settings.${label}.Name`,
-      hint: `WALLPROFILE.Settings.${label}.Hint`,
-      scope: "world",
-      config: true,
-      type,
-      default: value,
-      onChange
-    };
-    if (range) config.range = range;
-    register(key, config);
-  }
 }
 
 // A token's Z size in grid spaces, or null when it has none.
@@ -73,7 +45,7 @@ export function eye(token) {
     auto: settingOr("autoTokenHeight") !== false,
     multiplier: Number(settingOr("tokenHeightMultiplier")),
     defaultHeight: Number(settingOr("defaultTokenHeight")),
-    fromDepth: setting("eyeFromDepth") !== false,
+    fromDepth: settingOr("eyeFromDepth") !== false,
     distance: Number(globalThis.canvas?.scene?.dimensions?.distance) || 5,
     ducking: moduleActive("levelsautocover")
   });
@@ -144,8 +116,15 @@ function reinitializeLightsSoon() {
   }, 16);
 }
 
-export function schedulePerceptionUpdate(reinitializeLights = true) {
+// What a change needs redrawn:
+//   "redraw":  the vision mask (strips are cut as it is drawn)
+//   "sight":   every vision source swept again, then redrawn
+//   "sources": every light, sound and vision source worked out again
+//   "all":     the same, and every light's and token's light source rebuilt
+export function refreshPerception(level) {
   if (!globalThis.canvas?.ready) return;
+  if (level === "redraw") return canvas.perception.update({ refreshVision: true });
+  if (level === "sight") return canvas.perception.update({ initializeVision: true, refreshVision: true });
   canvas.perception.update({
     initializeLightSources: true,
     initializeSounds: true,
@@ -155,7 +134,7 @@ export function schedulePerceptionUpdate(reinitializeLights = true) {
     refreshOcclusion: true,
     refreshVision: true
   });
-  if (reinitializeLights) reinitializeLightsSoon();
+  if (level === "all") reinitializeLightsSoon();
 }
 
 export function updateCurrentTokenElevation() {
@@ -170,7 +149,7 @@ export function updateCurrentTokenElevation() {
   lastHeightsOn = on;
   if (!changed) return;
   refreshDarknessRegions();
-  schedulePerceptionUpdate();
+  refreshPerception("all");
 }
 
 export function testEdgeInclusion(wrapped, edge, ...rest) {
@@ -226,7 +205,7 @@ const lastEye = new WeakMap();
 export function tokenOnUpdate(wrapped, ...args) {
   const result = wrapped(...args);
   const e = eye(this);
-  if (lastEye.has(this) && lastEye.get(this) !== e) schedulePerceptionUpdate();
+  if (lastEye.has(this) && lastEye.get(this) !== e) refreshPerception("all");
   lastEye.set(this, e);
   return result;
 }
@@ -267,7 +246,7 @@ export function wallRefresh(wrapped, ...args) {
   return result;
 }
 
-function refreshWalls() {
+export function refreshWalls() {
   for (const wall of globalThis.canvas?.walls?.placeables ?? []) {
     try { wall.refresh(); } catch (err) { log(`wall refresh: ${err?.message ?? err}`); }
   }
@@ -285,14 +264,9 @@ const WRAPPERS = [
   ["foundry.canvas.placeables.Wall.prototype.refresh", wallRefresh, "WRAPPER", {}]
 ];
 
-function wrap([target, fn, type, options]) {
-  try { return libWrapperCompat.register(MODULE_ID, target, fn, type, options); }
-  catch (err) { log(`no ${target} to wrap: ${err?.message ?? err}`); return false; }
-}
-
 export function installHeights() {
   if (installed) return false;
-  for (const wrapper of WRAPPERS) wrap(wrapper);
+  for (const wrapper of WRAPPERS) wrap(...wrapper);
   for (const hook of ["updateToken", "controlToken", "updateScene", "canvasReady"]) {
     Hooks.on(hook, () => updateCurrentTokenElevation());
   }
@@ -302,7 +276,7 @@ export function installHeights() {
   });
   Hooks.on("updateWall", (doc, changes) => {
     if (!heightsChanged(changes)) return;
-    schedulePerceptionUpdate(false);
+    refreshPerception("sources");
     try { doc?.object?.refresh?.(); } catch (err) { log(`wall refresh: ${err?.message ?? err}`); }
   });
   Hooks.on("activateWallsLayer", refreshWalls);

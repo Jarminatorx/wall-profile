@@ -114,9 +114,7 @@ ok(near(L.uprightAngle(0, 0, ...toward(-100)), 80), "label at -100°: turned upr
 // Labels redrawn when Show Wall Heights, the scene's Advanced Vision or a wall's heights change, on any layer.
 const refreshed = [];
 canvas.walls = { placeables: [{ refresh: () => refreshed.push("wall") }] };
-const configs = {};
-H.registerHeightSettings((key, config) => { configs[key] = config; });
-configs.wallLabels.onChange(false);
+H.refreshWalls();
 ok(refreshed.length === 1, "Show Wall Heights toggled: walls refreshed");
 hooks.updateScene.forEach(f => f(canvas.scene, { flags: { "wall-profile": { advancedVision: false } } }));
 ok(refreshed.length === 2, "Advanced Vision toggled: walls refreshed");
