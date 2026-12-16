@@ -4,7 +4,7 @@
 - **Renamed to Wall Profile** (id `wall-profile`). Foundry installs it as a new module: install it from the new manifest URL and uninstall Enhanced Wall Height. Settings start from their defaults.
 - **Its own heights.** Wall top and bottom, Token height, a light's or sound's Range top and Advanced lighting, and the scene's Advanced vision live under `flags["wall-profile"]`. Scenes made for Wall Height load with full-height walls: Wall Height's data is not read. Range top no longer uses Levels' flag.
 - **Wall Height is a conflict.** No `globalThis.WallHeight`, no `Token#losHeight`, no settings import, no notice about Wall Height. Modules that read those (Alternative Token Visibility, Wall Murals) no longer see heights.
-- **API for other modules.** `game.modules.get("wall-profile").api` adds `getWallBounds`, `wallBoundsUpdate`, `setWallBounds`, `eye`, `sourceBounds` beside `heightsApply`; `heightsProvider` is gone. Penumbra and Slow Doors read heights through it from their next releases; older ones see full-height walls.
+- **API for other modules.** `game.modules.get("wall-profile").api` adds `getWallBounds`, `wallBoundsUpdate`, `setWallBounds`, `eye`, `tokenHeightUpdate`, `sourceBounds`, `sweepSpan` beside `heightsApply`; `heightsProvider` is gone. Penumbra and Slow Doors read heights through it from their next releases; older ones see full-height walls.
 - Game Settings shows this module's settings in Foundry's default layout; the panel kit's compact rows are gone.
 - The height label on the wall window's preview copy (Live Wall Points off) no longer turns upside down for walls drawn right to left.
 - Releases are built from `rune-goblin/wall-profile` by a tag workflow.

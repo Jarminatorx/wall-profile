@@ -2,8 +2,8 @@
 // Doors, Wall Murals and macros read heights through (README: API).
 
 import { setBypass } from "./const.js";
-import { wallBounds, wallBoundsUpdate, heightsOn } from "./height-flags.js";
-import { eye, sourceBounds } from "./sight-wrappers.js";
+import { wallBounds, wallBoundsUpdate, tokenHeightUpdate, heightsOn } from "./height-flags.js";
+import { eye, sourceBounds, spanOf } from "./sight-wrappers.js";
 import { sweepEye, seeUnder } from "./see-under.js";
 import { sourceInfo, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
 import { pushFactor } from "./geometry.js";
@@ -31,7 +31,9 @@ export function makeApi() {
     wallBoundsUpdate,
     setWallBounds,
     eye: token => eye(token),
+    tokenHeightUpdate,
     sourceBounds: docOrObject => sourceBounds(docOrObject),
+    sweepSpan: poly => spanOf(poly),
     // k = (eye - floor) / (eye - h): how far past a wall's edge a line of sight over or under it meets the floor.
     pushFactor,
     // The ground height behind a wall for a line of sight: floorAt({ source })

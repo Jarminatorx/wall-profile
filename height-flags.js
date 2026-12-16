@@ -31,6 +31,10 @@ export function wallBoundsUpdate(bottom, top) {
   return { [field("bottom")]: finiteOrNull(bottom), [field("top")]: finiteOrNull(top) };
 }
 
+export function tokenHeightUpdate(height) {
+  return { [field("tokenHeight")]: Number.isFinite(height) && height !== 0 ? height : null };
+}
+
 // The token's own height above its elevation, or null for automatic.
 export function tokenHeight(token) {
   const h = own(token).tokenHeight;

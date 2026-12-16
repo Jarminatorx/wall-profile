@@ -37,6 +37,8 @@ ok(typeof api?.leanFade === "function" && typeof api?.leanSettings === "function
   ok(updates[0]?.[0] === "Wall" && updates[0][1][0]._id === "w1" && updates[0][1][0]["flags.wall-profile.top"] === 10, "setWallBounds: one update for the walls given");
   const tok = { document: { documentName: "Token", elevation: 5, flags: { "wall-profile": { tokenHeight: 6 } } } };
   ok(api.eye(tok) === 11 && api.sourceBounds(tok).bottom === 5 && api.sourceBounds(tok).top === 11, "eye and sourceBounds for a token");
+  ok(api.tokenHeightUpdate(4)["flags.wall-profile.tokenHeight"] === 4 && api.tokenHeightUpdate(0)["flags.wall-profile.tokenHeight"] === null, "tokenHeightUpdate: 0 is automatic");
+  ok(api.sweepSpan({}) === null, "sweepSpan: null before a sweep is initialised");
   ok(api.heightsApply({ flags: { "wall-profile": { advancedVision: false } } }) === false && api.heightsApply({ flags: {} }) === true, "heightsApply follows the scene's Advanced Vision");
 }
 // With Alternative Token Visibility active, token visibility is left to it.

@@ -69,7 +69,9 @@ Heights:
 - `wallBoundsUpdate(bottom, top)`: update data for `WallDocument#update` (no limit saved as null).
 - `setWallBounds(bottom, top, walls?)`: saves the bounds on the given walls of the viewed scene (default: the controlled walls, or every wall).
 - `eye(token)`: a Token's or TokenDocument's eye height (elevation plus token height).
+- `tokenHeightUpdate(height)`: update data for `TokenDocument#update` that sets a token's own height (0 or null: automatic).
 - `sourceBounds(doc)`: `{ bottom, top }` of a token (feet to eye), light or sound (elevation to Range top).
+- `sweepSpan(polygon)`: `{ b, t }`, the height span a sweep tests walls against (null before it is initialised).
 
 Vision:
 - `pushFactor(eye, floor, h)`: k = (eye − floor) / (eye − h), or null.
