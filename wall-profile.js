@@ -1,12 +1,6 @@
 // Wall Profile — wall and token heights, and vision that respects them the
 // way real walls do. Heights apply only where the scene's Advanced Vision
 // is on; otherwise Foundry's own behaviour, untouched.
-//
-// 0.1: (1) seeing under raised walls (see-under.js).
-// 0.2: (2) shadow strips behind walls lower than the eye (shadow-strips.js).
-// 0.4.9: the wall's window keeps the wall live (wall-config.js).
-// 0.3: floors at the scene level's base,
-//      tokens seen over a wall drawn above the fog, the outline view (overlay.js).
 
 import { MODULE_ID, log, startSettingsCache } from "./const.js";
 import { wrap } from "./compat/lib-wrapper.js";

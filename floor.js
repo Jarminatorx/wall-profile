@@ -1,6 +1,6 @@
 // floor.js — the ground height on the far side of a wall (elevation units).
 //
-// 0.3: the base elevation of the scene level the sight is in (V14 Levels:
+// The base elevation of the scene level the sight is in (V14 Levels:
 // level.elevation.base, the same value Foundry uses for a point with no
 // elevation of its own); 0 when there's no level. Later Heightmaps answers
 // this with its terrain height (through compat/heightmaps.js); every caller

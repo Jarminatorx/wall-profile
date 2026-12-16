@@ -1,4 +1,4 @@
-// wall-scroll.js — change a wall's height from the canvas (0.5).
+// wall-scroll.js — change a wall's height from the canvas.
 //
 // On the walls layer, hover a wall and:
 //   Shift + wheel        Wall Top up / down

@@ -85,7 +85,7 @@ export function hiddenBehind(o, eye, wall, p, lo, hi) {
   return hi <= over && lo >= under;
 }
 
-// Lean (0.6): the point a viewer at o leans to when looking over the low
+// Lean: the point a viewer at o leans to when looking over the low
 // wall a-b: toward the wall's nearest point, by up to `reach` px, never
 // closer than 1 px to it (so the strip seen from there keeps its shape).
 export function leanPoint(o, a, b, reach) {

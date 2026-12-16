@@ -7,7 +7,7 @@
 // replaced by its line pushed away by k = (eye - floor) / (eye - bottom).
 // This changes Foundry's real line of sight (and so what tokens are seen).
 // Slow Doors 1.44.10 does this for the wall above an open doorway; this is
-// the general version. 0.4.8: walls Slow Doors reports it manages
+// the general version. Walls Slow Doors reports it manages
 // (compat/slow-doors.js managesWall) are left to it.
 //
 // Hook: a libWrapper WRAPPER on ClockwiseSweepPolygon#_identifyEdges (V14
@@ -34,7 +34,7 @@ import { floorAt } from "./floor.js";
 import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "./geometry.js";
 
 // Sight senses that block like a solid wall where they apply: Normal, and
-// Proximity / Reverse Proximity (0.5: once Foundry says their threshold
+// Proximity / Reverse Proximity (once Foundry says their threshold
 // doesn't let this viewer through). Limited (glass) keeps the plain height band.
 let blocking = null;
 function blockingSenses() {

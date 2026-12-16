@@ -1,9 +1,13 @@
 # Changelog
 
 ## 0.8.0
-- **Renamed to Wall Profile** (id `wall-profile`). Foundry installs it as a new module: install it from the new manifest URL and uninstall Enhanced Wall Height. Settings start from their defaults. Other modules find its API at `game.modules.get("wall-profile").api`.
+- **Renamed to Wall Profile** (id `wall-profile`). Foundry installs it as a new module: install it from the new manifest URL and uninstall Enhanced Wall Height. Settings start from their defaults.
+- **Its own heights.** Wall top and bottom, Token height, a light's or sound's Range top and Advanced lighting, and the scene's Advanced vision live under `flags["wall-profile"]`. Scenes made for Wall Height load with full-height walls: Wall Height's data is not read. Range top no longer uses Levels' flag.
+- **Wall Height is a conflict.** No `globalThis.WallHeight`, no `Token#losHeight`, no settings import, no notice about Wall Height. Modules that read those (Alternative Token Visibility, Wall Murals) no longer see heights.
+- **API for other modules.** `game.modules.get("wall-profile").api` adds `getWallBounds`, `wallBoundsUpdate`, `setWallBounds`, `eye`, `sourceBounds` beside `heightsApply`; `heightsProvider` is gone. Penumbra and Slow Doors read heights through it from their next releases; older ones see full-height walls.
 - Game Settings shows this module's settings in Foundry's default layout; the panel kit's compact rows are gone.
 - The height label on the wall window's preview copy (Live Wall Points off) no longer turns upside down for walls drawn right to left.
+- Releases are built from `rune-goblin/wall-profile` by a tag workflow.
 
 ## 0.7.0
 - **Wall Height no longer needed.** Wall Height stopped at Foundry 13 and is no longer supported. Enhanced Wall Height now gives walls and tokens their heights itself: Wall top and bottom in the wall's window, Token height in the token's, Advanced lighting and Range top in a light's or sound's, Advanced vision in the scene's, the numbers along walls on the walls layer, door controls only around the controlled token's eye. It reads and writes Wall Height's data (`flags["wall-height"]`) and installs `globalThis.WallHeight` with the same calls, so existing scenes and modules written for Wall Height carry on.

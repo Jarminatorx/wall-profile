@@ -1,4 +1,4 @@
-// wall-config.js — the wall's configuration window (0.4.9).
+// wall-config.js — the wall's configuration window.
 //
 // Foundry 14.367 (PlaceableConfig, probed): opening a wall's window hides the
 // real wall and draws a copy of it (`_createPreview`: object.clone(),
@@ -32,8 +32,8 @@ export function liveWallPointsOn() {
 // PlaceableConfig). Live Wall Points on, for a wall: returns what core itself
 // returns when options.preview is off (a clone of the document that is never
 // drawn), without calling through, so no copy is drawn and the real wall stays
-// shown and live. Otherwise calls through. (0.4.9 set options.preview, but
-// ApplicationV2 freezes its options, so that never took.)
+// shown and live. Otherwise calls through. (Setting options.preview does
+// nothing: ApplicationV2 freezes its options.)
 export function createPreviewWrapper(wrapped, data = {}, ...rest) {
   if (liveWallPointsOn() && this?.document?.documentName === "Wall") {
     try {
@@ -57,7 +57,7 @@ export function labelPreview(wall) {
   return drawLabel(wall, wallBounds(wall.document), wall.document.c);
 }
 
-// Apply Wall Changes Immediately (client, on by default; 0.4.10): each change
+// Apply Wall Changes Immediately (client, on by default): each change
 // in a wall's window is saved as it is made, the same as Slow Doors' setting
 // of that name, for people without Slow Doors. While Slow Doors' own is on,
 // this stands aside (it already covers every wall).

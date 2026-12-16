@@ -1,4 +1,4 @@
-// lean.js — leaning over low walls (0.6).
+// lean.js — leaning over low walls.
 //
 // Foundry sees from the token's centre. Someone standing at a waist-high
 // wall leans over it, so for each low wall (one below the eye) the shadow
@@ -85,7 +85,7 @@ export function leanSettings() {
   return { on: leanOn(), inset: leanInset(), range: leanRange() };
 }
 
-// One lean point per eye (0.6.5). A head leans to one place and sees every
+// One lean point per eye. A head leans to one place and sees every
 // wall from there, so walls that meet at a corner line up. The point blends
 // the lean toward each low wall in range: each wall's own (faded) lean,
 // weighted by the square of its fade, so the nearest walls lead and the

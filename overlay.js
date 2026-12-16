@@ -6,7 +6,7 @@
 // it changes nothing.
 //
 // "My tokens": the tokens you control (their vision is already worked out).
-// "Every token" (GM, 0.5): every token with sight on the canvas, to check
+// "Every token" (GM): every token with sight on the canvas, to check
 // what each player sees. A token that isn't seeing for you right now gets a
 // private copy of its vision worked out here (never added to the canvas, so
 // it changes nothing anyone sees), kept until the token, a wall or a door

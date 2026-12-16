@@ -282,8 +282,8 @@ function difference(subjectFlat, clipFlats, C) {
   c.AddPath(toPath(subjectFlat), C.PolyType.ptSubject, true);
   // All strips turned the same way round: under the non-zero rule two
   // overlapping strips with opposite turns cancel, and their overlap showed
-  // as seen (0.2.0: where a house's walls meet, where the partition meets
-  // the side wall).
+  // as seen (where a house's walls meet, where a partition meets a side
+  // wall).
   const clips = clipFlats.map(toPath);
   for (const path of clips) if (!C.Clipper.Orientation(path)) path.reverse();
   if (clips.length) c.AddPaths(clips, C.PolyType.ptClip, true);
@@ -371,7 +371,7 @@ function planFor(sources) {
 // stands where the floor is hidden would be drawn under the fog. Its own
 // artwork, by its alpha, is added to the vision as a preview: the token
 // shows, the floor around it doesn't, and nothing is explored (fog commits
-// with previews hidden). 0.3.3; 0.3.0-0.3.2 revealed an ellipse or square.
+// with previews hidden).
 //
 // Each silhouette is a sprite of the token's texture, placed like its mesh,
 // with a tiny filter writing the vision mask's red from the art's alpha.

@@ -1,6 +1,6 @@
 // compat/slow-doors.js — the only file that knows Slow Doors' edge markers.
 // Slow Doors' own edges carry their heights on the edge. Door pieces and
-// lintels throw shadow strips like walls (0.4, 0.4.1); reveal funnels and
+// lintels throw shadow strips like walls; reveal funnels and
 // light-only copies are left alone, and see-under and sight inclusion stay
 // Slow Doors' own for all of them.
 // Sweeps work on copies of edges; the id prefix survives copying, the
@@ -14,8 +14,8 @@ export function isActive() {
   return game.modules.get(SLOW_DOORS_ID)?.active === true;
 }
 
-// Strips: a door piece (an open Swing leaf, a sliding panel; 0.4) and a
-// lintel (0.4.1: the wall above a doorway, or below a raised one, which
+// Strips: a door piece (an open Swing leaf, a sliding panel) and a
+// lintel (the wall above a doorway, or below a raised one, which
 // Slow Doors carries while it holds the real wall edge open) throw shadow
 // strips like walls. Their band is on the edge, as slowDoorsPieceBounds =
 // { bottom, top, frame?, lintel?, floor? } (no wall: object is null).
@@ -36,13 +36,13 @@ export function onEdgesChanged(fn) {
   Hooks.on("slowDoors.edgesChanged", fn);
 }
 
-// 0.4.8: the door walls Slow Doors looks under itself. Slow Doors applies its
+// The door walls Slow Doors looks under itself. Slow Doors applies its
 // own look-down to a door wall in every state (closed, moving, open), so
 // that it looks the same with or without this module; see-under leaves
 // those walls alone so they are never pushed twice. Strips and token hiding
 // still apply to them. Asked through Slow Doors' API,
 // managesWall(wallId) -> boolean; a Slow Doors without it manages nothing
-// here (see-under then pushes its closed door walls, as before 0.4.8).
+// here (see-under then pushes its closed door walls).
 export function managesWall(edge) {
   const wallId = edge?.object?.document?.id ?? edge?.object?.id;
   if (!wallId) return false;
