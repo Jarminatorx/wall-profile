@@ -24,9 +24,8 @@ import { installTokenHeight, eyesChanged } from "./token-height.js";
 import { installOverlay, drawOverlay } from "./overlay.js";
 import { createPreviewWrapper, labelPreview, watchChanges } from "./wall-config.js";
 import { installWallScroll } from "./wall-scroll.js";
-import { kit } from "./panel.js";
 import { installHeights, registerHeightSettings, importWallHeightSettings, wallHeightModuleActive, builtInActive } from "./heights.js";
-import { installHeightConfig } from "./height-config.js";
+import { installHeightConfig, rootOf } from "./height-config.js";
 
 let seeUnderAvailable = false, stripsAvailable = false, tokenHidingAvailable = false;
 
@@ -45,7 +44,6 @@ function register(key, config) {
 Hooks.once("init", () => {
   // Always shown (not only with Debug Logging), to check which build is loaded.
   console.log(`${MODULE_ID} | v${game.modules.get(MODULE_ID)?.version ?? "?"} loaded`);
-  try { kit.installStyles(); } catch (err) { log(`panel kit styles: ${err?.message ?? err}`); }
   register("enabled", {
     name: "ENHANCEDWALLHEIGHT.Settings.Enabled.Name",
     hint: "ENHANCEDWALLHEIGHT.Settings.Enabled.Hint",
@@ -248,12 +246,6 @@ Hooks.once("ready", () => {
 
 Hooks.on("canvasTearDown", () => clearSilhouettes());
 
-// This module's rows in Game Settings: one compact line each (panel kit).
-Hooks.on("renderSettingsConfig", (app, element) => {
-  const root = element instanceof HTMLElement ? element : element?.[0] ?? app?.element;
-  try { kit.settings.compact(root, { module: MODULE_ID }); } catch (err) { log(`settings layout: ${err?.message ?? err}`); }
-});
-
 // Wall Height's numbers on a wall, after a height change on a layer other
 // than walls (Wall Height only redraws them on the walls layer).
 Hooks.on("updateWall", (doc, changes) => {
@@ -262,8 +254,7 @@ Hooks.on("updateWall", (doc, changes) => {
 
 // Apply Wall Changes Immediately (wall-config.js).
 Hooks.on("renderWallConfig", (app, html) => {
-  const root = html instanceof HTMLElement ? html : html?.[0] ?? app?.element;
-  try { watchChanges(app, root); } catch (err) { log(`apply immediately: ${err?.message ?? err}`); }
+  try { watchChanges(app, rootOf(app, html)); } catch (err) { log(`apply immediately: ${err?.message ?? err}`); }
 });
 
 // Wall Height's label on the copy of a wall its window draws (Live Wall Points off).

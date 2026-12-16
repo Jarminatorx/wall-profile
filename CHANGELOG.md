@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+- Game Settings shows this module's settings in Foundry's default layout; the panel kit's compact rows are gone.
+- The height label on the wall window's preview copy (Live Wall Points off) no longer turns upside down for walls drawn right to left.
+
 ## 0.7.0
 - **Wall Height no longer needed.** Wall Height stopped at Foundry 13 and is no longer supported. Enhanced Wall Height now gives walls and tokens their heights itself: Wall top and bottom in the wall's window, Token height in the token's, Advanced lighting and Range top in a light's or sound's, Advanced vision in the scene's, the numbers along walls on the walls layer, door controls only around the controlled token's eye. It reads and writes Wall Height's data (`flags["wall-height"]`) and installs `globalThis.WallHeight` with the same calls, so existing scenes and modules written for Wall Height carry on.
 - New world settings, carried across once from Wall Height's: Show Wall Heights, Automatic Token Height, Default Token Height, Token Height Multiplier, Advanced Lighting Everywhere.

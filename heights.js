@@ -26,11 +26,11 @@ function moduleActive(id) {
 }
 
 export const SETTINGS = {
-  wallLabels: { type: Boolean, default: true, from: "enableWallText" },
-  autoTokenHeight: { type: Boolean, default: true, from: "autoLOSHeight" },
-  defaultTokenHeight: { type: Number, default: 6, from: "defaultLosHeight" },
-  tokenHeightMultiplier: { type: Number, default: 0.89, range: { min: 0.1, max: 2, step: 0.01 }, from: "losHeightMulti" },
-  advancedLighting: { type: Boolean, default: true, from: "globalAdvancedLighting" }
+  wallLabels: { type: Boolean, default: true, from: "enableWallText", onChange: () => refreshWalls() },
+  autoTokenHeight: { type: Boolean, default: true, from: "autoLOSHeight", onChange: () => schedulePerceptionUpdate() },
+  defaultTokenHeight: { type: Number, default: 6, from: "defaultLosHeight", onChange: () => schedulePerceptionUpdate() },
+  tokenHeightMultiplier: { type: Number, default: 0.89, range: { min: 0.1, max: 2, step: 0.01 }, from: "losHeightMulti", onChange: () => schedulePerceptionUpdate() },
+  advancedLighting: { type: Boolean, default: true, from: "globalAdvancedLighting", onChange: () => schedulePerceptionUpdate() }
 };
 
 function settingOr(key) {
@@ -38,7 +38,7 @@ function settingOr(key) {
 }
 
 export function registerHeightSettings(register) {
-  for (const [key, { type, default: value, range }] of Object.entries(SETTINGS)) {
+  for (const [key, { type, default: value, range, onChange }] of Object.entries(SETTINGS)) {
     const label = key[0].toUpperCase() + key.slice(1);
     const config = {
       name: `ENHANCEDWALLHEIGHT.Settings.${label}.Name`,
@@ -47,7 +47,7 @@ export function registerHeightSettings(register) {
       config: true,
       type,
       default: value,
-      onChange: key === "wallLabels" ? refreshWalls : () => schedulePerceptionUpdate()
+      onChange
     };
     if (range) config.range = range;
     register(key, config);
@@ -292,7 +292,7 @@ export function labelsShown({ bottom, top }) {
   return settingOr("wallLabels") !== false && advancedVision() && (Number.isFinite(top) || Number.isFinite(bottom));
 }
 
-function uprightAngle(x0, y0, x1, y1) {
+export function uprightAngle(x0, y0, x1, y1) {
   let angle = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
   while (angle > 90) angle -= 180;
   while (angle <= -90) angle += 180;
@@ -399,7 +399,7 @@ const WRAPPERS = [
   ["foundry.canvas.placeables.Token.prototype._getVisionSourceData", sourceDataAtEye, "WRAPPER", {}],
   ["foundry.canvas.placeables.Token.prototype._getLightSourceData", sourceDataAtEye, "WRAPPER", {}],
   ["CONFIG.Token.objectClass.prototype._onUpdate", tokenOnUpdate, "WRAPPER", {}],
-  ["foundry.canvas.containers.DoorControl.prototype.isVisible", doorVisible, "MIXED", {}],
+  ["foundry.canvas.containers.DoorControl.prototype.isVisible", doorVisible, "WRAPPER", {}],
   ["foundry.canvas.containers.DoorMesh.prototype.elevation", doorMeshElevation, "MIXED", { perf_mode: "FAST" }],
   ["foundry.canvas.containers.DoorMesh.prototype.sort", doorMeshSort, "MIXED", { perf_mode: "FAST" }],
   ["foundry.canvas.placeables.Wall.prototype.refresh", wallRefresh, "WRAPPER", {}]

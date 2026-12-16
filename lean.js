@@ -21,8 +21,7 @@ export const DEFAULT_RANGE = 20;
 // the wall, full at the wall, none at this distance (smoothly at both ends).
 // 0: no fade.
 export function leanRange() {
-  let v;
-  v = Number(setting("leanRange") ?? NaN);
+  const v = Number(setting("leanRange") ?? NaN);
   return Number.isFinite(v) && v >= 0 ? v : DEFAULT_RANGE;
 }
 
@@ -51,8 +50,7 @@ export function leanOn() {
 }
 
 export function leanInset() {
-  let v;
-  v = Number(setting("leanInset") ?? NaN);
+  const v = Number(setting("leanInset") ?? NaN);
   return Number.isFinite(v) ? v : DEFAULT_INSET;
 }
 

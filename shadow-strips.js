@@ -65,9 +65,6 @@ function facesAway(edge, o, mode) {
   return ((mode ?? edm.NORMAL) === edm.NORMAL) === (side === edge.direction);
 }
 
-// The low walls a vision source looks over: { o, eye, walls: [{ a, b, bottom,
-// top, floor, kNear, kFar }], overhead, reach }, or null when strips don't
-// apply. `overhead`: walls raised above the eye, for the token test.
 // Which of these doors Wall Murals covers for this viewer right now: kept
 // with the cached strips, so murals' eye shadow switching on or off redoes them.
 function coveredKey(doorIds, visionSource) {
@@ -76,6 +73,9 @@ function coveredKey(doorIds, visionSource) {
   return key;
 }
 
+// The low walls a vision source looks over: { o, eye, walls: [{ a, b, bottom,
+// top, floor, kNear, kFar }], overhead, reach }, or null when strips don't
+// apply. `overhead`: walls raised above the eye, for the token test.
 export function sourceInfo(visionSource) {
   if (!isEnabled() || !wallHeight.heightsApply()) return null;
   const token = tokenOf(visionSource);
@@ -163,7 +163,7 @@ export function stripQuads(info, minStrip = 0) {
     const kFar = Math.min(w.kFar, kMax * 1.01);
     if (minStrip > 0 && d * (kFar - w.kNear) < minStrip) continue;   // thinner than the quality's detail
     const q = stripQuad(v, w.a, w.b, w.kNear, kFar);
-        // How far from the token's centre the strip starts (sector culling):
+    // How far from the token's centre the strip starts (sector culling):
     // the nearest point of its outline (the centre is never inside it).
     let near = Infinity;
     for (let i = 0; i < 8; i += 2) {
@@ -461,7 +461,7 @@ export function testLOSWrapper(wrapped, visionSource, mode, target, test, ...res
 // For macros/benchmark.js: the whole strip pipeline for one vision source,
 // fresh (no caches), at a given quality: { walls, overhead, strips, pieces, ms }.
 export function measureStrips(visionSource, level = quality().key) {
-  const { tolerance, minStrip } = { key: level, ...(QUALITY[level] ?? QUALITY.high) };
+  const { tolerance, minStrip } = QUALITY[level] ?? QUALITY.high;
   const los = visionSource?.los;
   const t0 = performance.now();
   if (los) infoByLos.delete(los);

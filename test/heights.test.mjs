@@ -150,4 +150,7 @@ ok(await H.importWallHeightSettings() === 2, "two settings copied");
 ok(settings.autoTokenHeight === false && settings.tokenHeightMultiplier === 0.5, "values carried across");
 ok(!saved.some(s => s.key === "wallLabels"), "a value of the wrong type is skipped");
 ok(settings.heightsImported === true && await H.importWallHeightSettings() === 0, "only once");
+const toward = deg => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
+ok(near(H.uprightAngle(0, 0, ...toward(-170)), 10), "label at -170°: turned upright to 10°");
+ok(near(H.uprightAngle(0, 0, ...toward(-100)), 80), "label at -100°: turned upright to 80°");
 done();

@@ -17,7 +17,7 @@ function esc(value) {
   return typeof escape === "function" ? escape(text) : text;
 }
 
-function rootOf(app, html) {
+export function rootOf(app, html) {
   if (typeof HTMLElement !== "undefined" && html instanceof HTMLElement) return html;
   return html?.[0] ?? app?.element ?? null;
 }
@@ -123,7 +123,7 @@ export function renderTokenConfig(app, html) {
   const eye = app.document?.object?.losHeight;
   if (Number.isFinite(eye)) {
     const height = round2(eye - Number(data.elevation ?? 0));
-    hints.push(hint(t("TokenHeightHint").replace("{height}", height).replace("{eye}", round2(eye))));
+    hints.push(hint(game.i18n.format(`${KEY}.TokenHeightHint`, { height, eye: round2(eye) })));
   }
   const field = numberInput(name, value, t("Automatic"));
   after.insertAdjacentHTML("afterend", formGroup(t("TokenHeight"), field, { units: unitsOf(globalThis.canvas?.scene), hints }));

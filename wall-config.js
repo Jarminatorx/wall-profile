@@ -21,6 +21,7 @@
 
 import { MODULE_ID, log, setting } from "./const.js";
 import * as wallHeight from "./compat/wall-height.js";
+import { uprightAngle } from "./heights.js";
 import * as slowDoors from "./compat/slow-doors.js";
 
 export function liveWallPointsOn() {
@@ -74,10 +75,8 @@ export function labelPreview(wall) {
   try { text.style.fill = wall._getWallColor(); } catch { /* keep the last colour */ }
   text.text = wallHeight.labelText(bounds);
   const [x0, y0, x1, y1] = wall.document.c;
-  let angle = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
-  angle = (angle + 90) % 180 - 90;
   text.position.set((x0 + x1) / 2, (y0 + y1) / 2);
-  text.angle = angle;
+  text.angle = uprightAngle(x0, y0, x1, y1);
   return true;
 }
 

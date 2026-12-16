@@ -71,8 +71,6 @@ mods.get("wall-height").active = true;
 
 // --- outlines mode
 const O = await import("../overlay.js");
-settings.outlines = true; ok(O.outlineMode() === "controlled", "old 'on' reads as My tokens");
-settings.outlines = false; ok(O.outlineMode() === "off", "old 'off' reads as Off");
 settings.outlines = "all"; game.user.isGM = false;
 ok(O.outlineMode() === "controlled", "Every token is GM only");
 game.user.isGM = true; ok(O.outlineMode() === "all", "GM: every token");

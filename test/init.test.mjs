@@ -14,7 +14,6 @@ const enabled = registered.find(r => r.key === "enabled");
 ok(enabled?.cfg.scope === "world" && enabled.cfg.default === true && enabled.cfg.type === Boolean, "world setting 'enabled', on by default");
 ok(registered.find(r => r.key === "liveWallPoints")?.cfg.scope === "client" && registered.find(r => r.key === "liveWallPoints").cfg.default === true, "client setting liveWallPoints, on by default");
 ok(typeof hooks.renderWallConfig?.[0] === "function" && registered.find(r => r.key === "applyImmediately")?.cfg.default === true, "applyImmediately setting and renderWallConfig hook");
-ok(typeof hooks.renderSettingsConfig?.[0] === "function", "Game Settings rows through the panel kit");
 ok(typeof hooks.refreshWall?.[0] === "function", "refreshWall hook for the window copy's label");
 ok(registered.find(r => r.key === "debug")?.cfg.scope === "client", "client debug setting");
 ok(registered.every(r => r.cfg.config === false || r.cfg.name.startsWith("ENHANCEDWALLHEIGHT.")), "setting names from lang/en.json");

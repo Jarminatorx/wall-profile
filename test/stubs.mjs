@@ -84,7 +84,7 @@ globalThis.foundry = { canvas: { placeables: { Token } } };
 globalThis.game = {
   modules: { get: id => mods.get(id) },
   settings: { get: (_, k) => settings[k], register() {} },
-  user: { isGM: true }, i18n: { localize: k => k }
+  user: { isGM: true }, i18n: { localize: k => k, format: k => k }
 };
 globalThis.canvas = { ready: true, scene: { flags: {} } };
 globalThis.WallHeight = { getWallBounds: w => { const f = (w.document ?? w).flags?.["wall-height"] ?? {}; return { top: f.top ?? Infinity, bottom: f.bottom ?? -Infinity }; } };
