@@ -88,12 +88,16 @@ Strips: a WRAPPER on `CanvasVisibility#refreshVisibility`. While it runs, `visio
 
 `node test/run-all.mjs` (Foundry stubbed, plain Node). `node test/bench.mjs` for speed. In Foundry: `macros/test-scene.js` builds a small test scene, `macros/stress-scene.js` one with thousands of walls, and `macros/benchmark.js` times the module on the selected token (read-only).
 
+## Releasing
+
+Push a tag `vX.Y.Z` to `rune-goblin/wall-profile`. The release workflow runs the tests, writes the version and that tag's download URL into `module.json`, and publishes `wall-profile.zip` and `module.json` as a GitHub release. CI runs the tests on every push to `main` and on pull requests.
+
 ## Installing
 
 In Foundry VTT (v14), go to **Add-on Modules → Install Module**, paste this into **Manifest URL** and click **Install**:
 
 ```
-https://github.com/Jarminatorx/wall-profile/releases/latest/download/module.json
+https://github.com/rune-goblin/wall-profile/releases/latest/download/module.json
 ```
 
 Wall Profile was called Enhanced Wall Height up to 0.7. Foundry treats it as a new module: install it from the URL above, enable it, and uninstall Enhanced Wall Height. Its settings start from their defaults.
