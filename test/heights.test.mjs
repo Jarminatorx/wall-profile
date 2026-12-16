@@ -38,8 +38,8 @@ ok(H.installHeights() === false, "installed once");
 const targets = wrappers.map(w => w.target);
 for (const t of ["ClockwiseSweepPolygon.prototype._testEdgeInclusion", "ClockwiseSweepPolygon.prototype.initialize", "Token.prototype._getVisionSourceData", "Token.prototype._getLightSourceData", "Token.objectClass.prototype._onUpdate", "DoorControl.prototype.isVisible", "DoorMesh.prototype.elevation", "DoorMesh.prototype.sort", "Wall.prototype.refresh"])
   ok(targets.some(x => x.endsWith(t)), `wraps ${t}`);
-ok(wrappers.every(w => w.id === "enhanced-wall-height"), "registered under this module's id");
-ok(globalThis.WallHeight?.provider === "enhanced-wall-height", "globalThis.WallHeight from this module");
+ok(wrappers.every(w => w.id === "wall-profile"), "registered under this module's id");
+ok(globalThis.WallHeight?.provider === "wall-profile", "globalThis.WallHeight from this module");
 ok(wh.isActive() && wh.heightsApply(), "the compat layer sees heights");
 ok(typeof hooks.updateWall?.[0] === "function" && typeof hooks.controlToken?.[0] === "function", "hooks for wall and token changes");
 

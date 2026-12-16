@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.8.0
+- **Renamed to Wall Profile** (id `wall-profile`). Foundry installs it as a new module: install it from the new manifest URL and uninstall Enhanced Wall Height. Settings start from their defaults. Other modules find its API at `game.modules.get("wall-profile").api`.
 - Game Settings shows this module's settings in Foundry's default layout; the panel kit's compact rows are gone.
 - The height label on the wall window's preview copy (Live Wall Points off) no longer turns upside down for walls drawn right to left.
 

@@ -1,5 +1,5 @@
-// Enhanced Wall Height — stress scene (GM script macro; creates one new scene).
-// Thousands of walls of every kind Enhanced Wall Height handles, scattered
+// Wall Profile — stress scene (GM script macro; creates one new scene).
+// Thousands of walls of every kind Wall Profile handles, scattered
 // over a 100 x 100 square map, and tokens at many elevations, to try speed
 // and odd cases together. Then select a token and run macros/benchmark.js.
 //   55% full-height walls, 25% low walls (2-6 ft), 10% raised partitions
@@ -7,14 +7,14 @@
 //   12 tokens at 0, 5, 10, 15, 25, 50 ft (two each), all with vision.
 (async () => {
   const n = Number(await foundry.applications.api.DialogV2.prompt({
-    window: { title: "EWH stress scene" },
+    window: { title: "Wall Profile stress scene" },
     content: `<label>Walls <input name="n" type="number" value="3000" min="100" max="20000"></label>`,
     ok: { callback: (event, button) => button.form.elements.n.value }
   }));
   if (!(n > 0)) return;
   const S = 100, size = 100 * S;
   const scene = await Scene.create({
-    name: `EWH Stress ${n}`, width: size, height: size, padding: 0,
+    name: `Wall Profile Stress ${n}`, width: size, height: size, padding: 0,
     grid: { size: S, distance: 5, units: "ft" }, tokenVision: true,
     fog: { exploration: true }, environment: { globalLight: { enabled: true } },
     flags: { "wall-height": { advancedVision: true } }
@@ -35,5 +35,5 @@
     texture: { src: "icons/svg/mystery-man.svg" }, sight: { enabled: true, range: 120 }, displayName: 30
   })));
   await scene.view();
-  ui.notifications.info(`EWH stress scene: ${n} walls, 12 tokens. Select one and run the benchmark macro.`);
+  ui.notifications.info(`Wall Profile stress scene: ${n} walls, 12 tokens. Select one and run the benchmark macro.`);
 })();

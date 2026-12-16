@@ -77,7 +77,7 @@ game.user.isGM = true; ok(O.outlineMode() === "all", "GM: every token");
 
 // Every token: a private vision for a token not seeing, destroyed when not needed
 const made = [];
-globalThis.CONFIG = { Canvas: { visionSourceClass: class { constructor(o) { this.o = o; made.push(this); } initialize() { this.los = { edges: new Set([{ ewhPushed: 2, a: { x: 0, y: 0 }, b: { x: 1, y: 1 } }]) }; } destroy() { this.destroyed = true; } } } };
+globalThis.CONFIG = { Canvas: { visionSourceClass: class { constructor(o) { this.o = o; made.push(this); } initialize() { this.los = { edges: new Set([{ wpPushed: 2, a: { x: 0, y: 0 }, b: { x: 1, y: 1 } }]) }; } destroy() { this.destroyed = true; } } } };
 const drawn = [];
 globalThis.PIXI.Graphics = class { clear() { drawn.length = 0; } lineStyle(w, c, a) { drawn.push(["style", c, a]); } drawPolygon() {} moveTo() { drawn.push(["move"]); } lineTo() {} };
 canvas.interface = { addChild(g) { g.parent = this; } };

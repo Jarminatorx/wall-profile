@@ -1,4 +1,4 @@
-// Enhanced Wall Height — test scene (GM script macro; creates one new scene).
+// Wall Profile — test scene (GM script macro; creates one new scene).
 // Grid 100 px = 5 ft, no padding, global light on, token vision and fog on,
 // Wall Height's Advanced Vision on. Wall Height default token height 6 ft.
 //
@@ -14,7 +14,7 @@
 (async () => {
   const S = 100;
   const scene = await Scene.create({
-    name: "EWH Test",
+    name: "Wall Profile Test",
     width: 40 * S, height: 30 * S, padding: 0,
     grid: { size: S, distance: 5, units: "ft" },
     tokenVision: true,
@@ -45,5 +45,5 @@
   });
   await scene.createEmbeddedDocuments("Token", [T("Ground 0 ft", 500, 0), T("Ledge 10 ft", 900, 10), T("Flier 50 ft", 1300, 50)]);
   await scene.view();
-  ui.notifications.info("EWH Test scene ready. Control one token at a time (as a player, or with the GM's token vision).");
+  ui.notifications.info("Wall Profile Test scene ready. Control one token at a time (as a player, or with the GM's token vision).");
 })();

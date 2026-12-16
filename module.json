@@ -1,16 +1,16 @@
 {
-  "id": "enhanced-wall-height",
-  "title": "Enhanced Wall Height",
+  "id": "wall-profile",
+  "title": "Wall Profile",
   "description": "Wall and token heights for Foundry V14, with vision that respects them the way real walls do: a token sees the floor beyond under a raised wall, and the floor just behind a wall lower than its eye is hidden. Replaces Wall Height and reads the heights it stored.",
   "version": "0.7.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
   },
-  "url": "https://github.com/Jarminatorx/enhanced-wall-height",
-  "manifest": "https://github.com/Jarminatorx/enhanced-wall-height/releases/latest/download/module.json",
-  "download": "https://github.com/Jarminatorx/enhanced-wall-height/releases/download/0.7.0/enhanced-wall-height.zip",
-  "bugs": "https://github.com/Jarminatorx/enhanced-wall-height/issues",
+  "url": "https://github.com/Jarminatorx/wall-profile",
+  "manifest": "https://github.com/Jarminatorx/wall-profile/releases/latest/download/module.json",
+  "download": "https://github.com/Jarminatorx/wall-profile/releases/download/0.7.0/wall-profile.zip",
+  "bugs": "https://github.com/Jarminatorx/wall-profile/issues",
   "authors": [
     {
       "name": "Jarminator",
@@ -18,7 +18,7 @@
     }
   ],
   "esmodules": [
-    "enhanced-wall-height.js"
+    "wall-profile.js"
   ],
   "languages": [
     {

@@ -73,7 +73,7 @@ export function vantage(visionSource, a, b) {
 // How much of the lean a vision source has at wall a-b: 0..1 (1 = the full
 // lean, at the wall; 0 with Lean off, for a token with no width, or at
 // Lean Range and beyond). For other modules (Wall Murals' eye size) to fade
-// exactly as EWH's lean does.
+// exactly as Wall Profile's lean does.
 export function leanShare(visionSource, a, b) {
   if (!leanOn()) return 0;
   const o = visionSource?.los?.origin ?? { x: visionSource?.x, y: visionSource?.y };

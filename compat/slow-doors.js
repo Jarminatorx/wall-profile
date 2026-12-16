@@ -59,8 +59,8 @@ export function ownsEdge(edge) {
 }
 
 // Slow Doors' "Apply Wall Changes Immediately" (client setting
-// liveWallConfig, every wall's window): while it's on, Enhanced Wall
-// Height's copy of it stands aside, so nothing is saved twice.
+// liveWallConfig, every wall's window): while it's on, Wall Profile's
+// copy of it stands aside, so nothing is saved twice.
 export function appliesWallChangesImmediately() {
   if (!isActive()) return false;
   try { return game.settings.get(SLOW_DOORS_ID, "liveWallConfig") === true; } catch { return false; }

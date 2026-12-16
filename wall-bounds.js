@@ -14,7 +14,7 @@
 import * as wallHeight from "./compat/wall-height.js";
 
 // The copy of this file in each module sets its own module id here.
-const OWN_FLAG_SCOPE = "enhanced-wall-height";
+const OWN_FLAG_SCOPE = "wall-profile";
 
 const UNBOUNDED = Object.freeze({ bottom: -Infinity, top: Infinity });
 

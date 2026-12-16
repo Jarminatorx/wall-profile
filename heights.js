@@ -1,4 +1,4 @@
-// heights.js — wall and token heights built into Enhanced Wall Height (0.7).
+// heights.js — wall and token heights built into Wall Profile (0.7).
 // Reads and writes Wall Height 7.0.8's data and provides its globalThis.WallHeight
 // API, so scenes and modules made for it keep working. Runs only while the Wall
 // Height module is not active.
@@ -41,8 +41,8 @@ export function registerHeightSettings(register) {
   for (const [key, { type, default: value, range, onChange }] of Object.entries(SETTINGS)) {
     const label = key[0].toUpperCase() + key.slice(1);
     const config = {
-      name: `ENHANCEDWALLHEIGHT.Settings.${label}.Name`,
-      hint: `ENHANCEDWALLHEIGHT.Settings.${label}.Hint`,
+      name: `WALLPROFILE.Settings.${label}.Name`,
+      hint: `WALLPROFILE.Settings.${label}.Hint`,
       scope: "world",
       config: true,
       type,

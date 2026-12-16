@@ -67,7 +67,7 @@ const C = await import("../height-config.js");
   ok(C.renderTokenConfig(app(token, { token }), root) && /name="flags.wall-height.tokenHeight" value="4"/.test(added[0].html), "token: Token Height after Lock Rotation");
   const proto = fakeRoot(["lockRotation"]);
   C.renderTokenConfig(app(undefined, { token: { flags: {} } }), proto.root);
-  ok(/tokenHeight" value="" placeholder="ENHANCEDWALLHEIGHT.Heights.Automatic"/.test(proto.added[0].html), "prototype token: blank, Automatic");
+  ok(/tokenHeight" value="" placeholder="WALLPROFILE.Heights.Automatic"/.test(proto.added[0].html), "prototype token: blank, Automatic");
   const placed = fakeRoot(["lockRotation"]);
   const doc = { elevation: 2, flags: {} };
   doc.object = { losHeight: 6.45, document: doc };

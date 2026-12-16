@@ -1,8 +1,8 @@
-# Enhanced Wall Height
+# Wall Profile
 
 Wall and token heights, and vision that respects them the way real walls do. FoundryVTT V14.
 
-Enhanced Wall Height replaces [Wall Height](https://github.com/theripper93/wall-height), which stopped at Foundry 13. It reads and writes the same data, so scenes made with Wall Height keep their wall tops and bottoms, token heights and scene switches, and modules that read Wall Height's data or call `globalThis.WallHeight` (Slow Doors, Penumbra, Alternative Token Visibility) keep working.
+Wall Profile replaces [Wall Height](https://github.com/theripper93/wall-height), which stopped at Foundry 13. It reads and writes the same data, so scenes made with Wall Height keep their wall tops and bottoms, token heights and scene switches, and modules that read Wall Height's data or call `globalThis.WallHeight` (Slow Doors, Penumbra, Alternative Token Visibility) keep working.
 
 ## What it does
 
@@ -38,7 +38,7 @@ With Wall Height still active, its heights are used and this module's own stay o
 
 ## Settings
 
-- **Enhanced Wall Height** (world): on by default. Off: walls block by their height band only (no seeing under, no strips).
+- **Wall Profile** (world): on by default. Off: walls block by their height band only (no seeing under, no strips).
 - **Show Wall Heights** (world): on by default. Top / bottom written along walls on the walls layer.
 - **Automatic Token Height** (world): on by default. Eye height from the token's size × **Token Height Multiplier** (world, 0.89) × grid distance. Off: **Default Token Height** (world, 6). A token's own Token height wins.
 - **Advanced Lighting Everywhere** (world): on by default. Every light and sound uses its own height range.
@@ -63,10 +63,10 @@ With Wall Height still active, its heights are used and this module's own stay o
 
 ## API
 
-`game.modules.get("enhanced-wall-height").api`:
+`game.modules.get("wall-profile").api`:
 
 - `heightsApply(scene?)`: whether heights apply in the scene.
-- `heightsProvider()`: `"enhanced-wall-height"` (built in), `"wall-height"` (Wall Height still active) or null.
+- `heightsProvider()`: `"wall-profile"` (built in), `"wall-height"` (Wall Height still active) or null.
 
 `globalThis.WallHeight`: Wall Height's API (`getWallBounds`, `setWallBounds`, `getSourceElevationBounds`, `currentTokenElevation` and the rest), for modules and macros written for it.
 - `pushFactor(eye, floor, h)`: k = (eye − floor) / (eye − h), or null.
@@ -93,8 +93,10 @@ Strips: a WRAPPER on `CanvasVisibility#refreshVisibility`. While it runs, `visio
 In Foundry VTT (v14), go to **Add-on Modules → Install Module**, paste this into **Manifest URL** and click **Install**:
 
 ```
-https://github.com/Jarminatorx/enhanced-wall-height/releases/latest/download/module.json
+https://github.com/Jarminatorx/wall-profile/releases/latest/download/module.json
 ```
+
+Wall Profile was called Enhanced Wall Height up to 0.7. Foundry treats it as a new module: install it from the URL above, enable it, and uninstall Enhanced Wall Height. Its settings start from their defaults.
 
 ## Licence
 

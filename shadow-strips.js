@@ -83,7 +83,7 @@ export function sourceInfo(visionSource) {
   // The eye this line of sight was swept with (see-under records it on the
   // polygon), so strips and the see-under push on one line of sight always
   // agree; the token's live losHeight only when the sweep didn't record one.
-  const eye = Number.isFinite(los?.ewhEye) ? los.ewhEye : wallHeight.eyeOf(token);
+  const eye = Number.isFinite(los?.wpEye) ? los.wpEye : wallHeight.eyeOf(token);
   if (eye === null || !los) return null;
   const cached = infoByLos.get(los);
   if (cached && cached.eye === eye && cached.doors === doorGeneration
@@ -143,7 +143,7 @@ export function sourceInfo(visionSource) {
   if (debugOn() && token.controlled) {
     // One line per change: the walls see-under pushed in this line of sight,
     // and the strips worked out for it (only what changed since the last line).
-    const pushed = new Map([...(los.edges ?? [])].filter(e => e?.ewhPushed).map(e => [e.id, `k=${(+e.ewhPushed).toFixed(3)}`]));
+    const pushed = new Map([...(los.edges ?? [])].filter(e => e?.wpPushed).map(e => [e.id, `k=${(+e.wpPushed).toFixed(3)}`]));
     const strips = new Map(walls.map(w => [w.id, `${Number.isFinite(w.bottom) ? +w.bottom.toFixed(2) : "-inf"}..${+w.top.toFixed(2)} k=${w.kNear.toFixed(3)}..${w.kFar.toFixed(3)}`]));
     log(`${token.name} eye=${eye} pushed ${traceChanges(`push:${token.id}`, pushed)} | strips ${traceChanges(`strips:${token.id}`, strips)}`);
   }

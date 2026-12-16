@@ -60,7 +60,7 @@ function privateSourceFor(token) {
   const Cls = globalThis.CONFIG?.Canvas?.visionSourceClass;
   if (typeof Cls !== "function" || typeof token._getVisionSourceData !== "function") return null;
   try {
-    const source = new Cls({ sourceId: `${token.sourceId ?? token.id}.ewh-outline`, object: token });
+    const source = new Cls({ sourceId: `${token.sourceId ?? token.id}.wp-outline`, object: token });
     source.initialize(token._getVisionSourceData());   // never add()ed: not part of anyone's vision
     privateSources.set(token.id, { source, key });
     return source;
@@ -106,7 +106,7 @@ export function drawOverlay() {
     }
     g.lineStyle(width * 1.5, COLORS.pushed, 0.95 * alpha);
     for (const e of source.los?.edges ?? []) {
-      if (!e?.ewhPushed) continue;
+      if (!e?.wpPushed) continue;
       g.moveTo(e.a.x, e.a.y); g.lineTo(e.b.x, e.b.y);
     }
   }

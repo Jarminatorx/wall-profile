@@ -187,10 +187,10 @@ canvas.tokens = { placeables: [] };
   const Wd = wall("door", 8, 108), real = wallEdge(Wd, -50, 200, 50, 200);
   const sw = sweep(o, new Token(20, 15), [real]);
   seeUnder(sw);
-  ok(sw.ewhEye === 20 && near(reach(o, 90, sw.edges), 200 * 20 / 12), "closed: see-under pushes the wall to 20/12 x and records the sweep's eye on the polygon");
+  ok(sw.wpEye === 20 && near(reach(o, 90, sw.edges), 200 * 20 / 12), "closed: see-under pushes the wall to 20/12 x and records the sweep's eye on the polygon");
   const low = Object.assign(wallEdge(null, -50, 200, 50, 200, { id: "slow-doors-door-lintel1" }), { slowDoorsPieceBounds: { bottom: 8, top: 11.5, lintel: true } });
   const vs = source(21, [low]);       // the token's live losHeight says 21 for a moment...
-  vs.los.ewhEye = 20;                 // ...but this line of sight was swept with 20
+  vs.los.wpEye = 20;                 // ...but this line of sight was swept with 20
   const w = S.sourceInfo(vs).walls[0];
   ok(w && near(w.kNear, 20 / 12), "open: the lower lintel's strip starts at 20/12 x, exactly where the closed wall's push ended (the sweep's eye, not the live one)");
   const vs2 = source(21, [low]);
@@ -211,7 +211,7 @@ globalThis.PIXI.Graphics = class { constructor() { this.destroyed = false; } cle
 canvas.interface = { addChild(c) { c.parent = this; } };
 canvas.stage = { scale: { x: 1 } };
 const ctl = source(6, [stone]); ctl.object.controlled = true;
-ctl.los.edges = new Set([Object.assign(wallEdge(W, -100, 600, 100, 600), { ewhPushed: 3 })]);
+ctl.los.edges = new Set([Object.assign(wallEdge(W, -100, 600, 100, 600), { wpPushed: 3 })]);
 canvas.effects = { visionSources: new Map([["c", ctl]]) };
 const O = await import("../overlay.js");
 settings.outlines = "controlled"; O.drawOverlay();

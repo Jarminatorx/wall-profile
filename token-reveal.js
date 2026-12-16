@@ -1,4 +1,4 @@
-// token-reveal.js — the art EWH reveals for a token seen over a wall (0.6.3).
+// token-reveal.js — the art Wall Profile reveals for a token seen over a wall (0.6.3).
 //
 // A token seen over a wall while its centre sits in a shadow strip is shown
 // by drawing its art's alpha into Foundry's vision mask, which Foundry then

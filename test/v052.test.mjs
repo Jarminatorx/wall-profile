@@ -1,5 +1,5 @@
 // 0.5.2: Slow Doors doors that Wall Murals shadows for a viewer: no strips or
-// token hiding from EWH for that viewer; floorAt on the API.
+// token hiding from Wall Profile for that viewer; floorAt on the API.
 import { createRequire } from "node:module";
 import { Token, wallEdge, ok, near, done, mods } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");

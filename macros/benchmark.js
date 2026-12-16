@@ -1,4 +1,4 @@
-// Enhanced Wall Height — benchmark (script macro; select one token with vision first).
+// Wall Profile — benchmark (script macro; select one token with vision first).
 // Read-only: nothing is saved. Times, on your scene and computer:
 //   1. the token's sight sweep, with this module and without (this client only)
 //   2. its shadow strips worked out fresh, at High / Medium / Low
@@ -7,10 +7,10 @@
 // While a token moves, Foundry does 1 and 2 every frame it re-sweeps sight:
 // (1 extra) + (2) is what this module adds per frame. At 60 fps a frame is 16.7 ms.
 (async () => {
-  const api = game.modules.get("enhanced-wall-height")?.api;
+  const api = game.modules.get("wall-profile")?.api;
   const token = canvas.tokens.controlled[0];
   const source = token?.vision;
-  if (!api || !source?.los) return ui.notifications.warn("Benchmark: select one token with vision (and have Enhanced Wall Height active).");
+  if (!api || !source?.los) return ui.notifications.warn("Benchmark: select one token with vision (and have Wall Profile active).");
   const N = 30, Poly = CONFIG.Canvas.polygonBackends.sight;
   const avg = fn => { fn(); const t0 = performance.now(); for (let i = 0; i < N; i++) fn(); return (performance.now() - t0) / N; };
   const sweep = () => Poly.create(source.los.origin, { ...source.los.config });
@@ -39,9 +39,9 @@
     canvas.perception.update({ refreshVision: true });   // leave the vision as it was
   }
   const walls = canvas.walls.placeables.length;
-  const html = `<p>${walls} walls, ${canvas.tokens.placeables.length} tokens, quality now: ${game.settings.get("enhanced-wall-height", "quality")}</p>
+  const html = `<p>${walls} walls, ${canvas.tokens.placeables.length} tokens, quality now: ${game.settings.get("wall-profile", "quality")}</p>
     <table><tr><th></th><th>Time</th><th></th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
     <p>Per moving frame this module adds about the sweep difference plus the strips at your quality.</p>`;
-  console.log("enhanced-wall-height | benchmark\n" + rows.map(r => r.join(" | ")).join("\n"));
-  foundry.applications.api.DialogV2.prompt({ window: { title: "Enhanced Wall Height benchmark" }, content: html, position: { width: 560 } });
+  console.log("wall-profile | benchmark\n" + rows.map(r => r.join(" | ")).join("\n"));
+  foundry.applications.api.DialogV2.prompt({ window: { title: "Wall Profile benchmark" }, content: html, position: { width: 560 } });
 })();

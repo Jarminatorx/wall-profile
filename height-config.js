@@ -5,7 +5,7 @@
 import { log, setting } from "./const.js";
 import { DATA_SCOPE, advancedVision, getWallBounds } from "./heights.js";
 
-const KEY = "ENHANCEDWALLHEIGHT.Heights";
+const KEY = "WALLPROFILE.Heights";
 
 function t(key) {
   return game.i18n.localize(`${KEY}.${key}`);

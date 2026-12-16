@@ -1,4 +1,4 @@
-// Runs every Enhanced Wall Height test (test/*.test.mjs, plain Node, Foundry
+// Runs every Wall Profile test (test/*.test.mjs, plain Node, Foundry
 // stubbed in test/stubs.mjs). From the module folder: node test/run-all.mjs
 // The benchmark (test/bench.mjs) isn't a test; run it on its own.
 import { readdirSync } from "node:fs";

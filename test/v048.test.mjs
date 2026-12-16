@@ -22,7 +22,7 @@ ok(SD.managesWall(doorEdge) === false, "no managesWall: nothing managed");
 mods.set("slow-doors", { active: true, api: { managesWall: id => id === "door1" } });
 poly = sweep(o, new Token(20), [doorEdge, plainEdge]);
 seeUnder(poly);
-ok(near(reach(o, 90, poly.edges), 200), "managed: the door wall is not pushed by EWH");
+ok(near(reach(o, 90, poly.edges), 200), "managed: the door wall is not pushed by Wall Profile");
 ok(near(reach(o, 0, poly.edges), 300 * 20 / 12), "managed: a plain wall beside it still is");
 ok(SD.managesWall(doorEdge) === true && SD.managesWall(plainEdge) === false, "managesWall by the edge's wall id");
 

@@ -1,8 +1,8 @@
 {
-  "ENHANCEDWALLHEIGHT": {
+  "WALLPROFILE": {
     "Settings": {
       "Enabled": {
-        "Name": "Enhanced Wall Height",
+        "Name": "Wall Profile",
         "Hint": "Vision follows wall heights the way real walls do: a token sees the floor beyond under a raised wall, and the floor just behind a wall lower than its eye is hidden (like fog). Only in scenes with Advanced Vision on. Off: walls simply block a token whose eye is between their bottom and top."
       },
       "Quality": {
@@ -14,7 +14,7 @@
       },
       "Debug": {
         "Name": "Debug Logging",
-        "Hint": "Write Enhanced Wall Height diagnostics to the browser console. Affects this client only."
+        "Hint": "Write Wall Profile diagnostics to the browser console. Affects this client only."
       },
       "Outlines": {
         "Name": "Show Height Outlines",
@@ -73,9 +73,9 @@
       }
     },
     "Warnings": {
-      "NoLibWrapper": "Enhanced Wall Height needs libWrapper. Without it, walls have no heights and vision is Foundry's own.",
-      "WallHeightRedundant": "Enhanced Wall Height includes Wall Height's features. Disable Wall Height: the walls keep their heights.",
-      "NoHeights": "Enhanced Wall Height can't give walls heights in this Foundry version. Walls block at every height and vision is Foundry's own."
+      "NoLibWrapper": "Wall Profile needs libWrapper. Without it, walls have no heights and vision is Foundry's own.",
+      "WallHeightRedundant": "Wall Profile includes Wall Height's features. Disable Wall Height: the walls keep their heights.",
+      "NoHeights": "Wall Profile can't give walls heights in this Foundry version. Walls block at every height and vision is Foundry's own."
     },
     "Heights": {
       "Legend": "Heights",
@@ -86,7 +86,7 @@
       "Automatic": "Automatic",
       "AdvancedLighting": "Advanced lighting",
       "AdvancedLightingHint": "Walls stop this light or sound according to its own elevation and range top, instead of the eye of the token you control.",
-      "AdvancedLightingGlobal": "On for every light and sound in Enhanced Wall Height's settings.",
+      "AdvancedLightingGlobal": "On for every light and sound in Wall Profile's settings.",
       "RangeTop": "Range top",
       "AdvancedVision": "Advanced vision",
       "AdvancedVisionHint": "Walls with a top or bottom block sight, light and movement only within their height.",

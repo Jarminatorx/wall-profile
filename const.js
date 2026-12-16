@@ -1,6 +1,6 @@
 // const.js — module id, settings access and the debug log, shared by every file.
 
-export const MODULE_ID = "enhanced-wall-height";
+export const MODULE_ID = "wall-profile";
 
 let bypass = false;
 // Benchmarks: off on this client only, nothing saved.

@@ -1,7 +1,7 @@
-// Foundry stubbed just enough for Enhanced Wall Height's modules (plain Node).
+// Foundry stubbed just enough for Wall Profile's modules (plain Node).
 // Import this first, then the module files.
 
-export const mods = new Map([["wall-height", { active: true }], ["enhanced-wall-height", {}]]);
+export const mods = new Map([["wall-height", { active: true }], ["wall-profile", {}]]);
 export const settings = { enabled: true, debug: false };
 
 class Point { constructor(x, y) { this.x = x; this.y = y; } equals(p) { return p.x === this.x && p.y === this.y; } }

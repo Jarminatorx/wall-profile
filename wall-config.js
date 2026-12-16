@@ -120,9 +120,9 @@ const LIVE_TYPES = new Set(["number", "text", "range", "search"]);
 // renderWallConfig hook: save each change as it is made.
 export function watchChanges(app, root) {
   if (!root?.addEventListener) return false;
-  root._ewhLiveWatch?.abort();
+  root._wpLiveWatch?.abort();
   if (!applyImmediatelyOn() || slowDoors.appliesWallChangesImmediately()) return false;
-  const watch = root._ewhLiveWatch = new AbortController();
+  const watch = root._wpLiveWatch = new AbortController();
   const waiting = new Map();   // field name -> timer
   const saveField = async el => {
     clearTimeout(waiting.get(el.name)); waiting.delete(el.name);

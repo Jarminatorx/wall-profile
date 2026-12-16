@@ -90,7 +90,7 @@ export function seeUnder(poly) {
   // The eye this line of sight was swept with (Wall Height's span for this
   // very sweep): shadow strips read it from here, so the see-under push and
   // the strips drawn on the same line of sight never use two different eyes.
-  try { poly.ewhEye = eye; } catch { /* frozen: strips fall back to losHeight */ }
+  try { poly.wpEye = eye; } catch { /* frozen: strips fall back to losHeight */ }
   const box = poly.config?.boundingBox;
   const reach = box ? farthestCorner(o, box) : Infinity;
   let changed = 0, EdgeCls = null;
@@ -112,7 +112,7 @@ export function seeUnder(poly) {
     try {
       const moved = new e.constructor(pushPoint(o, e.a, k), pushPoint(o, e.b, k), e);
       moved.intersections = {};
-      moved.ewhPushed = k;   // for the outline view (overlay.js)
+      moved.wpPushed = k;   // for the outline view (overlay.js)
       edges.delete(e); edges.add(moved); movedIds.add(e.id);
       changed++;
     } catch (err) { log(`see-under: could not move edge ${e.id}: ${err?.message ?? err}`); }

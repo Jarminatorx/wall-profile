@@ -1,4 +1,4 @@
-// Enhanced Wall Height — vision that respects wall heights the way real
+// Wall Profile — vision that respects wall heights the way real
 // walls do. Walls get their heights from Wall Height when it is active, and
 // otherwise from this module's own copy of it (heights.js, 0.7). Heights
 // apply only where the scene's Advanced Vision is on; otherwise Foundry's
@@ -45,8 +45,8 @@ Hooks.once("init", () => {
   // Always shown (not only with Debug Logging), to check which build is loaded.
   console.log(`${MODULE_ID} | v${game.modules.get(MODULE_ID)?.version ?? "?"} loaded`);
   register("enabled", {
-    name: "ENHANCEDWALLHEIGHT.Settings.Enabled.Name",
-    hint: "ENHANCEDWALLHEIGHT.Settings.Enabled.Hint",
+    name: "WALLPROFILE.Settings.Enabled.Name",
+    hint: "WALLPROFILE.Settings.Enabled.Hint",
     scope: "world",
     config: true,
     type: Boolean,
@@ -54,69 +54,69 @@ Hooks.once("init", () => {
     onChange: refreshVision
   });
   register("debug", {
-    name: "ENHANCEDWALLHEIGHT.Settings.Debug.Name",
-    hint: "ENHANCEDWALLHEIGHT.Settings.Debug.Hint",
+    name: "WALLPROFILE.Settings.Debug.Name",
+    hint: "WALLPROFILE.Settings.Debug.Hint",
     scope: "client",
     config: true,
     type: Boolean,
     default: false
   });
   register("quality", {
-    name: "ENHANCEDWALLHEIGHT.Settings.Quality.Name",
-    hint: "ENHANCEDWALLHEIGHT.Settings.Quality.Hint",
+    name: "WALLPROFILE.Settings.Quality.Name",
+    hint: "WALLPROFILE.Settings.Quality.Hint",
     scope: "client",
     config: true,
     type: String,
     choices: {
-      high: "ENHANCEDWALLHEIGHT.Settings.Quality.High",
-      medium: "ENHANCEDWALLHEIGHT.Settings.Quality.Medium",
-      low: "ENHANCEDWALLHEIGHT.Settings.Quality.Low"
+      high: "WALLPROFILE.Settings.Quality.High",
+      medium: "WALLPROFILE.Settings.Quality.Medium",
+      low: "WALLPROFILE.Settings.Quality.Low"
     },
     default: "high",
     // Strips are cached per line of sight and quality: a redraw picks the new level up.
     onChange: () => { if (globalThis.canvas?.ready) canvas.perception.update({ refreshVision: true }); }
   });
   register("outlines", {
-    name: "ENHANCEDWALLHEIGHT.Settings.Outlines.Name",
-    hint: "ENHANCEDWALLHEIGHT.Settings.Outlines.Hint",
+    name: "WALLPROFILE.Settings.Outlines.Name",
+    hint: "WALLPROFILE.Settings.Outlines.Hint",
     scope: "client",
     config: true,
     type: String,
     choices: {
-      off: "ENHANCEDWALLHEIGHT.Settings.Outlines.Off",
-      controlled: "ENHANCEDWALLHEIGHT.Settings.Outlines.Controlled",
-      all: "ENHANCEDWALLHEIGHT.Settings.Outlines.All"
+      off: "WALLPROFILE.Settings.Outlines.Off",
+      controlled: "WALLPROFILE.Settings.Outlines.Controlled",
+      all: "WALLPROFILE.Settings.Outlines.All"
     },
     default: "off",
     onChange: () => drawOverlay()
   });
   register("liveWallPoints", {
-    name: "ENHANCEDWALLHEIGHT.Settings.LiveWallPoints.Name",
-    hint: "ENHANCEDWALLHEIGHT.Settings.LiveWallPoints.Hint",
+    name: "WALLPROFILE.Settings.LiveWallPoints.Name",
+    hint: "WALLPROFILE.Settings.LiveWallPoints.Hint",
     scope: "client",
     config: true,
     type: Boolean,
     default: true
   });
   register("applyImmediately", {
-    name: "ENHANCEDWALLHEIGHT.Settings.ApplyImmediately.Name",
-    hint: "ENHANCEDWALLHEIGHT.Settings.ApplyImmediately.Hint",
+    name: "WALLPROFILE.Settings.ApplyImmediately.Name",
+    hint: "WALLPROFILE.Settings.ApplyImmediately.Hint",
     scope: "client",
     config: true,
     type: Boolean,
     default: true
   });
   register("scrollHeights", {
-    name: "ENHANCEDWALLHEIGHT.Settings.ScrollHeights.Name",
-    hint: "ENHANCEDWALLHEIGHT.Settings.ScrollHeights.Hint",
+    name: "WALLPROFILE.Settings.ScrollHeights.Name",
+    hint: "WALLPROFILE.Settings.ScrollHeights.Hint",
     scope: "client",
     config: true,
     type: Boolean,
     default: true
   });
   register("lean", {
-    name: "ENHANCEDWALLHEIGHT.Settings.Lean.Name",
-    hint: "ENHANCEDWALLHEIGHT.Settings.Lean.Hint",
+    name: "WALLPROFILE.Settings.Lean.Name",
+    hint: "WALLPROFILE.Settings.Lean.Hint",
     scope: "world",
     config: true,
     type: Boolean,
@@ -124,8 +124,8 @@ Hooks.once("init", () => {
     onChange: refreshVision
   });
   register("leanInset", {
-    name: "ENHANCEDWALLHEIGHT.Settings.LeanInset.Name",
-    hint: "ENHANCEDWALLHEIGHT.Settings.LeanInset.Hint",
+    name: "WALLPROFILE.Settings.LeanInset.Name",
+    hint: "WALLPROFILE.Settings.LeanInset.Hint",
     scope: "world",
     config: true,
     type: Number,
@@ -133,8 +133,8 @@ Hooks.once("init", () => {
     onChange: refreshVision
   });
   register("leanRange", {
-    name: "ENHANCEDWALLHEIGHT.Settings.LeanRange.Name",
-    hint: "ENHANCEDWALLHEIGHT.Settings.LeanRange.Hint",
+    name: "WALLPROFILE.Settings.LeanRange.Name",
+    hint: "WALLPROFILE.Settings.LeanRange.Hint",
     scope: "world",
     config: true,
     type: Number,
@@ -142,8 +142,8 @@ Hooks.once("init", () => {
     onChange: refreshVision
   });
   register("eyeFromDepth", {
-    name: "ENHANCEDWALLHEIGHT.Settings.EyeFromDepth.Name",
-    hint: "ENHANCEDWALLHEIGHT.Settings.EyeFromDepth.Hint",
+    name: "WALLPROFILE.Settings.EyeFromDepth.Name",
+    hint: "WALLPROFILE.Settings.EyeFromDepth.Hint",
     scope: "world",
     config: true,
     type: Boolean,
@@ -198,8 +198,8 @@ Hooks.once("init", () => {
   if (module) module.api = {
     // Whether height-aware sight is on in this scene (heights available, Advanced Vision on, this module enabled).
     heightsApply: (scene) => wallHeight.heightsApply(scene),
-    // Who gives walls their heights: "enhanced-wall-height" (built in), "wall-height", or null.
-    heightsProvider: () => (builtInActive() ? "enhanced-wall-height" : wallHeightModuleActive() ? "wall-height" : null),
+    // Who gives walls their heights: "wall-profile" (built in), "wall-height", or null.
+    heightsProvider: () => (builtInActive() ? MODULE_ID : wallHeightModuleActive() ? "wall-height" : null),
     // k = (eye - floor) / (eye - h): how far past a wall's edge a line of sight over or under it meets the floor.
     pushFactor,
     // The ground height behind a wall for a line of sight (Wall Murals and
@@ -239,7 +239,7 @@ Hooks.once("ready", () => {
     : wallHeightModuleActive() ? "WallHeightRedundant"
     : !builtInActive() ? "NoHeights" : null;
   if (!key) return;
-  const message = game.i18n.localize(`ENHANCEDWALLHEIGHT.Warnings.${key}`);
+  const message = game.i18n.localize(`WALLPROFILE.Warnings.${key}`);
   console.warn(`${MODULE_ID} | ${message}`);
   if (game.user.isGM) ui.notifications.warn(message);
 });
