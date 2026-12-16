@@ -8,21 +8,19 @@
 // 0.3: floors at the scene level's base,
 //      tokens seen over a wall drawn above the fog, the outline view (overlay.js).
 
-import { MODULE_ID, log, setBypass, clearSettingsCache, startSettingsCache } from "./const.js";
+import { MODULE_ID, log, clearSettingsCache, startSettingsCache } from "./const.js";
 import * as libWrapperCompat from "./compat/lib-wrapper.js";
-import { heightsOn } from "./height-flags.js";
 import * as atv from "./compat/tokenvisibility.js";
 import * as slowDoors from "./compat/slow-doors.js";
-import { identifyEdgesWrapper, seeUnder, sweepEye } from "./see-under.js";
-import { refreshVisibilityWrapper, testLOSWrapper, sourceInfo, eyeLean, tokenHidden, clearSilhouettes, measureStrips, doorsMoved } from "./shadow-strips.js";
-import { pushFactor } from "./geometry.js";
-import { floorAt } from "./floor.js";
-import { vantage, leanShare, leanSettings, DEFAULT_INSET, DEFAULT_RANGE } from "./lean.js";
+import { identifyEdgesWrapper } from "./see-under.js";
+import { refreshVisibilityWrapper, testLOSWrapper, clearSilhouettes, doorsMoved } from "./shadow-strips.js";
+import { DEFAULT_INSET, DEFAULT_RANGE } from "./lean.js";
 import { installOverlay, drawOverlay } from "./overlay.js";
 import { createPreviewWrapper, labelPreview, watchChanges } from "./wall-config.js";
 import { installWallScroll } from "./wall-scroll.js";
 import { installHeights, registerHeightSettings, schedulePerceptionUpdate } from "./sight-wrappers.js";
 import { installHeightConfig, rootOf } from "./height-config.js";
+import { makeApi } from "./api.js";
 
 let seeUnderAvailable = false, stripsAvailable = false, tokenHidingAvailable = false;
 
@@ -190,39 +188,7 @@ Hooks.once("init", () => {
   }
 
   const module = game.modules.get(MODULE_ID);
-  if (module) module.api = {
-    // Whether heights apply in a scene (its Advanced Vision; the current scene by default).
-    heightsApply: (scene) => heightsOn(scene),
-    // k = (eye - floor) / (eye - h): how far past a wall's edge a line of sight over or under it meets the floor.
-    pushFactor,
-    // The ground height behind a wall for a line of sight (Wall Murals and
-    // others use the same rule): floorAt({ source }) for a vision source
-    // (the level its sight is on), floorAt({ level }) for a level, floorAt()
-    // for the viewed level. Heightmaps' terrain answers through it later.
-    floorAt: (context = {}) => floorAt(context ?? {}),
-    // Lean: where a vision source looks over a low wall's segment a-b from
-    // ({x, y}; its centre when Lean is off). Wall Murals and others can
-    // cast their eye shadow from the same point.
-    // With no wall (0.6.5): the eye's one lean point this frame, which Wall Profile
-    // sees every wall from (its centre when Lean is off or nothing is near).
-    leanPoint: (visionSource, a, b) => (a && b) ? vantage(visionSource, a, b) : eyeLean(visionSource),
-    // The lean's fade for that source and wall, 0..1 (1 = full lean at the
-    // wall, 0 at Lean Range or with Lean off; smoothstep between), and the
-    // lean's settings { on, inset, range } in scene units.
-    leanFade: (visionSource, a, b) => leanShare(visionSource, a, b),
-    leanSettings: () => leanSettings(),
-    // For diagnostics: the eye a sight sweep uses, and the see-under step on a sweep.
-    sweepEye,
-    seeUnder,
-    // For diagnostics: a vision source's low walls and strips, and whether a token at a point is hidden behind one.
-    sourceInfo,
-    tokenHidden,
-    // Benchmarks only (macros/benchmark.js): switch the module off on this
-    // client for a moment, without touching the world setting.
-    setBypass,
-    // Benchmarks: a vision source's strips worked out fresh at a quality ("high", "medium", "low").
-    measureStrips
-  };
+  if (module) module.api = makeApi();
   log(`init complete, see-under ${seeUnderAvailable ? "on" : "off"}, strips ${stripsAvailable ? "on" : "off"}, live wall points ${livePoints ? "on" : "off"}, token hiding ${tokenHidingAvailable ? "on" : atv.isActive() ? "left to Alternative Token Visibility" : "off"}`);
 });
 

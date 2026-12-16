@@ -61,11 +61,24 @@ In scenes with Advanced vision on (the default). Elsewhere, Foundry's own vision
 
 ## API
 
-`game.modules.get("wall-profile").api`:
+Other modules read and write heights only through `game.modules.get("wall-profile")?.api`, so they never depend on how Wall Profile stores them. Penumbra and Slow Doors list `wall-profile` under `recommends` and ask for the API when a feature runs; without Wall Profile, their walls count as full height.
 
-- `heightsApply(scene?)`: whether heights apply in the scene.
+Heights:
+- `heightsApply(scene?)`: whether heights apply in the scene (its Advanced Vision; the viewed scene by default).
+- `getWallBounds(wall)`: `{ bottom, top }` for a Wall placeable or WallDocument; ±Infinity for no limit.
+- `wallBoundsUpdate(bottom, top)`: update data for `WallDocument#update` (no limit saved as null).
+- `setWallBounds(bottom, top, walls?)`: saves the bounds on the given walls of the viewed scene (default: the controlled walls, or every wall).
+- `eye(token)`: a Token's or TokenDocument's eye height (elevation plus token height).
+- `sourceBounds(doc)`: `{ bottom, top }` of a token (feet to eye), light or sound (elevation to Range top).
+
+Vision:
 - `pushFactor(eye, floor, h)`: k = (eye − floor) / (eye − h), or null.
-- `sweepEye(polygon)`, `seeUnder(polygon)`: diagnostics on a sight polygon.
+- `floorAt(context?)`: the ground height behind a wall: `{ source }` for a vision source, `{ level }` for a level, nothing for the viewed level.
+- `leanPoint(visionSource, a?, b?)`: where a vision source looks over wall a-b from; with no wall, the eye's one lean point this frame.
+- `leanFade(visionSource, a, b)`, `leanSettings()`: the lean's fade at that wall (0..1) and `{ on, inset, range }`.
+
+Diagnostics:
+- `sweepEye(polygon)`, `seeUnder(polygon)`: on a sight polygon.
 - `sourceInfo(visionSource)`: the low walls a token looks over (with their strips' push factors).
 - `tokenHidden(visionSource, token, point)`: whether a token at a point is hidden behind a low wall.
 - `measureStrips(visionSource, quality?)`: a token's strips worked out fresh, timed (benchmarks).

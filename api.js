@@ -1,0 +1,59 @@
+// api.js — game.modules.get("wall-profile").api, the contract Penumbra, Slow
+// Doors, Wall Murals and macros read heights through (README: API).
+
+import { setBypass } from "./const.js";
+import { wallBounds, wallBoundsUpdate, heightsOn } from "./height-flags.js";
+import { eye, sourceBounds } from "./sight-wrappers.js";
+import { sweepEye, seeUnder } from "./see-under.js";
+import { sourceInfo, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
+import { pushFactor } from "./geometry.js";
+import { floorAt } from "./floor.js";
+import { vantage, leanShare, leanSettings } from "./lean.js";
+
+function controlledWalls() {
+  const controlled = globalThis.canvas?.walls?.controlled ?? [];
+  return controlled.length ? controlled : globalThis.canvas?.walls?.placeables ?? [];
+}
+
+// Saves { bottom, top } on walls (Wall placeables or documents of the viewed
+// scene; the controlled walls, or every wall, by default).
+async function setWallBounds(bottom, top, walls = controlledWalls()) {
+  const list = Array.isArray(walls) ? walls : walls ? [walls] : [];
+  const updates = list.map(w => ({ _id: w.document?.id ?? w.id, ...wallBoundsUpdate(bottom, top) }));
+  if (updates.length) await canvas.scene.updateEmbeddedDocuments("Wall", updates);
+}
+
+export function makeApi() {
+  return {
+    // Heights
+    heightsApply: (scene) => heightsOn(scene),
+    getWallBounds: wall => wallBounds(wall),
+    wallBoundsUpdate,
+    setWallBounds,
+    eye: token => eye(token),
+    sourceBounds: docOrObject => sourceBounds(docOrObject),
+    // k = (eye - floor) / (eye - h): how far past a wall's edge a line of sight over or under it meets the floor.
+    pushFactor,
+    // The ground height behind a wall for a line of sight: floorAt({ source })
+    // for a vision source (the level its sight is on), floorAt({ level }) for
+    // a level, floorAt() for the viewed level.
+    floorAt: (context = {}) => floorAt(context ?? {}),
+    // Lean: where a vision source looks over a low wall's segment a-b from
+    // ({x, y}; its centre when Lean is off). With no wall, the eye's one lean
+    // point this frame, from which every wall is seen.
+    leanPoint: (visionSource, a, b) => (a && b) ? vantage(visionSource, a, b) : eyeLean(visionSource),
+    // The lean's fade for that source and wall, 0..1 (1 at the wall, 0 at Lean
+    // Range or with Lean off), and its settings { on, inset, range } in scene units.
+    leanFade: (visionSource, a, b) => leanShare(visionSource, a, b),
+    leanSettings: () => leanSettings(),
+    // Diagnostics
+    sweepEye,
+    seeUnder,
+    sourceInfo,
+    tokenHidden,
+    // Benchmarks only (macros/benchmark.js): this module off on this client
+    // for a moment, and a source's strips worked out fresh at a quality.
+    setBypass,
+    measureStrips
+  };
+}

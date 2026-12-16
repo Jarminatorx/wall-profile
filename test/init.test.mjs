@@ -26,6 +26,19 @@ ok(typeof api?.pushFactor === "function" && api.pushFactor(16, 0, 10) === 16 / 6
 ok(typeof api?.floorAt === "function" && api.floorAt({ level: { elevation: { base: 7 } } }) === 7, "floorAt on the API");
 ok(typeof api?.leanPoint === "function", "leanPoint on the API");
 ok(typeof api?.leanFade === "function" && typeof api?.leanSettings === "function", "leanFade and leanSettings on the API");
+{
+  const w = { document: { id: "w1", flags: { "wall-profile": { bottom: 2, top: null } } } };
+  ok(api.getWallBounds(w).bottom === 2 && api.getWallBounds(w).top === Infinity, "getWallBounds: null top is no limit");
+  const update = api.wallBoundsUpdate(1, Infinity);
+  ok(update["flags.wall-profile.bottom"] === 1 && update["flags.wall-profile.top"] === null, "wallBoundsUpdate: Infinity saved as null");
+  const updates = [];
+  canvas.scene.updateEmbeddedDocuments = async (type, u) => updates.push([type, u]);
+  await api.setWallBounds(0, 10, [w]);
+  ok(updates[0]?.[0] === "Wall" && updates[0][1][0]._id === "w1" && updates[0][1][0]["flags.wall-profile.top"] === 10, "setWallBounds: one update for the walls given");
+  const tok = { document: { documentName: "Token", elevation: 5, flags: { "wall-profile": { tokenHeight: 6 } } } };
+  ok(api.eye(tok) === 11 && api.sourceBounds(tok).bottom === 5 && api.sourceBounds(tok).top === 11, "eye and sourceBounds for a token");
+  ok(api.heightsApply({ flags: { "wall-profile": { advancedVision: false } } }) === false && api.heightsApply({ flags: {} }) === true, "heightsApply follows the scene's Advanced Vision");
+}
 // With Alternative Token Visibility active, token visibility is left to it.
 wrappers.length = 0; mods.get("tokenvisibility").active = true;
 hooks.init.forEach(f => f());
