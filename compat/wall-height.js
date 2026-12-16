@@ -20,6 +20,9 @@
 // Wall Height isn't active: same flags, same globalThis.WallHeight helpers.
 
 import { builtInActive } from "../heights.js";
+import { wallBounds, wallBoundsUpdate, heightsOn } from "../height-flags.js";
+import { heightsChanged as flagsChanged } from "../height-flags.js";
+export { flagsChanged as heightsChanged };
 
 const WALL_HEIGHT_ID = "wall-height";
 
@@ -33,7 +36,7 @@ export function getBounds(wallDoc) {
   const helper = globalThis.WallHeight?.getWallBounds;
   const raw = typeof helper === "function"
     ? helper.call(globalThis.WallHeight, wallDoc)
-    : wallDoc.flags?.[WALL_HEIGHT_ID] ?? {};
+    : wallBounds(wallDoc);
   return {
     bottom: Number.isFinite(raw?.bottom) ? raw.bottom : -Infinity,
     top: Number.isFinite(raw?.top) ? raw.top : Infinity
@@ -41,17 +44,12 @@ export function getBounds(wallDoc) {
 }
 
 // Update data for a Wall in Wall Height's format (non-finite -> null = no limit).
-export function boundsData(bottom, top) {
-  return {
-    [`flags.${WALL_HEIGHT_ID}.bottom`]: Number.isFinite(bottom) ? bottom : null,
-    [`flags.${WALL_HEIGHT_ID}.top`]: Number.isFinite(top) ? top : null
-  };
-}
+export const boundsData = wallBoundsUpdate;
 
 // Whether Wall Height is doing height-aware sight in this scene.
 export function heightsApply(scene = globalThis.canvas?.scene) {
   if (!isActive()) return false;
-  return scene?.flags?.[WALL_HEIGHT_ID]?.advancedVision ?? true;
+  return heightsOn(scene);
 }
 
 // The object Wall Height reads a sweep's heights from.
@@ -108,13 +106,8 @@ export function labelText({ bottom, top }) {
 // height changed from a wall's open window on another layer left them stale.
 // Here: after a height change on any other layer, the wall is refreshed if
 // it carries Wall Height's label (its refresh wrapper rewrites the text).
-export function heightsChanged(changes) {
-  const f = changes?.flags?.[WALL_HEIGHT_ID];
-  if (f && typeof f === "object") return true;
-  return Object.keys(changes ?? {}).some(k => k.startsWith(`flags.${WALL_HEIGHT_ID}`) || k.startsWith(`flags.-=${WALL_HEIGHT_ID}`));
-}
 export function refreshLabelAfter(wallDoc, changes) {
-  if (!isActive() || globalThis.canvas?.walls?.active || !heightsChanged(changes)) return false;
+  if (!isActive() || globalThis.canvas?.walls?.active || !flagsChanged(changes)) return false;
   const wall = wallDoc?.object;
   if (!wall?.line?.children?.some?.(c => c.name === LABEL_NAME) || typeof wall.refresh !== "function") return false;
   try { wall.refresh(); return true; } catch { return false; }

@@ -29,7 +29,7 @@ import { isEnabled, log } from "./const.js";
 import * as wallHeight from "./compat/wall-height.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import * as penumbra from "./compat/penumbra.js";
-import { getWallBounds } from "./wall-bounds.js";
+import { wallBounds } from "./height-flags.js";
 import { floorAt } from "./floor.js";
 import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "./geometry.js";
 
@@ -98,7 +98,7 @@ export function seeUnder(poly) {
   for (const e of [...edges]) {
     if (!isPlainWall(e, o, poly.config?.externalRadius ?? 0)) continue;
     if (slowDoors.managesWall(e)) continue;                          // Slow Doors looks under its own door walls
-    const { bottom } = getWallBounds(e.object);
+    const { bottom } = wallBounds(e.object);
     if (!Number.isFinite(bottom)) continue;
     const floor = floorAt({ wall: e.object, edge: e, origin: o, poly });
     // Only here when it blocks this eye (Wall Height kept it): eye within

@@ -20,10 +20,10 @@ const doc = { isOwner: true, c: [0, 0, 100, 0], update: async (d, o) => { update
 
 let w = windowFor(doc);
 ok(W.watchChanges(w.app, w.root) === true, "on by default, no Slow Doors: watching");
-await w.fire(field("flags.wall-height.top", "50", { type: "number" }));
-ok(JSON.stringify(updates.at(-1)) === JSON.stringify([{ "flags.wall-height.top": 50 }, { render: false }]), "a number saved at once, without redrawing the window");
-await w.fire(field("flags.wall-height.bottom", "", { type: "number" }));
-ok(updates.at(-1)[0]["flags.wall-height.bottom"] === null, "an emptied number: null (no limit)");
+await w.fire(field("flags.wall-profile.top", "50", { type: "number" }));
+ok(JSON.stringify(updates.at(-1)) === JSON.stringify([{ "flags.wall-profile.top": 50 }, { render: false }]), "a number saved at once, without redrawing the window");
+await w.fire(field("flags.wall-profile.bottom", "", { type: "number" }));
+ok(updates.at(-1)[0]["flags.wall-profile.bottom"] === null, "an emptied number: null (no limit)");
 await w.fire(field("door", "1", { type: "select-one" }));
 ok(updates.at(-1)[0].door === "1", "a select");
 await w.fire(field("dir", "", { type: "checkbox", checked: true }));
@@ -53,9 +53,9 @@ await w.type(field("threshold.sight", "11", { type: "number" }));
 ok(updates.length === before, "typing: nothing saved yet");
 await new Promise(r => setTimeout(r, W.TYPING_PAUSE_MS + 50));
 ok(updates.length === before + 1 && updates.at(-1)[0]["threshold.sight"] === 11, "a pause in typing: saved once, the last value");
-await w.type(field("flags.wall-height.top", "-", { type: "number" }));
+await w.type(field("flags.wall-profile.top", "-", { type: "number" }));
 await new Promise(r => setTimeout(r, W.TYPING_PAUSE_MS + 50));
-await w.type(field("flags.wall-height.top", "", { type: "number" }));
+await w.type(field("flags.wall-profile.top", "", { type: "number" }));
 await new Promise(r => setTimeout(r, W.TYPING_PAUSE_MS + 50));
 ok(updates.length === before + 1, "a half-typed or emptied number: not saved until change");
 await w.type(field("door", "1", { type: "select-one" }));

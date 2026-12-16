@@ -44,8 +44,8 @@ ok(wh.isActive() && wh.heightsApply(), "the compat layer sees heights");
 ok(typeof hooks.updateWall?.[0] === "function" && typeof hooks.controlToken?.[0] === "function", "hooks for wall and token changes");
 
 // Bounds
-const doc = f => ({ flags: { "wall-height": f } });
-ok(JSON.stringify(H.getWallBounds(doc({ top: null, bottom: 2 }))) === JSON.stringify({ top: Infinity, bottom: 2 }), "null top: no limit");
+const doc = f => ({ flags: { "wall-profile": f } });
+ok(H.getWallBounds(doc({ top: null, bottom: 2 })).top === Infinity && H.getWallBounds(doc({ top: null, bottom: 2 })).bottom === 2, "null top: no limit");
 ok(H.getWallBounds({}).bottom === -Infinity, "no flags: unbounded");
 ok(wh.getBounds(doc({ top: 10, bottom: 0 })).top === 10, "compat reads through globalThis.WallHeight");
 
@@ -58,16 +58,16 @@ ok(H.testEdgeInclusion.call(sweep({ b: 12, t: 12 }), yes, edge(0, 10)) === false
 ok(H.testEdgeInclusion.call(sweep({ b: 0, t: 12 }), yes, edge(0, 10)) === false, "movement span taller than the wall: passes");
 ok(H.testEdgeInclusion.call(sweep({ b: 6, t: 6 }), () => false, edge(0, 10)) === false, "core excluded it: stays excluded");
 ok(H.testEdgeInclusion.call(sweep(null), yes, edge(0, 10)) === true, "no source object: core's answer");
-canvas.scene.flags["wall-height"] = { advancedVision: false };
+canvas.scene.flags["wall-profile"] = { advancedVision: false };
 ok(H.testEdgeInclusion.call(sweep({ b: 12, t: 12 }), yes, edge(0, 10)) === true, "Advanced Vision off: core's answer");
-canvas.scene.flags["wall-height"] = {};
+canvas.scene.flags["wall-profile"] = {};
 
 // Token eye height
 const tokenDoc = (extra = {}) => ({ elevation: 10, width: 1, height: 1, texture: { scaleX: 1, scaleY: 1 }, flags: {}, ...extra });
 const placed = d => Object.assign(Object.create(TokenPlaceable.prototype), { document: d });
 ok(near(H.baseEye({ document: tokenDoc() }), 10 + 0.89 * 5), "automatic: elevation + 0.89 × distance × size");
 ok(near(H.baseEye({ document: tokenDoc({ width: 2, height: 2 }) }), 10 + 0.89 * 5 * 2), "size 2: twice as high");
-ok(H.baseEye({ document: tokenDoc({ flags: { "wall-height": { tokenHeight: 3 } } }) }) === 13, "own Token Height wins");
+ok(H.baseEye({ document: tokenDoc({ flags: { "wall-profile": { tokenHeight: 3 } } }) }) === 13, "own Token Height wins");
 settings.autoTokenHeight = false;
 ok(H.baseEye({ document: tokenDoc() }) === 16, "automatic off: Default Token Height (6)");
 settings.defaultTokenHeight = 8;
@@ -88,7 +88,7 @@ init({ x: 0, y: 0 }, { type: "move", source: { object: t } });
 ok(t.b === 10 && near(t.t, t.losHeight), "token movement: feet to eye");
 init({ x: 0, y: 0, b: 1, t: 2 }, { type: "sight", source: { object: t } });
 ok(t.b === 1 && t.t === 2, "origin's own b / t win");
-const light = Object.assign(Object.create(AmbientLight.prototype), { document: { elevation: 4, flags: { levels: { rangeTop: 9 } } } });
+const light = Object.assign(Object.create(AmbientLight.prototype), { document: { elevation: 4, flags: { "wall-profile": { rangeTop: 9 } } } });
 init({ x: 0, y: 0 }, { type: "light", source: { object: light } });
 ok(light.b === 4 && light.t === 9, "light with Advanced Lighting (on everywhere by default): its own range");
 settings.advancedLighting = false;
@@ -102,7 +102,7 @@ ok(near(H.currentTokenElevation(), 20 + 0.89 * 5), "controlled token's eye track
 ok(perception.length > 0, "perception updated when it changes");
 init({ x: 0, y: 0 }, { type: "light", source: { object: light } });
 ok(near(light.b, H.currentTokenElevation()) && near(light.t, H.currentTokenElevation()), "Advanced Lighting off: the controlled token's eye");
-light.document.flags["wall-height"] = { advancedLighting: true };
+light.document.flags["wall-profile"].advancedLighting = true;
 init({ x: 0, y: 0 }, { type: "light", source: { object: light } });
 ok(light.b === 4 && light.t === 9, "the light's own Advanced Lighting");
 delete settings.advancedLighting;
@@ -135,11 +135,11 @@ H.registerHeightSettings((key, config) => { configs[key] = config; });
 configs.wallLabels.onChange(false);
 ok(refreshed.length === 1, "Show Wall Heights toggled: walls refreshed");
 const sceneHooks = hooks.updateScene;
-sceneHooks.forEach(f => f(canvas.scene, { flags: { "wall-height": { advancedVision: false } } }));
+sceneHooks.forEach(f => f(canvas.scene, { flags: { "wall-profile": { advancedVision: false } } }));
 ok(refreshed.length === 2, "Advanced Vision toggled: walls refreshed");
 sceneHooks.forEach(f => f(canvas.scene, { name: "Renamed" }));
 ok(refreshed.length === 2, "other scene changes: no refresh");
-hooks.updateWall.forEach(f => f({ object: { refresh: () => refreshed.push("one") } }, { flags: { "wall-height": {} } }));
+hooks.updateWall.forEach(f => f({ object: { refresh: () => refreshed.push("one") } }, { flags: { "wall-profile": {} } }));
 ok(refreshed.at(-1) === "one", "wall heights changed or removed: that wall refreshed");
 delete canvas.walls;
 

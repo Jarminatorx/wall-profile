@@ -87,11 +87,11 @@ globalThis.game = {
   user: { isGM: true }, i18n: { localize: k => k, format: k => k }
 };
 globalThis.canvas = { ready: true, scene: { flags: {} } };
-globalThis.WallHeight = { getWallBounds: w => { const f = (w.document ?? w).flags?.["wall-height"] ?? {}; return { top: f.top ?? Infinity, bottom: f.bottom ?? -Infinity }; } };
+globalThis.WallHeight = { getWallBounds: w => { const f = (w.document ?? w).flags?.["wall-profile"] ?? {}; return { top: f.top ?? Infinity, bottom: f.bottom ?? -Infinity }; } };
 
 // A Wall placeable with Wall Height bounds (null / undefined = no limit).
 export function wall(id, bottom, top) {
-  return { id, document: { id, flags: { "wall-height": { bottom, top } } } };
+  return { id, document: { id, flags: { "wall-profile": { bottom, top } } } };
 }
 
 // A shared (canvas) edge for a wall.
@@ -104,7 +104,7 @@ export function wallEdge(w, ax, ay, bx, by, extra = {}) {
 export function sweep(origin, object, sharedEdges, { type = "sight", box = new Rectangle(-2000, -2000, 4000, 4000), level = "L1" } = {}) {
   const poly = { origin: { ...origin }, config: { type, source: { object }, boundingBox: box }, edges: new Set(), level: { id: level }, scene: canvas.scene };
   const span = object ? { b: object.b ?? object.document?.elevation, t: object.t ?? object.document?.elevation } : null;
-  const advanced = mods.get("wall-height")?.active && (canvas.scene.flags["wall-height"]?.advancedVision ?? true);
+  const advanced = mods.get("wall-height")?.active && (canvas.scene.flags["wall-profile"]?.advancedVision ?? true);
   for (const e of sharedEdges) {
     if (advanced && e.object && span) {
       const { bottom, top } = WallHeight.getWallBounds(e.object);

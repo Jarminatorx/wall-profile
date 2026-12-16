@@ -17,7 +17,7 @@
     name: `Wall Profile Stress ${n}`, width: size, height: size, padding: 0,
     grid: { size: S, distance: 5, units: "ft" }, tokenVision: true,
     fog: { exploration: true }, environment: { globalLight: { enabled: true } },
-    flags: { "wall-height": { advancedVision: true } }
+    flags: { "wall-profile": { advancedVision: true } }
   });
   const R = () => Math.random();
   const walls = [];
@@ -26,7 +26,7 @@
     const c = [x, y, x + Math.cos(a) * L, y + Math.sin(a) * L].map(v => Math.round(Math.min(Math.max(v, 0), size)));
     const k = R();
     const wh = k < 0.55 ? {} : k < 0.8 ? { top: 2 + Math.round(R() * 4) } : k < 0.9 ? { bottom: 8 + Math.round(R() * 4), top: 18 + Math.round(R() * 7) } : { top: 15 + Math.round(R() * 15) };
-    walls.push({ c, move: 20, sight: 20, light: 20, sound: 20, flags: { "wall-height": { bottom: wh.bottom ?? null, top: wh.top ?? null } } });
+    walls.push({ c, move: 20, sight: 20, light: 20, sound: 20, flags: { "wall-profile": { bottom: wh.bottom ?? null, top: wh.top ?? null } } });
   }
   for (let i = 0; i < walls.length; i += 1000) await scene.createEmbeddedDocuments("Wall", walls.slice(i, i + 1000));
   const elevations = [0, 0, 5, 5, 10, 10, 15, 15, 25, 25, 50, 50];

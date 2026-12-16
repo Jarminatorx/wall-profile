@@ -24,7 +24,7 @@
 
 import { isEnabled, log, debugOn, traceChanges } from "./const.js";
 import * as wallHeight from "./compat/wall-height.js";
-import { getWallBounds } from "./wall-bounds.js";
+import { wallBounds } from "./height-flags.js";
 import { floorAt } from "./floor.js";
 import { isPlainWall, blocksSightFrom } from "./see-under.js";
 import * as slowDoors from "./compat/slow-doors.js";
@@ -131,12 +131,12 @@ export function sourceInfo(visionSource) {
       // A mural wall below the eye: no strip of Wall Profile's, but it counts for the lean.
       const wallId = e.object?.id;
       if (wallId && lean > 0 && murals.castsEyeShadow(wallId)) {
-        const { top } = getWallBounds(e.object);
+        const { top } = wallBounds(e.object);
         if (Number.isFinite(top) && top < eye) leanWalls.push({ a: { x: e.a.x, y: e.a.y }, b: { x: e.b.x, y: e.b.y } });
       }
       continue;
     }
-    const { bottom, top } = getWallBounds(e.object);
+    const { bottom, top } = wallBounds(e.object);
     // Raised above the eye: Wall Height lets sight pass under it, but
     // something floating behind it can still be wholly hidden (token test only).
     if (Number.isFinite(bottom) && bottom - eye > EPS) { overhead.push({ id: e.id, a: { x: e.a.x, y: e.a.y }, b: { x: e.b.x, y: e.b.y }, bottom, top }); continue; }

@@ -1,9 +1,8 @@
 // height-config.js — height fields in the wall, light, sound, token and scene
-// windows, stored in Wall Height 7.0.8's flags so globalThis.WallHeight and
-// modules made for it read them. Runs only while the Wall Height module is not active.
+// windows (height-flags.js). Runs only while the Wall Height module is not active.
 
 import { log, setting } from "./const.js";
-import { DATA_SCOPE, advancedVision, getWallBounds } from "./heights.js";
+import { field, wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn } from "./height-flags.js";
 
 const KEY = "WALLPROFILE.Heights";
 
@@ -53,9 +52,9 @@ function hint(text) {
   return `<p class="hint">${esc(text)}</p>`;
 }
 
-function formGroup(label, field, { units, hints = [] } = {}) {
+function formGroup(label, input, { units, hints = [] } = {}) {
   const unitsHtml = units ? ` <span class="units">(${esc(units)})</span>` : "";
-  return `<div class="form-group"><label>${esc(label)}${unitsHtml}</label><div class="form-fields">${field}</div>${hints.join("")}</div>`;
+  return `<div class="form-group"><label>${esc(label)}${unitsHtml}</label><div class="form-fields">${input}</div>${hints.join("")}</div>`;
 }
 
 function fieldset(groups) {
@@ -69,36 +68,36 @@ function fitted(app, added) {
 
 export function renderWallConfig(app, html) {
   const root = rootOf(app, html);
-  if (!root || !advancedVision() || has(root, `flags.${DATA_SCOPE}.top`)) return false;
+  if (!root || !heightsOn() || has(root, field("top"))) return false;
   const after = anchor(root, "door", "fieldset");
   if (!after) return false;
-  const { top, bottom } = getWallBounds(app.document);
+  const { top, bottom } = wallBounds(app.document);
   after.insertAdjacentHTML("afterend", fieldset([
-    formGroup(t("WallTop"), numberInput(`flags.${DATA_SCOPE}.top`, finiteText(top), "Infinity")),
-    formGroup(t("WallBottom"), numberInput(`flags.${DATA_SCOPE}.bottom`, finiteText(bottom), "-Infinity"))
+    formGroup(t("WallTop"), numberInput(field("top"), finiteText(top), "Infinity")),
+    formGroup(t("WallBottom"), numberInput(field("bottom"), finiteText(bottom), "-Infinity"))
   ]));
   return fitted(app, true);
 }
 
 export function renderAmbientLightConfig(app, html) {
   const root = rootOf(app, html);
-  if (!root || !advancedVision()) return false;
+  if (!root || !heightsOn()) return false;
   const doc = app.document ?? {};
   let added = false;
-  const lightingName = `flags.${DATA_SCOPE}.advancedLighting`;
+  const lightingName = field("advancedLighting");
   const walls = anchor(root, "walls", ".form-group");
   if (walls && !has(root, lightingName)) {
     const global = setting("advancedLighting") !== false;
     const hints = [global && hint(t("AdvancedLightingGlobal")), hint(t("AdvancedLightingHint"))].filter(Boolean);
-    const own = doc.flags?.[DATA_SCOPE]?.advancedLighting === true;
+    const own = advancedLighting(doc);
     walls.insertAdjacentHTML("afterend", formGroup(t("AdvancedLighting"), checkbox(lightingName, own, global), { hints }));
     added = true;
   }
-  const rangeName = "flags.levels.rangeTop";
+  const rangeName = field("rangeTop");
   const elevation = anchor(root, "elevation", ".form-group");
-  if (elevation && !game.modules.get("levels")?.active && !has(root, rangeName)) {
-    const field = numberInput(rangeName, finiteText(doc.flags?.levels?.rangeTop), "Infinity");
-    elevation.insertAdjacentHTML("afterend", formGroup(t("RangeTop"), field, { units: unitsOf(doc.parent) }));
+  if (elevation && !has(root, rangeName)) {
+    const input = numberInput(rangeName, finiteText(lightRangeTop(doc)), "Infinity");
+    elevation.insertAdjacentHTML("afterend", formGroup(t("RangeTop"), input, { units: unitsOf(doc.parent) }));
     added = true;
   }
   return fitted(app, added);
@@ -112,33 +111,32 @@ function round2(v) {
 
 export function renderTokenConfig(app, html) {
   const root = rootOf(app, html);
-  const name = `flags.${DATA_SCOPE}.tokenHeight`;
+  const name = field("tokenHeight");
   if (!root || has(root, name)) return false;
   const after = anchor(root, "lockRotation", ".form-group");
   if (!after) return false;
   const data = app.token ?? app.document ?? {};
-  const own = Number(data.flags?.[DATA_SCOPE]?.tokenHeight);
-  const value = Number.isFinite(own) && own !== 0 ? String(own) : "";
+  const value = String(tokenHeight(data) ?? "");
   const hints = [];
   const eye = app.document?.object?.losHeight;
   if (Number.isFinite(eye)) {
     const height = round2(eye - Number(data.elevation ?? 0));
     hints.push(hint(game.i18n.format(`${KEY}.TokenHeightHint`, { height, eye: round2(eye) })));
   }
-  const field = numberInput(name, value, t("Automatic"));
-  after.insertAdjacentHTML("afterend", formGroup(t("TokenHeight"), field, { units: unitsOf(globalThis.canvas?.scene), hints }));
+  const input = numberInput(name, value, t("Automatic"));
+  after.insertAdjacentHTML("afterend", formGroup(t("TokenHeight"), input, { units: unitsOf(globalThis.canvas?.scene), hints }));
   return fitted(app, true);
 }
 
 export function renderSceneConfig(app, html) {
   const root = rootOf(app, html);
-  const name = `flags.${DATA_SCOPE}.advancedVision`;
+  const name = field("advancedVision");
   if (!root || has(root, name)) return false;
   const after = anchor(root, "environment.globalLight.enabled", "fieldset");
   if (!after) return false;
-  const field = checkbox(name, advancedVision(app.document));
+  const input = checkbox(name, heightsOn(app.document));
   after.insertAdjacentHTML("afterend", fieldset([
-    formGroup(t("AdvancedVision"), field, { hints: [hint(t("AdvancedVisionHint"))] })
+    formGroup(t("AdvancedVision"), input, { hints: [hint(t("AdvancedVisionHint"))] })
   ]));
   return fitted(app, true);
 }

@@ -25,7 +25,7 @@ function wallFor(id, bottom, top, { controlled = false, canEdit = true } = {}) {
   const label = { name: "wall-height-text", text: "" };
   const scene = sharedScene;
   return { controlled, line: { children: [label] }, label,
-    document: { id, parent: scene, flags: { "wall-height": { bottom, top } }, canUserModify: () => canEdit } };
+    document: { id, parent: scene, flags: { "wall-profile": { bottom, top } }, canUserModify: () => canEdit } };
 }
 const view = { id: "board" };
 const a = wallFor("a", 8, 20, { controlled: true }), b = wallFor("b", null, 30, { controlled: true }), c = wallFor("c", 0, 10);
@@ -46,8 +46,8 @@ WS.onWheel(wheel({ deltaX: -100, shiftKey: true }));
 ok(a.label.text === "23 / 7", "Shift turning the wheel sideways still counts");
 await WS.save();
 const updates = saved.at(-1)?.[1] ?? [];
-ok(saved.length === 1 && updates.length === 2 && updates.find(u => u._id === "a")["flags.wall-height.top"] === 23 && updates.find(u => u._id === "a")["flags.wall-height.bottom"] === 7, "one save for both walls, in Wall Height's flags");
-ok(updates.find(u => u._id === "b")["flags.wall-height.bottom"] === null, "no limit saved as null");
+ok(saved.length === 1 && updates.length === 2 && updates.find(u => u._id === "a")["flags.wall-profile.top"] === 23 && updates.find(u => u._id === "a")["flags.wall-profile.bottom"] === 7, "one save for both walls, in Wall Profile's flags");
+ok(updates.find(u => u._id === "b")["flags.wall-profile.bottom"] === null, "no limit saved as null");
 
 canvas.walls.hover = c;
 WS.onWheel(wheel({ deltaY: -100, shiftKey: true }));

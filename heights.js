@@ -6,15 +6,15 @@
 import { MODULE_ID, log, setting } from "./const.js";
 import * as libWrapperCompat from "./compat/lib-wrapper.js";
 import { eyeWithDepth } from "./token-height.js";
-import { heightsChanged } from "./compat/wall-height.js";
+import { wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn, heightsChanged, wallBoundsUpdate } from "./height-flags.js";
 
-export const DATA_SCOPE = "wall-height";
+const WALL_HEIGHT_ID = "wall-height";
 export const LABEL_NAME = "wall-height-text";
 
 let installed = false;
 
 export function wallHeightModuleActive() {
-  return game.modules.get(DATA_SCOPE)?.active === true;
+  return game.modules.get(WALL_HEIGHT_ID)?.active === true;
 }
 
 export function builtInActive() {
@@ -67,7 +67,7 @@ export async function importWallHeightSettings() {
   let copied = 0;
   for (const [key, { default: fallback, from }] of Object.entries(SETTINGS)) {
     let stored;
-    try { stored = storage?.getSetting?.(`${DATA_SCOPE}.${from}`); } catch { stored = undefined; }
+    try { stored = storage?.getSetting?.(`${WALL_HEIGHT_ID}.${from}`); } catch { stored = undefined; }
     if (stored?.value === undefined) continue;
     const value = storedValue(stored.value);
     if (value === undefined || typeof value !== typeof fallback) continue;
@@ -79,24 +79,13 @@ export async function importWallHeightSettings() {
   return copied;
 }
 
-export function getWallBounds(wallOrDoc) {
-  const doc = wallOrDoc?.document ?? wallOrDoc;
-  const f = doc?.flags?.[DATA_SCOPE] ?? {};
-  return {
-    top: Number.isFinite(f.top) ? f.top : Infinity,
-    bottom: Number.isFinite(f.bottom) ? f.bottom : -Infinity
-  };
-}
-
-export function advancedVision(scene = globalThis.canvas?.scene) {
-  if (!scene) return true;
-  return scene.flags?.[DATA_SCOPE]?.advancedVision ?? true;
-}
+export const getWallBounds = wallBounds;
+export const advancedVision = heightsOn;
 
 export function baseEye(token) {
   const doc = token?.document ?? {};
-  let height = doc.flags?.[DATA_SCOPE]?.tokenHeight;
-  if (typeof height !== "number" || !Number.isFinite(height) || height === 0) {
+  let height = tokenHeight(doc);
+  if (height === null) {
     if (settingOr("autoTokenHeight")) {
       const distance = Number(globalThis.canvas?.scene?.dimensions?.distance) || 5;
       const size = Math.max(Number(doc.width ?? 1), Number(doc.height ?? 1));
@@ -218,9 +207,9 @@ export function sweepInitialize(wrapped, ...args) {
     } else if (isInstance(object, P.AmbientLight) || isInstance(object, P.AmbientSound)) {
       const doc = object.document ?? {};
       // With no eye to follow, Wall Height 7.0.8 left the span unbounded, so the light passed every wall with a height.
-      if (settingOr("advancedLighting") || doc.flags?.[DATA_SCOPE]?.advancedLighting === true || currentElevation === null) {
+      if (settingOr("advancedLighting") || advancedLighting(doc) || currentElevation === null) {
         bottom = doc.elevation ?? -Infinity;
-        top = doc.flags?.levels?.rangeTop ?? doc.elevation ?? Infinity;
+        top = lightRangeTop(doc) ?? doc.elevation ?? Infinity;
       } else {
         bottom = top = currentElevation;
       }
@@ -338,10 +327,6 @@ function controlledWalls() {
   return controlled.length ? controlled : globalThis.canvas?.walls?.placeables ?? [];
 }
 
-function finiteOrNull(v) {
-  return Number.isFinite(v) ? v : null;
-}
-
 export function makeApi() {
   return {
     provider: MODULE_ID,
@@ -360,11 +345,7 @@ export function makeApi() {
     getWallBounds,
     async setWallBounds(bottom, top, walls = controlledWalls()) {
       const list = Array.isArray(walls) ? walls : walls ? [walls] : [];
-      const updates = list.map(w => ({
-        _id: w.document?.id ?? w.id,
-        [`flags.${DATA_SCOPE}.top`]: finiteOrNull(top),
-        [`flags.${DATA_SCOPE}.bottom`]: finiteOrNull(bottom)
-      }));
+      const updates = list.map(w => ({ _id: w.document?.id ?? w.id, ...wallBoundsUpdate(bottom, top) }));
       if (updates.length) await canvas.scene.updateEmbeddedDocuments("Wall", updates);
     },
     getSourceElevationBounds,
@@ -389,7 +370,7 @@ function getSourceElevationBounds(doc) {
   const d = doc?.document ?? doc ?? {};
   return {
     bottom: d.elevation ?? -Infinity,
-    top: d.flags?.levels?.rangeTop ?? d.elevation ?? Infinity
+    top: lightRangeTop(d) ?? d.elevation ?? Infinity
   };
 }
 

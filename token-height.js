@@ -16,6 +16,7 @@
 // follow without any change of theirs.
 
 import { log, setting } from "./const.js";
+import { tokenHeight } from "./height-flags.js";
 
 const WALL_HEIGHT_ID = "wall-height";
 
@@ -45,7 +46,7 @@ export function eyeWithDepth(token, baseGet = findGetter(token)) {
   const doc = token?.document;
   const z = depthOf(doc);
   if (z === null || !doc) return base;
-  if (doc.flags?.[WALL_HEIGHT_ID]?.tokenHeight) return base;     // the token's own Token Height wins
+  if (tokenHeight(doc) !== null) return base;     // the token's own Token Height wins
   const WH = globalThis.WallHeight ?? {};
   let height;
   if (WH._autoLosHeight) {

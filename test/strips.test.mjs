@@ -56,9 +56,9 @@ ok(S.sourceInfo(src) === info, "cached on the source's line-of-sight polygon");
 settings.enabled = false;
 ok(S.sourceInfo(source(56)) === null, "module off: no strips");
 settings.enabled = true;
-canvas.scene.flags["wall-height"] = { advancedVision: false };
+canvas.scene.flags["wall-profile"] = { advancedVision: false };
 ok(S.sourceInfo(source(56)) === null, "Advanced Vision off: no strips");
-canvas.scene.flags["wall-height"] = {};
+canvas.scene.flags["wall-profile"] = {};
 ok(S.sourceInfo({ ...source(56), object: new AmbientLight(56) }) === null, "only tokens' vision");
 
 // --- the cut

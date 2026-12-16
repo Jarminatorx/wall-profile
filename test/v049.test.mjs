@@ -21,17 +21,17 @@ globalThis.CONFIG = { canvasTextStyle: { clone: () => ({ fontSize: 24 }) } };
 globalThis.WallHeight._enableWallText = true;
 const line = { children: [], addChild(c) { this.children.push(c); }, removeChild(c) { this.children = this.children.filter(x => x !== c); } };
 const copy = { isPreview: true, _previewType: "config", line, _getWallColor: () => 0xabcdef,
-  document: { c: [0, 0, 100, 0], flags: { "wall-height": { bottom: 8, top: 108 } } } };
+  document: { c: [0, 0, 100, 0], flags: { "wall-profile": { bottom: 8, top: 108 } } } };
 ok(W.labelPreview(copy) === true && line.children.length === 1, "copy labelled");
 const label = line.children[0];
 ok(label.name === "wall-height-text" && label.text === "108 / 8" && label.style.fontSize === 16 && label.style.fill === 0xabcdef && label.x === 50 && label.angle === 0, "Wall Height's text, size, colour and place");
-copy.document.flags["wall-height"].top = 50;   // a slider moved: core refreshes the copy
+copy.document.flags["wall-profile"].top = 50;   // a slider moved: core refreshes the copy
 W.labelPreview(copy);
 ok(line.children.length === 1 && label.text === "50 / 8", "follows the sliders, one label");
-copy.document.flags["wall-height"] = { bottom: null, top: null };
+copy.document.flags["wall-profile"] = { bottom: null, top: null };
 W.labelPreview(copy);
 ok(line.children.length === 0 && label.destroyed, "no heights: no label (as Wall Height)");
-copy.document.flags["wall-height"] = { bottom: 8, top: null };
+copy.document.flags["wall-profile"] = { bottom: 8, top: null };
 W.labelPreview(copy);
 ok(line.children[0]?.text === "Inf / 8", "no top: Inf");
 globalThis.WallHeight._enableWallText = false;

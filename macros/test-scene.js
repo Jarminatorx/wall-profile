@@ -20,9 +20,9 @@
     tokenVision: true,
     fog: { exploration: true },
     environment: { globalLight: { enabled: true } },
-    flags: { "wall-height": { advancedVision: true } }
+    flags: { "wall-profile": { advancedVision: true } }
   });
-  const wh = (bottom, top) => ({ "wall-height": { bottom, top } });
+  const wh = (bottom, top) => ({ "wall-profile": { bottom, top } });
   const W = (c, flags, extra = {}) => ({ c, move: 20, sight: 20, light: 20, sound: 20, flags, ...extra });
   const walls = [];
   // Raised partition, in 4 pieces (so later tests can see crossings too)

@@ -41,10 +41,10 @@ poly = sweep(o, new Token(25), [shared]);
 ok(poly.edges.size === 0 && seeUnder(poly) === 0, "eye above the top: Wall Height's own result");
 
 // --- Advanced Vision off / Wall Height off / module off: untouched
-canvas.scene.flags["wall-height"] = { advancedVision: false };
+canvas.scene.flags["wall-profile"] = { advancedVision: false };
 poly = sweep(o, new Token(15), [shared]);
 ok(seeUnder(poly) === 0 && near(reach(o, 90, poly.edges), 200), "Advanced Vision off: untouched (the wall blocks at every height)");
-canvas.scene.flags["wall-height"] = { advancedVision: true };
+canvas.scene.flags["wall-profile"] = { advancedVision: true };
 mods.get("wall-height").active = false;
 poly = sweep(o, new Token(15), [shared]);
 ok(seeUnder(poly) === 0 && near(reach(o, 90, poly.edges), 200), "Wall Height not active: untouched");
