@@ -5,7 +5,7 @@
 //   Alt (Option) + wheel Wall Bottom up / down
 // One step (1 scene unit) per wheel notch. If the hovered wall is one of
 // the walls you have selected, all the selected walls change together, each
-// from its own heights. Wall Height's numbers on the wall follow at once; the
+// from its own heights. The numbers on the wall follow at once; the
 // change is saved a moment after the wheel stops (one save for the lot).
 //
 // No limit and back: a top with no limit, scrolled down, starts 10 units
@@ -19,7 +19,8 @@
 // user may change, and leaves everything else to Foundry.
 
 import { MODULE_ID, log, setting } from "./const.js";
-import * as wallHeight from "./compat/wall-height.js";
+import { wallBounds, wallBoundsUpdate } from "./height-flags.js";
+import { findLabel, labelText } from "./wall-label.js";
 import { floorAt } from "./floor.js";
 
 export const STEP = 1;
@@ -64,8 +65,8 @@ const pending = new Map();   // wall id -> { doc, wall, bounds }
 let saveTimer = null, carry = 0;
 
 function showLabel(wall, bounds) {
-  const text = wall?.line?.children?.find?.(c => c.name === wallHeight.LABEL_NAME);
-  if (text) text.text = wallHeight.labelText(bounds);
+  const text = findLabel(wall);
+  if (text) text.text = labelText(bounds);
 }
 
 export async function save() {
@@ -75,7 +76,7 @@ export async function save() {
     const scene = doc.parent;
     if (!scene) continue;
     if (!byScene.has(scene)) byScene.set(scene, []);
-    byScene.get(scene).push({ _id: doc.id, ...wallHeight.boundsData(bounds.bottom, bounds.top) });
+    byScene.get(scene).push({ _id: doc.id, ...wallBoundsUpdate(bounds.bottom, bounds.top) });
   }
   pending.clear();
   for (const [scene, updates] of byScene) {
@@ -87,7 +88,7 @@ export async function save() {
 // The window's wheel listener (capture). Returns true when it took the event.
 export function onWheel(event) {
   if (!event || !(event.shiftKey || event.altKey) || event.ctrlKey || event.metaKey) return false;
-  if (!scrollOn() || !wallHeight.isActive()) return false;
+  if (!scrollOn()) return false;
   const cv = globalThis.canvas;
   if (!cv?.ready || !cv.walls?.active) return false;
   const view = cv.app?.view ?? cv.app?.canvas;
@@ -110,7 +111,7 @@ export function onWheel(event) {
   const floor = floorAt({});
   for (const wall of walls) {
     const doc = wall.document;
-    const from = pending.get(doc.id)?.bounds ?? wallHeight.getBounds(doc);
+    const from = pending.get(doc.id)?.bounds ?? wallBounds(doc);
     const bounds = stepBounds(from, end, notches, floor);
     pending.set(doc.id, { doc, wall, bounds });
     showLabel(wall, bounds);

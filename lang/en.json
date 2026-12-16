@@ -72,11 +72,6 @@
         "Hint": "Every light and sound is stopped by walls according to its own elevation and Range Top. Off: only lights and sounds with Advanced Lighting ticked do; the rest follow the eye of the token you control, and use their own range while you control none."
       }
     },
-    "Warnings": {
-      "NoLibWrapper": "Wall Profile needs libWrapper. Without it, walls have no heights and vision is Foundry's own.",
-      "WallHeightRedundant": "Wall Profile includes Wall Height's features. Disable Wall Height: the walls keep their heights.",
-      "NoHeights": "Wall Profile can't give walls heights in this Foundry version. Walls block at every height and vision is Foundry's own."
-    },
     "Heights": {
       "Legend": "Heights",
       "WallTop": "Wall top",

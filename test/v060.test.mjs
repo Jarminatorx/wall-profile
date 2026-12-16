@@ -35,7 +35,7 @@ let quad = S.stripQuads(S.sourceInfo(src))[0];
 const ys = [quad[1], quad[3], quad[5], quad[7]];
 ok(near(Math.min(...ys), 60) && near(Math.max(...ys), 80), "leaning: the strip runs 60..80 px (not 60..120)");
 ok(near(quad.near, 60), "strip start measured from the centre");
-const target = Object.assign(new Token(1, 0), { document: { elevation: 0 } });
+const target = new Token(1, 0);
 ok(S.tokenHidden(src, target, { x: 0, y: 100 }) === false, "a 1 ft token 2 ft past the wall: seen over it while leaning");
 ok(S.tokenHidden(src, target, { x: 0, y: 70 }) === true, "...but still hidden right behind it");
 

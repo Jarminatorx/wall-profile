@@ -1,6 +1,6 @@
 // Wall Profile — test scene (GM script macro; creates one new scene).
 // Grid 100 px = 5 ft, no padding, global light on, token vision and fog on,
-// Wall Height's Advanced Vision on. Wall Height default token height 6 ft.
+// Advanced Vision on. Default token height 6 ft.
 //
 //   Raised partition  y 1800, x 200..1600: bottom 10 ft, top 20 ft
 //   Low stone walls   y 1000, x 200..1600: top 3 ft (for shadow strips, 0.2)
@@ -8,9 +8,9 @@
 //   Tokens            south of the partition (y 2500), at 0, 10 and 50 ft
 //
 // What (1) should show, for each token looking north at the partition 700 px away:
-//   0 ft  (eye 6):  under the partition's bottom: Wall Height lets it see past
+//   0 ft  (eye 6):  under the partition's bottom: sees past it
 //   10 ft (eye 16): inside its band: the floor beyond out to 700 x 16/6 = 1867 px (y 633)
-//   50 ft (eye 56): over its top: sees past it (Wall Height)
+//   50 ft (eye 56): over its top: sees past it
 (async () => {
   const S = 100;
   const scene = await Scene.create({

@@ -61,10 +61,13 @@ const C = await import("../height-config.js");
   C.renderTokenConfig(app(undefined, { token: { flags: {} } }), proto.root);
   ok(/tokenHeight" value="" placeholder="WALLPROFILE.Heights.Automatic"/.test(proto.added[0].html), "prototype token: blank, Automatic");
   const placed = fakeRoot(["lockRotation"]);
-  const doc = { elevation: 2, flags: {} };
-  doc.object = { losHeight: 6.45, document: doc };
+  const doc = { elevation: 2, flags: { "wall-profile": { tokenHeight: 4 } } };
+  doc.object = { document: doc };
   C.renderTokenConfig(app(doc), placed.root);
   ok(/class="hint"/.test(placed.added[0].html), "placed token: eye height hint");
+  const unplaced = fakeRoot(["lockRotation"]);
+  C.renderTokenConfig(app({ elevation: 2, flags: {} }), unplaced.root);
+  ok(!/class="hint"/.test(unplaced.added[0].html), "token not on the canvas: no hint");
 }
 {
   const { root, added } = fakeRoot(["environment.globalLight.enabled"]);

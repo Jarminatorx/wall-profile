@@ -1,7 +1,7 @@
 // see-under.js — (1) Seeing under raised walls.
 //
 // A wall whose bottom is above the floor blocks a viewer whose eye is inside
-// its height band (Wall Height's rule). Looking under it, that viewer still
+// its height band (the height test, sight-wrappers.js). Looking under it, that viewer still
 // sees the floor beyond, out to where the line of sight under the wall meets
 // it. So, per viewer, the wall's edge in that viewer's sight sweep is
 // replaced by its line pushed away by k = (eye - floor) / (eye - bottom).
@@ -12,10 +12,10 @@
 //
 // Hook: a libWrapper WRAPPER on ClockwiseSweepPolygon#_identifyEdges (V14
 // 14.367: called by #_compute and #_testCollision; it fills this.edges with
-// clones of the level's edges that passed _testEdgeInclusion, Wall Height's
-// wrapper included). The 14.367 probe saw every sight sweep go through it.
+// clones of the level's edges that passed _testEdgeInclusion, the height
+// test included). The 14.367 probe saw every sight sweep go through it.
 // Nothing is placed in canvas.edges: a sweep that somehow skipped this would
-// get plain Wall Height, never worse.
+// get the plain height band, never worse.
 //
 // Crossings: a sweep splits edges only where it knows they cross
 // (edge.intersections[level], learnt from CanvasEdges). A pushed edge is
@@ -26,16 +26,16 @@
 // never touched.
 
 import { isEnabled, log } from "./const.js";
-import * as wallHeight from "./compat/wall-height.js";
+import { spanOf } from "./sight-wrappers.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import * as penumbra from "./compat/penumbra.js";
-import { wallBounds } from "./height-flags.js";
+import { wallBounds, heightsOn } from "./height-flags.js";
 import { floorAt } from "./floor.js";
 import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "./geometry.js";
 
 // Sight senses that block like a solid wall where they apply: Normal, and
 // Proximity / Reverse Proximity (0.5: once Foundry says their threshold
-// doesn't let this viewer through). Limited (glass) stays Wall Height's.
+// doesn't let this viewer through). Limited (glass) keeps the plain height band.
 function blockingSenses() {
   const T = globalThis.CONST?.EDGE_SENSE_TYPES ?? globalThis.CONST?.WALL_SENSE_TYPES ?? {};
   return new Set([T.NORMAL ?? 20, T.PROXIMITY ?? 30, T.DISTANCE ?? 40]);
@@ -61,7 +61,7 @@ export function isPlainWall(edge, origin = null, externalRadius = 0) {
   if (!edge?.object || !edge.a || !edge.b) return false;          // boundaries, other modules' edges
   if ((edge.type ?? "wall") !== "wall") return false;
   if (slowDoors.ownsEdge(edge) || penumbra.ownsEdge(edge)) return false;
-  if (!blockingSenses().has(edge.sight)) return false;             // limited walls: Wall Height's result
+  if (!blockingSenses().has(edge.sight)) return false;             // limited walls: the plain height band
   if (origin && thresholdLetsThrough(edge, origin, externalRadius)) return false;   // proximity: not for this viewer
   return true;
 }
@@ -70,11 +70,10 @@ export function isPlainWall(edge, origin = null, externalRadius = 0) {
 // sight (movement, light, sound) or heights don't apply here.
 export function sweepEye(poly) {
   if (poly?.config?.type !== "sight") return null;
-  if (!wallHeight.heightsApply(poly.scene ?? globalThis.canvas?.scene)) return null;
-  const object = wallHeight.sourceObject(poly);
-  const TokenCls = globalThis.foundry?.canvas?.placeables?.Token;
-  if (!object || (TokenCls && !(object instanceof TokenCls))) return null;
-  const span = wallHeight.sourceSpan(poly);
+  if (!heightsOn(poly.scene ?? globalThis.canvas?.scene)) return null;
+  const object = poly.config?.source?.object ?? poly.origin?.object;
+  if (!(object instanceof foundry.canvas.placeables.Token)) return null;
+  const span = spanOf(poly);
   if (!span || !Number.isFinite(span.b) || Math.abs(span.t - span.b) > EPS) return null;
   return span.b;
 }
@@ -87,10 +86,10 @@ export function seeUnder(poly) {
   if (!o || !(edges instanceof Set) || !edges.size) return 0;
   const eye = sweepEye(poly);
   if (eye === null) return 0;
-  // The eye this line of sight was swept with (Wall Height's span for this
-  // very sweep): shadow strips read it from here, so the see-under push and
+  // The eye this line of sight was swept with (the span for this very
+  // sweep): shadow strips read it from here, so the see-under push and
   // the strips drawn on the same line of sight never use two different eyes.
-  try { poly.wpEye = eye; } catch { /* frozen: strips fall back to losHeight */ }
+  try { poly.wpEye = eye; } catch { /* frozen: strips fall back to the token's eye */ }
   const box = poly.config?.boundingBox;
   const reach = box ? farthestCorner(o, box) : Infinity;
   let changed = 0, EdgeCls = null;
@@ -101,8 +100,8 @@ export function seeUnder(poly) {
     const { bottom } = wallBounds(e.object);
     if (!Number.isFinite(bottom)) continue;
     const floor = floorAt({ wall: e.object, edge: e, origin: o, poly });
-    // Only here when it blocks this eye (Wall Height kept it): eye within
-    // [bottom, top]. Eye exactly at the bottom: Wall Height's result stands.
+    // Only here when it blocks this eye (the height test kept it): eye within
+    // [bottom, top]. Eye exactly at the bottom: the wall blocks.
     const k = pushFactor(eye, floor, bottom);
     if (k === null) continue;
     EdgeCls ??= e.constructor;
@@ -160,6 +159,6 @@ function relinkCrossings(edges, movedIds, level, EdgeCls) {
 export function identifyEdgesWrapper(wrapped, ...args) {
   const result = wrapped(...args);
   try { seeUnder(this); }
-  catch (err) { log(`see-under failed, plain Wall Height for this sweep: ${err?.message ?? err}`); }
+  catch (err) { log(`see-under failed, plain height band for this sweep: ${err?.message ?? err}`); }
   return result;
 }

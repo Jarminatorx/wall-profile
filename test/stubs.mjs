@@ -1,7 +1,9 @@
 // Foundry stubbed just enough for Wall Profile's modules (plain Node).
 // Import this first, then the module files.
+import { setSpan, sweepSpan } from "../sight-wrappers.js";
+import { wallBounds, heightsOn } from "../height-flags.js";
 
-export const mods = new Map([["wall-height", { active: true }], ["wall-profile", {}]]);
+export const mods = new Map([["wall-profile", {}]]);
 export const settings = { enabled: true, debug: false };
 
 class Point { constructor(x, y) { this.x = x; this.y = y; } equals(p) { return p.x === this.x && p.y === this.y; } }
@@ -75,7 +77,8 @@ export class Edge {
   }
 }
 
-export class Token { constructor(eye, elevation = 0) { this.losHeight = eye; this.document = { elevation }; this.b = eye; this.t = eye; } }
+// A token whose eye is at `eye` (its own Token Height above its elevation).
+export class Token { constructor(eye, elevation = 0) { this.document = { documentName: "Token", elevation, flags: { "wall-profile": { tokenHeight: eye - elevation } } }; } }
 export class AmbientLight { constructor(e) { this.document = { elevation: e }; } }
 
 globalThis.PIXI = { Point, Rectangle };
@@ -87,9 +90,8 @@ globalThis.game = {
   user: { isGM: true }, i18n: { localize: k => k, format: k => k }
 };
 globalThis.canvas = { ready: true, scene: { flags: {} } };
-globalThis.WallHeight = { getWallBounds: w => { const f = (w.document ?? w).flags?.["wall-profile"] ?? {}; return { top: f.top ?? Infinity, bottom: f.bottom ?? -Infinity }; } };
 
-// A Wall placeable with Wall Height bounds (null / undefined = no limit).
+// A Wall placeable with heights (null / undefined = no limit).
 export function wall(id, bottom, top) {
   return { id, document: { id, flags: { "wall-profile": { bottom, top } } } };
 }
@@ -99,15 +101,16 @@ export function wallEdge(w, ax, ay, bx, by, extra = {}) {
   return new Edge({ x: ax, y: ay }, { x: bx, y: by }, { id: w?.id ?? extra.id, object: w, sight: 20, light: 20, move: 20, sound: 20, ...extra });
 }
 
-// A sight sweep as V14 leaves it after core _identifyEdges plus Wall Height's
-// inclusion test: clones of the edges Wall Height keeps for this eye.
+// A sight sweep as V14 leaves it after core _identifyEdges plus the height
+// inclusion test (sight-wrappers.js): clones of the edges kept for this span.
 export function sweep(origin, object, sharedEdges, { type = "sight", box = new Rectangle(-2000, -2000, 4000, 4000), level = "L1" } = {}) {
   const poly = { origin: { ...origin }, config: { type, source: { object }, boundingBox: box }, edges: new Set(), level: { id: level }, scene: canvas.scene };
-  const span = object ? { b: object.b ?? object.document?.elevation, t: object.t ?? object.document?.elevation } : null;
-  const advanced = mods.get("wall-height")?.active && (canvas.scene.flags["wall-profile"]?.advancedVision ?? true);
+  const span = object ? sweepSpan(object, type) : null;
+  if (span) setSpan(poly, span);
+  const advanced = heightsOn(canvas.scene);
   for (const e of sharedEdges) {
     if (advanced && e.object && span) {
-      const { bottom, top } = WallHeight.getWallBounds(e.object);
+      const { bottom, top } = wallBounds(e.object);
       if (!(span.b >= bottom && span.t <= top)) continue;
     }
     poly.edges.add(e.clone());

@@ -22,7 +22,7 @@ ok(same(stepBounds({ bottom: 0.1, top: 20.2 }, "top", -1, 0), { bottom: 0.1, top
 const saved = [];
 const sharedScene = { updateEmbeddedDocuments: async (t, u) => saved.push([t, u]) };
 function wallFor(id, bottom, top, { controlled = false, canEdit = true } = {}) {
-  const label = { name: "wall-height-text", text: "" };
+  const label = { name: "wall-profile-label", text: "" };
   const scene = sharedScene;
   return { controlled, line: { children: [label] }, label,
     document: { id, parent: scene, flags: { "wall-profile": { bottom, top } }, canUserModify: () => canEdit } };
@@ -65,9 +65,6 @@ ok(WS.onWheel(wheel({ deltaY: -100, shiftKey: true, ctrlKey: true })) === false,
 settings.scrollHeights = false;
 ok(WS.onWheel(wheel({ deltaY: -100, shiftKey: true })) === false, "setting off: left alone");
 delete settings.scrollHeights;
-mods.get("wall-height").active = false;
-ok(WS.onWheel(wheel({ deltaY: -100, shiftKey: true })) === false, "no Wall Height: left alone");
-mods.get("wall-height").active = true;
 
 // --- outlines mode
 const O = await import("../overlay.js");
@@ -83,7 +80,7 @@ globalThis.PIXI.Graphics = class { clear() { drawn.length = 0; } lineStyle(w, c,
 canvas.interface = { addChild(g) { g.parent = this; } };
 canvas.stage = { scale: { x: 1 } };
 canvas.effects = { visionSources: new Map() };
-const other = { id: "t2", name: "T2", center: { x: 0, y: 0 }, losHeight: 6, document: { elevation: 0, sight: { enabled: true } }, _getVisionSourceData: () => ({}) };
+const other = { id: "t2", name: "T2", center: { x: 0, y: 0 }, document: { elevation: 0, sight: { enabled: true }, flags: { "wall-profile": { tokenHeight: 6 } } }, _getVisionSourceData: () => ({}) };
 canvas.tokens = { placeables: [other] };
 O.drawOverlay();
 ok(made.length === 1 && drawn.some(d => d[0] === "move") && drawn.some(d => d[0] === "style" && d[2] < 0.6), "a token not seeing: its own vision worked out, outlined fainter");

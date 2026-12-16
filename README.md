@@ -2,7 +2,7 @@
 
 Wall and token heights, and vision that respects them the way real walls do. FoundryVTT V14.
 
-Wall Profile replaces [Wall Height](https://github.com/theripper93/wall-height), which stopped at Foundry 13. It reads and writes the same data, so scenes made with Wall Height keep their wall tops and bottoms, token heights and scene switches, and modules that read Wall Height's data or call `globalThis.WallHeight` (Slow Doors, Penumbra, Alternative Token Visibility) keep working.
+Wall Profile takes the place of [Wall Height](https://github.com/theripper93/wall-height), which stopped at Foundry 13. It keeps its heights under its own flags, so scenes made for Wall Height load with full-height walls. Other modules read the heights through its API.
 
 ## What it does
 
@@ -34,8 +34,6 @@ Wall Profile replaces [Wall Height](https://github.com/theripper93/wall-height),
 
 In scenes with Advanced vision on (the default). Elsewhere, Foundry's own vision, untouched.
 
-With Wall Height still active, its heights are used and this module's own stay off; the GM is told to disable it. On the first load without it, the GM's copy carries Wall Height's world settings across (token height, multiplier, labels, advanced lighting).
-
 ## Settings
 
 - **Wall Profile** (world): on by default. Off: walls block by their height band only (no seeing under, no strips).
@@ -46,7 +44,7 @@ With Wall Height still active, its heights are used and this module's own stay o
 - **Show Height Outlines** (client): Off, My tokens, or Every token (GM). Outlines shadow strips (orange) and the walls a token sees under (cyan). Every token works out vision for tokens that aren't seeing for you, just for this view, and draws theirs fainter.
 - **Lean Over Low Walls** (world): on by default. Strips behind low walls (and token hiding) are worked out from the edge of the token nearest each wall, less **Lean Inset** (world, 0.5 ft), as if leaning over.
 - **Lean Range** (world): 20 ft. The lean fades out by this distance from the wall.
-- **Eye Height From Token Depth** (world): on. A token's eye height follows its Z size (Z 2: just under 10 ft), for every module that reads `losHeight`.
+- **Eye Height From Token Depth** (world): on. A token's eye height follows its Z size (Z 2: just under 10 ft).
 - **Scroll Wall Heights** (client): on by default. Shift / Alt + wheel over a wall changes its top / bottom.
 - **Live Wall Points** (client): on by default. With a wall's configuration window open, the wall stays on the canvas, so its points can be dragged and its heights stay on it; the window's changes show once saved. Off: Foundry's preview copy (shows unsaved changes, no dragging), with the heights added to it.
 - **Apply Wall Changes Immediately** (client): on by default. Each change in a wall's window is saved as it's made. Stands aside while Slow Doors' setting of the same name is on.
@@ -55,7 +53,7 @@ With Wall Height still active, its heights are used and this module's own stay o
 ## Works with
 
 - **libWrapper** (required).
-- **Wall Height**: no longer needed. Its data is read as is; disable it.
+- **Wall Height**: declared a conflict. Disable it; its data is not read.
 - **Alternative Token Visibility** (not needed): if active, it decides which tokens are seen; this module then only shapes vision and fog.
 - **Slow Doors**: its door pieces (open leaves, sliding panels) and lintels (the wall above or below a doorway while the door is open or moving) throw shadow strips like walls, worked out again every frame a door moves (`slowDoors.edgesChanged`). Reveal funnels and light-only copies stay Slow Doors' own, as do seeing under pieces and lintels and whether they block sight. Seeing under a door wall itself is left to Slow Doors when it reports that it manages that wall (`managesWall`), so doors look the same with or without this module.
 - **Penumbra**: its light-only edges (`edge.heightBounds`) are left alone.
@@ -66,9 +64,6 @@ With Wall Height still active, its heights are used and this module's own stay o
 `game.modules.get("wall-profile").api`:
 
 - `heightsApply(scene?)`: whether heights apply in the scene.
-- `heightsProvider()`: `"wall-profile"` (built in), `"wall-height"` (Wall Height still active) or null.
-
-`globalThis.WallHeight`: Wall Height's API (`getWallBounds`, `setWallBounds`, `getSourceElevationBounds`, `currentTokenElevation` and the rest), for modules and macros written for it.
 - `pushFactor(eye, floor, h)`: k = (eye − floor) / (eye − h), or null.
 - `sweepEye(polygon)`, `seeUnder(polygon)`: diagnostics on a sight polygon.
 - `sourceInfo(visionSource)`: the low walls a token looks over (with their strips' push factors).
@@ -78,7 +73,7 @@ With Wall Height still active, its heights are used and this module's own stay o
 
 ## How it works
 
-Heights: WRAPPERs on `ClockwiseSweepPolygon#initialize` (the sweep's height span: a token's eye, its feet to eye when moving, a light's range) and `#_testEdgeInclusion` (a wall counts only when the span lies within its band), plus the token's source data, door controls and meshes, and `Wall#refresh` for the numbers. Data under `flags["wall-height"]`; V14 refuses `getFlag` for an inactive module's scope, so it is read from `doc.flags` directly.
+Heights: WRAPPERs on `ClockwiseSweepPolygon#initialize` (the sweep's height span: a token's eye, its feet to eye when moving, a light's range) and `#_testEdgeInclusion` (a wall counts only when the span lies within its band), plus the token's source data, door controls and meshes, and `Wall#refresh` for the numbers. Data under `flags["wall-profile"]`, read and written only in `height-flags.js`.
 
 Seeing under: a libWrapper WRAPPER on `ClockwiseSweepPolygon#_identifyEdges` (it always calls through). For a token's sight sweep, each wall kept for that eye whose bottom is above the floor is swapped, in that sweep only, for its line pushed away from the token by k = (eye − floor) / (eye − bottom). The crossings with the sweep's other edges are worked out again on the sweep's own copies of the edges. Nothing is placed in `canvas.edges`, so a sweep that skipped this would show the plain height band, never worse.
 

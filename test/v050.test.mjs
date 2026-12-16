@@ -21,7 +21,7 @@ seeUnder(poly);
 ok(near(reach(o, 90, poly.edges), 200 * 20 / 12), "Reverse Proximity, viewer within its distance (it blocks): seen under");
 poly = sweep(o, new Token(20), [raised(REVERSE, 100)]);
 ok(seeUnder(poly) === 0, "Reverse Proximity, viewer beyond (sight passes): left alone");
-ok(!isPlainWall(wallEdge(wall("g", 8, 30), -100, 200, 100, 200, { sight: 10 }), o), "Limited (glass) still Wall Height's");
+ok(!isPlainWall(wallEdge(wall("g", 8, 30), -100, 200, 100, 200, { sight: 10 }), o), "Limited (glass) keeps the plain height band");
 
 // Strips: a 3 ft Proximity wall, eye 6
 function source(edges) {

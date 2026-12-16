@@ -1,8 +1,6 @@
-// Wall Profile — vision that respects wall heights the way real
-// walls do. Walls get their heights from Wall Height when it is active, and
-// otherwise from this module's own copy of it (heights.js, 0.7). Heights
-// apply only where the scene's Advanced Vision is on; otherwise Foundry's
-// own behaviour, untouched.
+// Wall Profile — wall and token heights, and vision that respects them the
+// way real walls do. Heights apply only where the scene's Advanced Vision
+// is on; otherwise Foundry's own behaviour, untouched.
 //
 // 0.1: (1) seeing under raised walls (see-under.js).
 // 0.2: (2) shadow strips behind walls lower than the eye (shadow-strips.js).
@@ -12,7 +10,7 @@
 
 import { MODULE_ID, log, setBypass, clearSettingsCache, startSettingsCache } from "./const.js";
 import * as libWrapperCompat from "./compat/lib-wrapper.js";
-import * as wallHeight from "./compat/wall-height.js";
+import { heightsOn } from "./height-flags.js";
 import * as atv from "./compat/tokenvisibility.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import { identifyEdgesWrapper, seeUnder, sweepEye } from "./see-under.js";
@@ -20,11 +18,10 @@ import { refreshVisibilityWrapper, testLOSWrapper, sourceInfo, eyeLean, tokenHid
 import { pushFactor } from "./geometry.js";
 import { floorAt } from "./floor.js";
 import { vantage, leanShare, leanSettings, DEFAULT_INSET, DEFAULT_RANGE } from "./lean.js";
-import { installTokenHeight, eyesChanged } from "./token-height.js";
 import { installOverlay, drawOverlay } from "./overlay.js";
 import { createPreviewWrapper, labelPreview, watchChanges } from "./wall-config.js";
 import { installWallScroll } from "./wall-scroll.js";
-import { installHeights, registerHeightSettings, importWallHeightSettings, wallHeightModuleActive, builtInActive } from "./heights.js";
+import { installHeights, registerHeightSettings, schedulePerceptionUpdate } from "./sight-wrappers.js";
 import { installHeightConfig, rootOf } from "./height-config.js";
 
 let seeUnderAvailable = false, stripsAvailable = false, tokenHidingAvailable = false;
@@ -148,14 +145,12 @@ Hooks.once("init", () => {
     config: true,
     type: Boolean,
     default: true,
-    onChange: () => eyesChanged()
+    onChange: () => schedulePerceptionUpdate()
   });
-  // Wall Height's own settings stand in while it is active.
-  if (!wallHeightModuleActive()) registerHeightSettings(register);
+  registerHeightSettings(register);
   startSettingsCache();
   if (installHeights()) installHeightConfig();
   installOverlay();
-  installTokenHeight();
   installWallScroll();
 
   // The wall's window (wall-config.js): the real wall stays live while it's open.
@@ -196,10 +191,8 @@ Hooks.once("init", () => {
 
   const module = game.modules.get(MODULE_ID);
   if (module) module.api = {
-    // Whether height-aware sight is on in this scene (heights available, Advanced Vision on, this module enabled).
-    heightsApply: (scene) => wallHeight.heightsApply(scene),
-    // Who gives walls their heights: "wall-profile" (built in), "wall-height", or null.
-    heightsProvider: () => (builtInActive() ? MODULE_ID : wallHeightModuleActive() ? "wall-height" : null),
+    // Whether heights apply in a scene (its Advanced Vision; the current scene by default).
+    heightsApply: (scene) => heightsOn(scene),
     // k = (eye - floor) / (eye - h): how far past a wall's edge a line of sight over or under it meets the floor.
     pushFactor,
     // The ground height behind a wall for a line of sight (Wall Murals and
@@ -230,36 +223,17 @@ Hooks.once("init", () => {
     // Benchmarks: a vision source's strips worked out fresh at a quality ("high", "medium", "low").
     measureStrips
   };
-  log(`init complete, heights ${builtInActive() ? "built in" : wallHeightModuleActive() ? "from Wall Height" : "off"}, see-under ${seeUnderAvailable ? "on" : "off"}, strips ${stripsAvailable ? "on" : "off"}, live wall points ${livePoints ? "on" : "off"}, token hiding ${tokenHidingAvailable ? "on" : atv.isActive() ? "left to Alternative Token Visibility" : "off"}`);
-});
-
-// One message about dependencies: console for everyone, a notification for
-// the GM (who can install or disable modules).
-Hooks.once("ready", () => {
-  if (builtInActive()) importWallHeightSettings().catch(err => log(`settings import: ${err?.message ?? err}`));
-  const key = !libWrapperCompat.isActive() ? "NoLibWrapper"
-    : wallHeightModuleActive() ? "WallHeightRedundant"
-    : !builtInActive() ? "NoHeights" : null;
-  if (!key) return;
-  const message = game.i18n.localize(`WALLPROFILE.Warnings.${key}`);
-  console.warn(`${MODULE_ID} | ${message}`);
-  if (game.user.isGM) ui.notifications.warn(message);
+  log(`init complete, see-under ${seeUnderAvailable ? "on" : "off"}, strips ${stripsAvailable ? "on" : "off"}, live wall points ${livePoints ? "on" : "off"}, token hiding ${tokenHidingAvailable ? "on" : atv.isActive() ? "left to Alternative Token Visibility" : "off"}`);
 });
 
 Hooks.on("canvasTearDown", () => clearSilhouettes());
-
-// Wall Height's numbers on a wall, after a height change on a layer other
-// than walls (Wall Height only redraws them on the walls layer).
-Hooks.on("updateWall", (doc, changes) => {
-  try { wallHeight.refreshLabelAfter(doc, changes); } catch (err) { log(`wall label: ${err?.message ?? err}`); }
-});
 
 // Apply Wall Changes Immediately (wall-config.js).
 Hooks.on("renderWallConfig", (app, html) => {
   try { watchChanges(app, rootOf(app, html)); } catch (err) { log(`apply immediately: ${err?.message ?? err}`); }
 });
 
-// Wall Height's label on the copy of a wall its window draws (Live Wall Points off).
+// The height label on the copy of a wall its window draws (Live Wall Points off).
 Hooks.on("refreshWall", wall => {
   try { labelPreview(wall); } catch (err) { log(`wall label: ${err?.message ?? err}`); }
 });

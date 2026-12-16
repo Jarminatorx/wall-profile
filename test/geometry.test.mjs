@@ -3,7 +3,7 @@ const g = await import("../geometry.js");
 
 ok(near(g.pushFactor(15, 0, 10), 3), "eye 15 under a wall bottom 10 over floor 0: k = 15 / 5 = 3");
 ok(near(g.pushFactor(30, 5, 10), 25 / 20), "floor 5: k = (30 - 5) / (30 - 10)");
-ok(g.pushFactor(10, 0, 10) === null, "eye at the bottom: no push (Wall Height's result)");
+ok(g.pushFactor(10, 0, 10) === null, "eye at the bottom: no push (the wall blocks)");
 ok(g.pushFactor(8, 0, 10) === null, "eye below the bottom: no push");
 ok(g.pushFactor(15, 10, 10) === null, "bottom on the floor: no push");
 ok(g.pushFactor(15, 0, -Infinity) === null && g.pushFactor(NaN, 0, 10) === null, "no bottom / no eye: no push");

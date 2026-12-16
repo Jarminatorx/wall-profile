@@ -1,7 +1,6 @@
-// 0.6.3: filled holes in the revealed art; wall numbers after a height change on another layer.
-import { ok, done, mods } from "./stubs.mjs";
+// 0.6.3: filled holes in the revealed art.
+import { ok, done } from "./stubs.mjs";
 const R = await import("../token-reveal.js");
-const W = await import("../compat/wall-height.js");
 
 // A 12 × 12 image: a solid disc-ish block with two 2-px "eyes", an open notch
 // from the edge, and a big enclosed space.
@@ -37,17 +36,4 @@ const semi = new Uint8Array([255, 255, 255, 255, 60, 255, 255, 255, 255]);
 ok(R.fillHoles(semi, 3, 3, 128, 0.5) === 1 && semi[4] === 255, "a faint pixel inside counts as a hole");
 ok(R.revealTexture(null).sx === 1, "no texture: as it is");
 
-// Wall numbers
-mods.set("wall-height", { active: true });
-let refreshed = 0;
-const wall = { line: { children: [{ name: "wall-height-text" }] }, refresh() { refreshed++; } };
-const doc = { object: wall };
-canvas.walls = { active: false };
-ok(W.refreshLabelAfter(doc, { flags: { "wall-profile": { top: 5 } } }) === true && refreshed === 1, "tokens layer, a height changed: numbers redrawn");
-ok(W.refreshLabelAfter(doc, { "flags.wall-profile.bottom": 2 }) === true, "dotted keys too");
-ok(W.refreshLabelAfter(doc, { door: 1 }) === false, "other changes: left alone");
-canvas.walls.active = true;
-ok(W.refreshLabelAfter(doc, { flags: { "wall-profile": { top: 5 } } }) === false, "walls layer: Wall Height does it");
-canvas.walls.active = false;
-ok(W.refreshLabelAfter({ object: { line: { children: [] }, refresh() { refreshed++; } } }, { flags: { "wall-profile": { top: 1 } } }) === false, "no label shown: nothing to redraw");
 done();

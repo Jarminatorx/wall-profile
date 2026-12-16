@@ -4,24 +4,24 @@
 // real wall and draws a copy of it (`_createPreview`: object.clone(),
 // _previewType "config"), which follows the form's unsaved changes. The copy
 // takes no mouse input, so the wall's points can't be dragged while the
-// window is open, and Wall Height (which labels a wall only from
-// Wall#refresh) never labels it.
+// window is open, and the height label (drawn from Wall#refresh) never
+// appears on it.
 //
 // Live Wall Points (client, on by default): walls open with no copy
 // (core's own path for a wall that isn't drawn: a document clone), so
-// the real wall stays on the canvas, draggable, with Wall Height's label.
+// the real wall stays on the canvas, draggable, with its height label.
 // The form's changes then show when saved (Update Wall, or at once with
 // Apply Wall Changes Immediately). A dragged point is saved when it is
 // dropped, as always. The window shows the wall's coordinates; Foundry
 // redraws it when the wall changes, so after a drag it shows the new ones
 // (and an unsaved change in it is lost, unless changes are applied at once).
 //
-// Off: core's copy, and this module writes Wall Height's label on it (same
-// text and look), following the height sliders as they move.
+// Off: core's copy, with the same height label written on it, following
+// the height sliders as they move.
 
 import { MODULE_ID, log, setting } from "./const.js";
-import * as wallHeight from "./compat/wall-height.js";
-import { uprightAngle } from "./heights.js";
+import { wallBounds } from "./height-flags.js";
+import { drawLabel } from "./wall-label.js";
 import * as slowDoors from "./compat/slow-doors.js";
 
 export function liveWallPointsOn() {
@@ -51,33 +51,10 @@ export function isConfigPreview(wall) {
   return !!wall?.isPreview && wall._previewType === "config";
 }
 
-// refreshWall hook: Wall Height's label on the window's copy.
+// refreshWall hook: the height label on the window's copy.
 export function labelPreview(wall) {
   if (!isConfigPreview(wall) || !wall.line || wall.destroyed) return false;
-  const old = wall.line.children?.find(c => c.name === wallHeight.LABEL_NAME);
-  const bounds = wallHeight.getBounds(wall.document);
-  const show = wallHeight.heightsApply() && wallHeight.labelsOn()
-    && (Number.isFinite(bounds.top) || Number.isFinite(bounds.bottom));
-  if (!show) {
-    if (old) { wall.line.removeChild(old); old.destroy?.(); }
-    return false;
-  }
-  let text = old;
-  if (!text) {
-    const style = globalThis.CONFIG.canvasTextStyle.clone();
-    style.fontSize /= 1.5;
-    text = new foundry.canvas.containers.PreciseText("", style);
-    text.name = wallHeight.LABEL_NAME;
-    text.interactiveChildren = false;
-    text.anchor.set(0.5, 0.5);
-    wall.line.addChild(text);
-  }
-  try { text.style.fill = wall._getWallColor(); } catch { /* keep the last colour */ }
-  text.text = wallHeight.labelText(bounds);
-  const [x0, y0, x1, y1] = wall.document.c;
-  text.position.set((x0 + x1) / 2, (y0 + y1) / 2);
-  text.angle = uprightAngle(x0, y0, x1, y1);
-  return true;
+  return drawLabel(wall, wallBounds(wall.document), wall.document.c);
 }
 
 // Apply Wall Changes Immediately (client, on by default; 0.4.10): each change

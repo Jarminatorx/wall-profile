@@ -1,6 +1,6 @@
 // shadow-strips.js — (2) Shadow strips behind walls lower than the eye.
 //
-// Wall Height lets an eye above a wall's top see over it, at every distance.
+// The height test lets an eye above a wall's top see over it, at every distance.
 // Really, the floor just behind a low wall is hidden: out to where the line
 // of sight over its top comes down to the floor, k = (eye - floor) /
 // (eye - top) times the wall's distance (from where the line under its
@@ -15,16 +15,16 @@
 // each viewer's own shape minus its strips (Clipper difference, holes), so a
 // strip looks like Foundry's fog (dimmed if explored, dark if not), is never
 // recorded as explored, and another viewer who sees that floor still does.
-// Anything unexpected draws the shape as it was: plain Wall Height.
+// Anything unexpected draws the shape as it was: the plain height band.
 //
 // Tokens in a strip (DetectionMode#_testLOS WRAPPER): hidden unless their
-// top (Wall Height's losHeight) rises above the line of sight over the wall,
+// eye rises above the line of sight over the wall,
 // or their feet are below the line under a raised wall. Not registered when
 // Alternative Token Visibility is active: it decides token visibility.
 
 import { isEnabled, log, debugOn, traceChanges } from "./const.js";
-import * as wallHeight from "./compat/wall-height.js";
-import { wallBounds } from "./height-flags.js";
+import { wallBounds, heightsOn } from "./height-flags.js";
+import { eye as eyeOf } from "./sight-wrappers.js";
 import { floorAt } from "./floor.js";
 import { isPlainWall, blocksSightFrom } from "./see-under.js";
 import * as slowDoors from "./compat/slow-doors.js";
@@ -77,14 +77,14 @@ function coveredKey(doorIds, visionSource) {
 // top, floor, kNear, kFar }], overhead, reach }, or null when strips don't
 // apply. `overhead`: walls raised above the eye, for the token test.
 export function sourceInfo(visionSource) {
-  if (!isEnabled() || !wallHeight.heightsApply()) return null;
+  if (!isEnabled() || !heightsOn()) return null;
   const token = tokenOf(visionSource);
   const los = visionSource?.los;
   // The eye this line of sight was swept with (see-under records it on the
   // polygon), so strips and the see-under push on one line of sight always
-  // agree; the token's live losHeight only when the sweep didn't record one.
-  const eye = Number.isFinite(los?.wpEye) ? los.wpEye : wallHeight.eyeOf(token);
-  if (eye === null || !los) return null;
+  // agree; the token's live eye only when the sweep didn't record one.
+  if (!token || !los) return null;
+  const eye = Number.isFinite(los.wpEye) ? los.wpEye : eyeOf(token);
   const cached = infoByLos.get(los);
   if (cached && cached.eye === eye && cached.doors === doorGeneration
       && cached.covered === coveredKey(cached.doorIds, visionSource)) return cached;
@@ -137,7 +137,7 @@ export function sourceInfo(visionSource) {
       continue;
     }
     const { bottom, top } = wallBounds(e.object);
-    // Raised above the eye: Wall Height lets sight pass under it, but
+    // Raised above the eye: sight passes under it, but
     // something floating behind it can still be wholly hidden (token test only).
     if (Number.isFinite(bottom) && bottom - eye > EPS) { overhead.push({ id: e.id, a: { x: e.a.x, y: e.a.y }, b: { x: e.b.x, y: e.b.y }, bottom, top }); continue; }
     if (!Number.isFinite(top)) continue;
@@ -433,7 +433,7 @@ export function refreshVisibilityWrapper(wrapped, ...args) {
   clearSilhouettes();
   let plan = null, infos = [];
   try { if (vision) ({ plan, infos } = planFor(globalThis.canvas?.effects?.visionSources?.values?.() ?? globalThis.canvas?.effects?.visionSources)); }
-  catch (err) { log(`strips: planning failed, plain Wall Height: ${err?.message ?? err}`); }
+  catch (err) { log(`strips: planning failed, plain height band: ${err?.message ?? err}`); }
   if (!plan?.size) return wrapped(...args);
   const restore = [];
   for (const g of [vision.sight, vision.light?.mask]) {
@@ -462,7 +462,7 @@ export function tokenHidden(visionSource, target, p) {
   const info = sourceInfo(visionSource);
   if ((!info?.walls.length && !info?.overhead?.length) || !p) return false;
   const lo = Number(target?.document?.elevation ?? 0);
-  const hi = wallHeight.topOf(target) ?? lo;
+  const hi = eyeOf(target);
   return info.walls.some(w => hiddenBehind(w.v ?? info.o, info.eye, w, p, lo, hi))
     || info.overhead.some(w => hiddenBehind(info.o, info.eye, w, p, lo, hi));
 }

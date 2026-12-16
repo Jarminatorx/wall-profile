@@ -10,7 +10,7 @@ const sharedA = { ...shared.a }, sharedB = { ...shared.b };
 
 // --- eye inside the band, above the bottom: sees under to k x distance
 let poly = sweep(o, new Token(15), [shared]);
-ok(poly.edges.size === 1, "Wall Height keeps the wall for an eye inside its band");
+ok(poly.edges.size === 1, "the height test keeps the wall for an eye inside its band");
 ok(near(reach(o, 90, poly.edges), 200), "before: the wall stops sight at 200");
 ok(seeUnder(poly) === 1, "eye 15: the wall is moved");
 ok(near(reach(o, 90, poly.edges), 600), `eye 15, bottom 10, floor 0: sees the floor out to 3 x 200 = 600 (${reach(o, 90, poly.edges)})`);
@@ -25,30 +25,26 @@ ok(shared.a.x === sharedA.x && shared.a.y === sharedA.y && shared.b.x === shared
 poly = sweep(o, new Token(18), [shared]); seeUnder(poly);
 ok(near(reach(o, 90, poly.edges), 200 * 18 / 8), "eye 18: 2.25 x 200, nearer as the eye rises");
 
-// --- eye below the bottom: Wall Height's own result (not in the sweep: sees under everything)
+// --- eye below the bottom: the height test's own result (not in the sweep: sees under everything)
 poly = sweep(o, new Token(8), [shared]);
-ok(poly.edges.size === 0 && seeUnder(poly) === 0, "eye 8 below the bottom 10: Wall Height drops the wall, nothing for us to do");
+ok(poly.edges.size === 0 && seeUnder(poly) === 0, "eye 8 below the bottom 10: the height test drops the wall, nothing for us to do");
 // Even if it were there, no push from below.
 poly = sweep(o, new Token(8), []); poly.edges.add(shared.clone());
 ok(seeUnder(poly) === 0 && near(reach(o, 90, poly.edges), 200), "eye below the bottom never pushes");
 
-// --- eye exactly at the bottom: Wall Height blocks (b >= bottom), we leave it
+// --- eye exactly at the bottom: the wall blocks (b >= bottom), we leave it
 poly = sweep(o, new Token(10), [shared]);
-ok(seeUnder(poly) === 0 && near(reach(o, 90, poly.edges), 200), "eye at the bottom: Wall Height's result");
+ok(seeUnder(poly) === 0 && near(reach(o, 90, poly.edges), 200), "eye at the bottom: the height test's result");
 
-// --- eye above the top: Wall Height's own result (sees over)
+// --- eye above the top: the height test's own result (sees over)
 poly = sweep(o, new Token(25), [shared]);
-ok(poly.edges.size === 0 && seeUnder(poly) === 0, "eye above the top: Wall Height's own result");
+ok(poly.edges.size === 0 && seeUnder(poly) === 0, "eye above the top: the height test's own result");
 
-// --- Advanced Vision off / Wall Height off / module off: untouched
+// --- Advanced Vision off / module off: untouched
 canvas.scene.flags["wall-profile"] = { advancedVision: false };
 poly = sweep(o, new Token(15), [shared]);
 ok(seeUnder(poly) === 0 && near(reach(o, 90, poly.edges), 200), "Advanced Vision off: untouched (the wall blocks at every height)");
 canvas.scene.flags["wall-profile"] = { advancedVision: true };
-mods.get("wall-height").active = false;
-poly = sweep(o, new Token(15), [shared]);
-ok(seeUnder(poly) === 0 && near(reach(o, 90, poly.edges), 200), "Wall Height not active: untouched");
-mods.get("wall-height").active = true;
 settings.enabled = false;
 poly = sweep(o, new Token(15), [shared]);
 ok(seeUnder(poly) === 0, "world setting off: untouched");
@@ -59,10 +55,10 @@ poly = sweep(o, new Token(15), [shared], { type: "move" });
 ok(seeUnder(poly) === 0, "movement sweep: untouched");
 poly = sweep(o, new Token(15), [shared], { type: "light" });
 ok(seeUnder(poly) === 0, "light sweep: untouched");
-const lamp = new AmbientLight(15); lamp.b = lamp.t = 15;
+const lamp = new AmbientLight(15);
 poly = sweep(o, lamp, [shared]);
 ok(seeUnder(poly) === 0, "a sight sweep from something that isn't a token: untouched");
-ok(sweepEye(sweep(o, new Token(15), [shared])) === 15, "the eye is Wall Height's span (losHeight)");
+ok(sweepEye(sweep(o, new Token(15), [shared])) === 15, "the eye is the sweep's span");
 
 // --- edges we leave alone
 const leftAlone = [
@@ -129,5 +125,5 @@ const r = identifyEdgesWrapper.call(poly, () => { called++; return "core"; });
 ok(called === 1 && r === "core" && near(reach(o, 90, poly.edges), 600), "WRAPPER: calls through, returns its result, then pushes");
 const broken = { origin: o, config: { type: "sight" }, get edges() { throw new Error("boom"); } };
 let threw = false; try { identifyEdgesWrapper.call(broken, () => 1); } catch { threw = true; }
-ok(!threw, "a failure inside leaves the sweep as Wall Height made it");
+ok(!threw, "a failure inside leaves the sweep as the height test left it");
 done();

@@ -1,7 +1,7 @@
 {
   "id": "wall-profile",
   "title": "Wall Profile",
-  "description": "Wall and token heights for Foundry V14, with vision that respects them the way real walls do: a token sees the floor beyond under a raised wall, and the floor just behind a wall lower than its eye is hidden. Replaces Wall Height and reads the heights it stored.",
+  "description": "Wall and token heights for Foundry V14, with vision that respects them the way real walls do: a token sees the floor beyond under a raised wall, and the floor just behind a wall lower than its eye is hidden.",
   "version": "0.7.0",
   "compatibility": {
     "minimum": "14",
@@ -33,6 +33,13 @@
         "id": "lib-wrapper",
         "type": "module",
         "reason": "Gives walls their heights and changes Foundry's line of sight."
+      }
+    ],
+    "conflicts": [
+      {
+        "id": "wall-height",
+        "type": "module",
+        "reason": "Wall Profile gives walls and tokens their heights itself."
       }
     ]
   }

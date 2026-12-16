@@ -189,12 +189,12 @@ canvas.tokens = { placeables: [] };
   seeUnder(sw);
   ok(sw.wpEye === 20 && near(reach(o, 90, sw.edges), 200 * 20 / 12), "closed: see-under pushes the wall to 20/12 x and records the sweep's eye on the polygon");
   const low = Object.assign(wallEdge(null, -50, 200, 50, 200, { id: "slow-doors-door-lintel1" }), { slowDoorsPieceBounds: { bottom: 8, top: 11.5, lintel: true } });
-  const vs = source(21, [low]);       // the token's live losHeight says 21 for a moment...
+  const vs = source(21, [low]);       // the token's live eye says 21 for a moment...
   vs.los.wpEye = 20;                 // ...but this line of sight was swept with 20
   const w = S.sourceInfo(vs).walls[0];
   ok(w && near(w.kNear, 20 / 12), "open: the lower lintel's strip starts at 20/12 x, exactly where the closed wall's push ended (the sweep's eye, not the live one)");
   const vs2 = source(21, [low]);
-  ok(near(S.sourceInfo(vs2).walls[0].kNear, 21 / 13), "no eye recorded on the sweep: the token's losHeight");
+  ok(near(S.sourceInfo(vs2).walls[0].kNear, 21 / 13), "no eye recorded on the sweep: the token's live eye");
 }
 
 

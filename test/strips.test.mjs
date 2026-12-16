@@ -15,7 +15,7 @@ band = g.shadowBand(56, 0, 10, 20);
 ok(near(band.kNear, 56 / 46) && near(band.kFar, 56 / 36), "eye 56 over a partition 10-20: floor seen under it to 1.22 x, hidden from there to 1.56 x");
 ok(near(295 * band.kNear, 359.1, 1e-3) && near(295 * band.kFar, 458.9, 1e-3), "a 50 ft token with the partition 295 px away: hidden band 359..459 px");
 ok(g.shadowBand(16, 0, 10, 20) === null, "eye inside the band: no strip (the wall blocks; see-under's case)");
-ok(g.shadowBand(3, 0, -Infinity, 3) === null && g.shadowBand(2, 0, -Infinity, 3) === null, "eye at or below the top: no strip (Wall Height blocks)");
+ok(g.shadowBand(3, 0, -Infinity, 3) === null && g.shadowBand(2, 0, -Infinity, 3) === null, "eye at or below the top: no strip (the wall blocks)");
 ok(g.shadowBand(10, 5, -Infinity, 4) === null, "a wall no taller than the floor: no strip");
 
 // --- token hiding: the 3D test (eye 6, a 3 ft wall 200 px ahead)
@@ -129,7 +129,7 @@ ok(!Object.hasOwn(vision.sight, "drawShape") && !Object.hasOwn(vision.light.mask
 // A Graphics without holes: drawn as is
 const plain = { sight: { log: [], drawShape(s) { this.log.push(s); return this; }, drawPolygon() { throw new Error("no"); } }, light: { mask: new Gfx("m2") } };
 S.refreshVisibilityWrapper.call({ vision: plain }, core.bind({ vision: plain }));
-ok(plain.sight.log[0] === viewer.shape, "no beginHole: the shape drawn as it was (plain Wall Height)");
+ok(plain.sight.log[0] === viewer.shape, "no beginHole: the shape drawn as it was (the plain height band)");
 // Module off: untouched
 settings.enabled = false;
 const v2 = { sight: new Gfx("s"), light: { mask: new Gfx("m") } };

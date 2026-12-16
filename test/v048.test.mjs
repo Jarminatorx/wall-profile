@@ -18,7 +18,7 @@ seeUnder(poly);
 ok(near(reach(o, 90, poly.edges), 200 * 20 / 12), "no managesWall: the closed door wall is pushed by see-under (x1.667)");
 ok(SD.managesWall(doorEdge) === false, "no managesWall: nothing managed");
 
-// With managesWall: the door wall is left as Wall Height (Slow Doors) gave it, the other is pushed
+// With managesWall: the door wall is left as the height test (Slow Doors) gave it, the other is pushed
 mods.set("slow-doors", { active: true, api: { managesWall: id => id === "door1" } });
 poly = sweep(o, new Token(20), [doorEdge, plainEdge]);
 seeUnder(poly);

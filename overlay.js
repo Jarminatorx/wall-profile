@@ -14,6 +14,7 @@
 
 import { log, setting } from "./const.js";
 import { sourceInfo, stripQuads } from "./shadow-strips.js";
+import { eye } from "./sight-wrappers.js";
 
 const COLORS = { strip: 0xff9a2e, pushed: 0x31d8ff };
 let gfx = null;
@@ -52,7 +53,7 @@ export function dropPrivateSources() {
 
 function privateSourceFor(token) {
   const c = token.center ?? { x: token.x, y: token.y };
-  const key = `${c.x},${c.y},${token.losHeight},${token.document?.elevation},${token.document?.rotation},${wallGeneration}`;
+  const key = `${c.x},${c.y},${eye(token)},${token.document?.elevation},${token.document?.rotation},${wallGeneration}`;
   const held = privateSources.get(token.id);
   if (held?.key === key) return held.source;
   try { held?.source?.destroy?.(); } catch { /* gone */ }

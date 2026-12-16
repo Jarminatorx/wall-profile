@@ -1,8 +1,9 @@
 // height-config.js — height fields in the wall, light, sound, token and scene
-// windows (height-flags.js). Runs only while the Wall Height module is not active.
+// windows (height-flags.js).
 
 import { log, setting } from "./const.js";
 import { field, wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn } from "./height-flags.js";
+import { eye as eyeOf } from "./sight-wrappers.js";
 
 const KEY = "WALLPROFILE.Heights";
 
@@ -118,8 +119,8 @@ export function renderTokenConfig(app, html) {
   const data = app.token ?? app.document ?? {};
   const value = String(tokenHeight(data) ?? "");
   const hints = [];
-  const eye = app.document?.object?.losHeight;
-  if (Number.isFinite(eye)) {
+  if (app.document?.object) {
+    const eye = eyeOf(app.document);
     const height = round2(eye - Number(data.elevation ?? 0));
     hints.push(hint(game.i18n.format(`${KEY}.TokenHeightHint`, { height, eye: round2(eye) })));
   }
