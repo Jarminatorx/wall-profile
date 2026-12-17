@@ -11,8 +11,7 @@
 // Raised walls (seeing under) and Foundry's own
 // line of sight still use the centre.
 
-import { setting } from "./const.js";
-import { DEFAULT_INSET, DEFAULT_RANGE } from "./settings.js";
+import { settingOr, DEFAULT_RANGE } from "./settings.js";
 import { leanPoint, segmentDistance } from "./geometry.js";
 
 
@@ -20,8 +19,8 @@ import { leanPoint, segmentDistance } from "./geometry.js";
 // the wall, full at the wall, none at this distance (smoothly at both ends).
 // 0: no fade.
 export function leanRange() {
-  const v = Number(setting("leanRange") ?? NaN);
-  return Number.isFinite(v) && v >= 0 ? v : DEFAULT_RANGE;
+  const v = settingOr("leanRange");
+  return v >= 0 ? v : DEFAULT_RANGE;
 }
 
 function pxPerUnit() {
@@ -45,12 +44,11 @@ export function leanToward(o, a, b, reach) {
 }
 
 export function leanOn() {
-  return setting("lean") !== false;
+  return settingOr("lean");
 }
 
 export function leanInset() {
-  const v = Number(setting("leanInset") ?? NaN);
-  return Number.isFinite(v) ? v : DEFAULT_INSET;
+  return settingOr("leanInset");
 }
 
 // How far (px) a token leans from its centre.

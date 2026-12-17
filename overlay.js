@@ -12,7 +12,8 @@
 // it changes nothing anyone sees), kept until the token, a wall or a door
 // moves. Other tokens' outlines are drawn fainter than your own.
 
-import { log, setting } from "./const.js";
+import { log } from "./const.js";
+import { settingOr } from "./settings.js";
 import { sourceInfo, stripQuads } from "./shadow-strips.js";
 import { eye } from "./sight-wrappers.js";
 
@@ -21,9 +22,8 @@ let gfx = null;
 
 // "off" | "controlled" | "all".
 export function outlineMode() {
-  const v = setting("outlines");
-  if (v === "all") return globalThis.game?.user?.isGM ? "all" : "controlled";
-  return v === "controlled" ? "controlled" : "off";
+  const v = settingOr("outlines");
+  return v === "all" && !game.user.isGM ? "controlled" : v;
 }
 
 function graphics() {

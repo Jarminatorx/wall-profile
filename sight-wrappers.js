@@ -43,10 +43,10 @@ export function eyeHeight(doc, { auto, multiplier, defaultHeight, fromDepth, dis
 // A token's eye (a Token placeable or TokenDocument), at the current settings.
 export function eye(token) {
   return eyeHeight(token?.document ?? token ?? {}, {
-    auto: settingOr("autoTokenHeight") !== false,
-    multiplier: Number(settingOr("tokenHeightMultiplier")),
-    defaultHeight: Number(settingOr("defaultTokenHeight")),
-    fromDepth: settingOr("eyeFromDepth") !== false,
+    auto: settingOr("autoTokenHeight"),
+    multiplier: settingOr("tokenHeightMultiplier"),
+    defaultHeight: settingOr("defaultTokenHeight"),
+    fromDepth: settingOr("eyeFromDepth"),
     distance: Number(globalThis.canvas?.scene?.dimensions?.distance) || 5,
     ducking: moduleActive("levelsautocover")
   });

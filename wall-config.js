@@ -19,13 +19,14 @@
 // Off: core's copy, with the same height label written on it, following
 // the height sliders as they move.
 
-import { MODULE_ID, log, setting } from "./const.js";
+import { MODULE_ID, log } from "./const.js";
+import { settingOr } from "./settings.js";
 import { wallBounds } from "./height-flags.js";
 import { drawLabel } from "./wall-label.js";
 import * as slowDoors from "./compat/slow-doors.js";
 
 export function liveWallPointsOn() {
-  return setting("liveWallPoints") !== false;
+  return settingOr("liveWallPoints");
 }
 
 // libWrapper MIXED on WallConfig#_createPreview (inherited from
@@ -62,7 +63,7 @@ export function labelPreview(wall) {
 // of that name, for people without Slow Doors. While Slow Doors' own is on,
 // this stands aside (it already covers every wall).
 export function applyImmediatelyOn() {
-  return setting("applyImmediately") !== false;
+  return settingOr("applyImmediately");
 }
 
 // A form field's value as the document takes it.

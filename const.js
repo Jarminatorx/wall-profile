@@ -6,11 +6,9 @@ let bypass = false;
 // Benchmarks: off on this client only, nothing saved.
 export function setBypass(on) { bypass = !!on; }
 
-// The world switch (on by default). Before settings exist (or in tests
-// without them) the module counts as on.
+// The world switch (on by default).
 export function isEnabled() {
-  if (bypass) return false;
-  return setting("enabled") !== false;
+  return !bypass && setting("enabled");
 }
 
 export function debugOn() {
@@ -21,13 +19,11 @@ export function debugOn() {
 // while a token moves), and Foundry's settings store is slow to ask, so once
 // the module is running each value is kept until a setting changes
 // (cleared from every setting's onChange and on Foundry's setting hooks).
-// undefined when it can't be read (before init, or in tests).
 const settingsCache = new Map();
 let caching = false;
 export function setting(key) {
   if (caching && settingsCache.has(key)) return settingsCache.get(key);
-  let v;
-  try { v = game.settings.get(MODULE_ID, key); } catch { v = undefined; }
+  const v = game.settings.get(MODULE_ID, key);
   if (caching) settingsCache.set(key, v);
   return v;
 }

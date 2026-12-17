@@ -18,7 +18,8 @@
 // before Foundry does, takes only the gestures above over a hovered wall the
 // user may change, and leaves everything else to Foundry.
 
-import { MODULE_ID, log, setting } from "./const.js";
+import { MODULE_ID, log } from "./const.js";
+import { settingOr } from "./settings.js";
 import { wallBounds, wallBoundsUpdate } from "./height-flags.js";
 import { findLabel, labelText } from "./wall-label.js";
 import { floorAt } from "./floor.js";
@@ -30,7 +31,7 @@ const SAVE_AFTER_MS = 350;  // quiet time before saving
 const EPS = 1e-6;
 
 export function scrollOn() {
-  return setting("scrollHeights") !== false;
+  return settingOr("scrollHeights");
 }
 
 const tidy = v => (Number.isFinite(v) ? Math.round(v * 1e4) / 1e4 : v);

@@ -7,7 +7,7 @@
 // out. What a player can make out is the same at every level; only the
 // edges are rougher.
 
-import { setting } from "./const.js";
+import { settingOr } from "./settings.js";
 
 export const QUALITY = {
   high:   { tolerance: 0,   minStrip: 0.5 },   // as Foundry draws it
@@ -16,8 +16,8 @@ export const QUALITY = {
 };
 
 export function quality() {
-  const key = setting("quality") ?? "high";
-  return { key, ...(QUALITY[key] ?? QUALITY.high) };
+  const key = settingOr("quality");
+  return { key, ...QUALITY[key] };
 }
 
 // A closed flat polygon with points closer than `tol` px to the line
