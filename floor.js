@@ -22,8 +22,8 @@ export function floorAt(context = {}) {
 // bottom). The wall sheet, the scroll wheel and the labels show stored bounds.
 export function effectiveWallBounds(wall, context = {}) {
   const bounds = wallBounds(wall);
-  const height = Number(settingOr("defaultWallHeight"));
-  if (Number.isFinite(bounds.top) || !(height > 0)) return bounds;
+  const height = settingOr("defaultWallHeight");
+  if (Number.isFinite(bounds.top) || height <= 0) return bounds;
   const base = Number.isFinite(bounds.bottom) ? bounds.bottom : floorAt({ wall, ...context });
   return { bottom: bounds.bottom, top: base + height };
 }

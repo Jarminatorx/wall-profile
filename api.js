@@ -30,8 +30,8 @@ export function makeApi() {
     heightsApply: (scene) => heightsOn(scene),
     // context: { level } or { poly }, the floor a wall with no bottom counts
     // Default Wall Height from; the viewed level without it.
-    getWallBounds: (wall, context) => effectiveWallBounds(wall, context ?? {}),
-    defaultWallHeight: () => Number(settingOr("defaultWallHeight")) || 0,
+    getWallBounds: (wall, context) => effectiveWallBounds(wall, context),
+    defaultWallHeight: () => settingOr("defaultWallHeight"),
     wallBoundsUpdate,
     setWallBounds,
     eye: token => eye(token),
