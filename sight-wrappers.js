@@ -3,7 +3,7 @@
 // the wall's band, tokens see from their eye, and doors follow the
 // controlled token's eye.
 
-import { errorOnce } from "./const.js";
+import { errorOnce, moduleActive } from "./const.js";
 import { settingOr } from "./settings.js";
 import { wrap } from "./compat/lib-wrapper.js";
 import { wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn, heightsChanged } from "./height-flags.js";
@@ -11,10 +11,6 @@ import { drawLabel } from "./wall-label.js";
 import { effectiveWallBounds } from "./floor.js";
 
 let installed = false;
-
-function moduleActive(id) {
-  return game.modules.get(id)?.active === true;
-}
 
 // A token's Z size in grid spaces, or null when it has none.
 export function depthOf(doc) {

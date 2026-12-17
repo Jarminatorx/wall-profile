@@ -8,12 +8,12 @@
 // api.coversDoorSight(wallId, visionSource) is a live, cheap answer, true only
 // for the token the eye shadow is drawn from.
 
-import { errorOnce } from "../const.js";
+import { errorOnce, moduleActive } from "../const.js";
 
 const MURALS_ID = "penumbra-wall-murals";
 
 export function isActive() {
-  return game.modules.get(MURALS_ID)?.active === true;
+  return moduleActive(MURALS_ID);
 }
 
 export function coversDoorSight(wallId, visionSource) {

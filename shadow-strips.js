@@ -124,15 +124,9 @@ export function sourceInfo(visionSource) {
   if (cached && cached.eye === eye && cached.doors === doorGeneration
       && cached.covered === coveredKey(cached.doorIds, visionSource)) return cached;
   const o = los.origin ?? { x: visionSource.x ?? visionSource.data?.x, y: visionSource.y ?? visionSource.data?.y };
-  const bounds = typeof los.getBounds === "function" ? los.getBounds() : null;
+  const bounds = los.getBounds();
   const walls = [];
-  const collection = los.level?.edges ?? globalThis.canvas?.edges;
-  let candidates = [];
-  try {
-    candidates = bounds && typeof collection?.getEdges === "function"
-      ? collection.getEdges(bounds, { includeInnerBounds: false, includeOuterBounds: false })
-      : collection?.values?.() ?? [];
-  } catch (err) { errorOnce("strips.edges", `strips: no edges for ${token.name}; no strips behind its low walls`, err); }
+  const candidates = los.level.edges.getEdges(bounds, { includeInnerBounds: false, includeOuterBounds: false });
   const overhead = [];
   const view = {
     o, eye, visionSource,
@@ -412,7 +406,7 @@ function silhouette(token) {
 }
 
 export function revealSeenTokens(vision, infos) {
-  const targets = [vision?.sight?.preview, vision?.light?.mask?.preview].filter(g => g && typeof g.addChild === "function");
+  const targets = [vision.sight.preview, vision.light.mask.preview];
   if (!targets.length || !infos.length) return 0;
   let n = 0;
   for (const token of globalThis.canvas?.tokens?.placeables ?? []) {
@@ -443,8 +437,7 @@ export function refreshVisibilityWrapper(wrapped, ...args) {
   catch (err) { errorOnce("strips.plan", "strips: planning failed; vision keeps the plain height band", err); }
   if (!plan?.size) return wrapped(...args);
   const restore = [];
-  for (const g of [vision.sight, vision.light?.mask]) {
-    if (!g || typeof g.drawShape !== "function") continue;
+  for (const g of [vision.sight, vision.light.mask]) {
     const own = Object.hasOwn(g, "drawShape"), original = g.drawShape;
     g.drawShape = function (shape, ...rest) {
       const pieces = plan.get(shape);

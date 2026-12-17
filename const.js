@@ -6,6 +6,10 @@ let bypass = false;
 // Benchmarks: off on this client only, nothing saved.
 export function setBypass(on) { bypass = !!on; }
 
+export function moduleActive(id) {
+  return game.modules.get(id)?.active === true;
+}
+
 // The world switch (on by default).
 export function isEnabled() {
   return !bypass && setting("enabled");

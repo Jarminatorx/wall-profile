@@ -6,14 +6,14 @@
 // Sweeps work on copies of edges; the id prefix survives copying, the
 // markers may not, so both are checked.
 
-import { errorOnce } from "../const.js";
+import { errorOnce, moduleActive } from "../const.js";
 
 const SLOW_DOORS_ID = "slow-doors";
 const ID_PREFIX = "slow-doors-";
 const MARKERS = ["slowDoorsPieceBounds", "slowDoorsReveal", "slowDoorsLight"];
 
 export function isActive() {
-  return game.modules.get(SLOW_DOORS_ID)?.active === true;
+  return moduleActive(SLOW_DOORS_ID);
 }
 
 // Strips: a door piece (an open Swing leaf, a sliding panel) and a

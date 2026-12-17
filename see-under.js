@@ -127,8 +127,8 @@ export function seeUnder(poly) {
 const LOCAL_RELINK_PAIRS = 1.5e6;
 
 function relinkCrossings(edges, movedIds, level, EdgeCls) {
-  if (movedIds.size * edges.size > LOCAL_RELINK_PAIRS || typeof EdgeCls?.prototype?.recordIntersections !== "function") {
-    if (typeof EdgeCls?.identifyEdgeIntersections === "function") EdgeCls.identifyEdgeIntersections(edges, level);
+  if (movedIds.size * edges.size > LOCAL_RELINK_PAIRS) {
+    EdgeCls.identifyEdgeIntersections(edges, level);
     return;
   }
   const moved = [], others = [];
