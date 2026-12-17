@@ -2,12 +2,13 @@
 // Doors, Wall Murals and macros read heights through (README: API).
 
 import { setBypass } from "./const.js";
-import { wallBounds, wallBoundsUpdate, tokenHeightUpdate, heightsOn } from "./height-flags.js";
+import { wallBoundsUpdate, tokenHeightUpdate, heightsOn } from "./height-flags.js";
 import { eye, sourceBounds, spanOf } from "./sight-wrappers.js";
 import { sweepEye, seeUnder } from "./see-under.js";
 import { sourceInfo, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
 import { pushFactor } from "./geometry.js";
-import { floorAt } from "./floor.js";
+import { floorAt, effectiveWallBounds } from "./floor.js";
+import { settingOr } from "./settings.js";
 import { vantage, leanShare, leanSettings } from "./lean.js";
 
 function controlledWalls() {
@@ -27,7 +28,10 @@ export function makeApi() {
   return {
     // Heights
     heightsApply: (scene) => heightsOn(scene),
-    getWallBounds: wall => wallBounds(wall),
+    // context: { level } or { poly }, the floor a wall with no bottom counts
+    // Default Wall Height from; the viewed level without it.
+    getWallBounds: (wall, context) => effectiveWallBounds(wall, context ?? {}),
+    defaultWallHeight: () => Number(settingOr("defaultWallHeight")) || 0,
     wallBoundsUpdate,
     setWallBounds,
     eye: token => eye(token),

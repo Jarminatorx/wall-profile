@@ -2,6 +2,7 @@
 // order Game Settings lists them). Names and hints come from
 // WALLPROFILE.Settings.<Key>, choices from WALLPROFILE.Settings.<Key>.<Choice>.
 // `refresh` names what a change needs redrawn; the entry file maps it to code.
+// `hook` is called with the new value, for modules that keep their own copy.
 
 import { MODULE_ID, setting, clearSettingsCache } from "./const.js";
 
@@ -21,7 +22,7 @@ export const SETTINGS = {
   leanRange: { scope: "world", type: Number, default: DEFAULT_RANGE, refresh: "sight" },
   eyeFromDepth: { scope: "world", type: Boolean, default: true, refresh: "all" },
   wallLabels: { scope: "world", type: Boolean, default: true, refresh: "walls" },
-  defaultWallHeight: { scope: "world", type: Number, default: 0, refresh: "all" },
+  defaultWallHeight: { scope: "world", type: Number, default: 0, refresh: "all", hook: "wallProfile.defaultWallHeightChanged" },
   autoTokenHeight: { scope: "world", type: Boolean, default: true, refresh: "all" },
   defaultTokenHeight: { scope: "world", type: Number, default: 6, refresh: "all" },
   tokenHeightMultiplier: { scope: "world", type: Number, default: 0.89, range: { min: 0.1, max: 2, step: 0.01 }, refresh: "all" },
@@ -36,7 +37,7 @@ const capital = s => s[0].toUpperCase() + s.slice(1);
 
 // refreshers: { [refresh]: () => void }. Every change clears the settings cache first.
 export function registerSettings(refreshers) {
-  for (const [key, { refresh, choices, ...config }] of Object.entries(SETTINGS)) {
+  for (const [key, { refresh, hook, choices, ...config }] of Object.entries(SETTINGS)) {
     const label = `WALLPROFILE.Settings.${capital(key)}`;
     game.settings.register(MODULE_ID, key, {
       name: `${label}.Name`,
@@ -44,7 +45,11 @@ export function registerSettings(refreshers) {
       config: true,
       ...config,
       ...(choices && { choices: Object.fromEntries(choices.map(c => [c, `${label}.${capital(c)}`])) }),
-      onChange: () => { clearSettingsCache(); if (refresh) refreshers[refresh](); }
+      onChange: value => {
+        clearSettingsCache();
+        if (refresh) refreshers[refresh]();
+        if (hook) Hooks.callAll(hook, value);
+      }
     });
   }
 }

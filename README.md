@@ -38,6 +38,7 @@ In scenes with Advanced vision on (the default). Elsewhere, Foundry's own vision
 
 - **Wall Profile** (world): on by default. Off: walls block by their height band only (no seeing under, no strips).
 - **Show Wall Heights** (world): on by default. Top / bottom written along walls on the walls layer.
+- **Default Wall Height** (world): 0. A wall with no top of its own stops this high above its bottom, or above its level's floor when it has no bottom; a token whose eye rises above it sees over it. 0: such walls are as tall as the sky. The wall's window, the wheel and the labels show the wall's own heights.
 - **Automatic Token Height** (world): on by default. Eye height from the token's size × **Token Height Multiplier** (world, 0.89) × grid distance. Off: **Default Token Height** (world, 6). A token's own Token height wins.
 - **Advanced Lighting Everywhere** (world): on by default. Every light and sound uses its own height range.
 - **Quality** (client): High (default), Medium, Low. Lower levels draw strips coarser (rougher edges, no slivers thinner than a few pixels) for slower computers; strips still update every time a token's sight changes, and nothing a player can make out changes.
@@ -65,13 +66,17 @@ Other modules read and write heights only through `game.modules.get("wall-profil
 
 Heights:
 - `heightsApply(scene?)`: whether heights apply in the scene (its Advanced Vision; the viewed scene by default).
-- `getWallBounds(wall)`: `{ bottom, top }` for a Wall placeable or WallDocument; ±Infinity for no limit.
+- `getWallBounds(wall, context?)`: `{ bottom, top }` for a Wall placeable or WallDocument; ±Infinity for no limit. A wall with no top gets Default Wall Height, counted from its bottom or, with no bottom, from the floor of `context` (`{ level }` or `{ poly }`; the viewed level without one).
+- `defaultWallHeight()`: the Default Wall Height setting, 0 when off.
 - `wallBoundsUpdate(bottom, top)`: update data for `WallDocument#update` (no limit saved as null).
 - `setWallBounds(bottom, top, walls?)`: saves the bounds on the given walls of the viewed scene (default: the controlled walls, or every wall).
 - `eye(token)`: a Token's or TokenDocument's eye height (elevation plus token height).
 - `tokenHeightUpdate(height)`: update data for `TokenDocument#update` that sets a token's own height (0 or null: automatic).
 - `sourceBounds(doc)`: `{ bottom, top }` of a token (feet to eye), light or sound (elevation to Range top).
 - `sweepSpan(polygon)`: `{ b, t }`, the height span a sweep tests walls against (null before it is initialised).
+
+Hooks:
+- `wallProfile.defaultWallHeightChanged` (value): Default Wall Height changed. Modules that cache wall heights rebuild them.
 
 Vision:
 - `pushFactor(eye, floor, h)`: k = (eye − floor) / (eye − h), or null.
