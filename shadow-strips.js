@@ -23,9 +23,9 @@
 // Alternative Token Visibility is active: it decides token visibility.
 
 import { isEnabled, log, debugOn, traceChanges } from "./const.js";
-import { wallBounds, heightsOn } from "./height-flags.js";
+import { heightsOn } from "./height-flags.js";
 import { eye as eyeOf } from "./sight-wrappers.js";
-import { floorAt } from "./floor.js";
+import { floorAt, effectiveWallBounds } from "./floor.js";
 import { isPlainWall, blocksSightFrom } from "./see-under.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import * as murals from "./compat/murals.js";
@@ -98,13 +98,14 @@ function edgeBand(e, view) {
     // A mural wall below the eye: no strip of Wall Profile's, but it counts for the lean.
     const wallId = e.object?.id;
     if (wallId && view.lean > 0 && murals.castsEyeShadow(wallId)) {
-      const { top } = wallBounds(e.object);
+      const { top } = effectiveWallBounds(e.object, { source: visionSource });
       if (Number.isFinite(top) && top < view.eye) view.leanWalls.push({ a: point(e.a), b: point(e.b) });
     }
     return null;
   }
-  const { bottom, top } = wallBounds(e.object);
-  return { seg: { id: e.id, a: point(e.a), b: point(e.b), bottom, top }, floor: { wall: e.object, edge: e, origin: o, source: visionSource } };
+  const floor = { wall: e.object, edge: e, origin: o, source: visionSource };
+  const { bottom, top } = effectiveWallBounds(e.object, floor);
+  return { seg: { id: e.id, a: point(e.a), b: point(e.b), bottom, top }, floor };
 }
 
 // The low walls a vision source looks over: { o, eye, walls: [{ a, b, bottom,

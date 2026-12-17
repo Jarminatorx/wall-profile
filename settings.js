@@ -21,6 +21,7 @@ export const SETTINGS = {
   leanRange: { scope: "world", type: Number, default: DEFAULT_RANGE, refresh: "sight" },
   eyeFromDepth: { scope: "world", type: Boolean, default: true, refresh: "all" },
   wallLabels: { scope: "world", type: Boolean, default: true, refresh: "walls" },
+  defaultWallHeight: { scope: "world", type: Number, default: 0, refresh: "all" },
   autoTokenHeight: { scope: "world", type: Boolean, default: true, refresh: "all" },
   defaultTokenHeight: { scope: "world", type: Number, default: 6, refresh: "all" },
   tokenHeightMultiplier: { scope: "world", type: Number, default: 0.89, range: { min: 0.1, max: 2, step: 0.01 }, refresh: "all" },

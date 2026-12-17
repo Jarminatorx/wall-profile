@@ -8,6 +8,7 @@ import { settingOr } from "./settings.js";
 import { wrap } from "./compat/lib-wrapper.js";
 import { wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn, heightsChanged } from "./height-flags.js";
 import { drawLabel } from "./wall-label.js";
+import { effectiveWallBounds } from "./floor.js";
 
 let installed = false;
 
@@ -158,7 +159,7 @@ export function testEdgeInclusion(wrapped, edge, ...rest) {
   if (!result || !wall || !heightsOn()) return result;
   const span = spans.get(this);
   if (!span) return result;
-  const { bottom, top } = wallBounds(wall);
+  const { bottom, top } = effectiveWallBounds(wall, { poly: this });
   return span.b >= bottom && span.t <= top;
 }
 
@@ -220,7 +221,7 @@ export function doorVisible(wrapped, ...args) {
   if (!wall) return result;
   let inRange = true;
   if (currentElevation !== null && heightsOn(wall.scene)) {
-    const { bottom, top } = wallBounds(wall);
+    const { bottom, top } = effectiveWallBounds(wall);
     inRange = withinRange(currentElevation, bottom, top);
   }
   for (const mesh of wall.doorMeshes ?? []) {

@@ -55,6 +55,10 @@
         "Name": "Show Wall Heights",
         "Hint": "On the walls layer, write each wall's top and bottom along it (\"10 / 0\"; Inf for no limit). Only on walls with a height, in scenes with Advanced Vision on."
       },
+      "DefaultWallHeight": {
+        "Name": "Default Wall Height",
+        "Hint": "The height, in scene units, of a wall with no top of its own, measured from its bottom or, for a wall with no bottom, from its level's floor. A token whose eye rises above it sees over the wall. 0 makes such walls as tall as the sky."
+      },
       "AutoTokenHeight": {
         "Name": "Automatic Token Height",
         "Hint": "A token's eye height follows its size: Token Height Multiplier × the grid distance × its size (its Z size with Eye Height From Token Depth). Off: every token uses Default Token Height. A token's own Token Height always wins."
