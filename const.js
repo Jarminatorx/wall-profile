@@ -57,6 +57,16 @@ export function traceChanges(key, entries) {
   return [added.length && `+[${added.join("; ")}]`, removed.length && `-[${removed.join("; ")}]`, changed.length && `~[${changed.join("; ")}]`, `${same} same`].filter(Boolean).join(" ");
 }
 
+// A failure, reported whatever the debug setting: console.error once per
+// key, since most paths that report through here run for every wall or
+// token in every frame.
+const reported = new Set();
+export function errorOnce(key, message, err) {
+  if (reported.has(key)) return;
+  reported.add(key);
+  console.error(`${MODULE_ID} | ${message}`, err);
+}
+
 // Plain copy-pasteable strings, silent unless this client's debug is on.
 export function log(message) {
   if (debugOn()) console.log(`${MODULE_ID} | ${message}`);

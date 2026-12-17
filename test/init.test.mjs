@@ -77,4 +77,14 @@ console.warn = origWarn;
   ok(C.setting("lean") === false, "a setting's onChange clears it");
   delete settings.lean;
 }
+// errorOnce: a failure reported once per key, debug or not
+{
+  const C = await import("../const.js");
+  const errors = [], error = console.error;
+  console.error = (...a) => errors.push(a);
+  const err = new Error("x");
+  C.errorOnce("k", "a failed", err); C.errorOnce("k", "a failed", err); C.errorOnce("other", "b failed", err);
+  console.error = error;
+  ok(errors.length === 2 && errors[0][0] === "wall-profile | a failed" && errors[0][1] === err, "errorOnce: once per key, with the error");
+}
 done();
