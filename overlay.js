@@ -12,7 +12,7 @@
 // it changes nothing anyone sees), kept until the token, a wall or a door
 // moves. Other tokens' outlines are drawn fainter than your own.
 
-import { log } from "./const.js";
+import { errorOnce } from "./const.js";
 import { settingOr } from "./settings.js";
 import { sourceInfo, stripQuads } from "./shadow-strips.js";
 import { eye } from "./sight-wrappers.js";
@@ -65,7 +65,7 @@ function privateSourceFor(token) {
     source.initialize(token._getVisionSourceData());   // never add()ed: not part of anyone's vision
     privateSources.set(token.id, { source, key });
     return source;
-  } catch (err) { log(`outlines: no vision for ${token.name}: ${err?.message ?? err}`); return null; }
+  } catch (err) { errorOnce("overlay.vision", `Show Height Outlines: no vision for ${token.name}; it gets no outline`, err); return null; }
 }
 
 // [source, own] for each token to outline.

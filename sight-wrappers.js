@@ -3,7 +3,7 @@
 // the wall's band, tokens see from their eye, and doors follow the
 // controlled token's eye.
 
-import { log } from "./const.js";
+import { errorOnce } from "./const.js";
 import { settingOr } from "./settings.js";
 import { wrap } from "./compat/lib-wrapper.js";
 import { wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn, heightsChanged } from "./height-flags.js";
@@ -111,7 +111,7 @@ function reinitializeLightsSoon() {
     lightTimer = null;
     if (!globalThis.canvas?.ready) return;
     for (const p of [...(canvas.lighting?.placeables ?? []), ...(canvas.tokens?.placeables ?? [])]) {
-      try { p.initializeLightSource?.(); } catch (err) { log(`light source: ${err?.message ?? err}`); }
+      try { p.initializeLightSource?.(); } catch (err) { errorOnce("sight.lightSource", "a light source failed to initialise after a height change; it keeps its old shape", err); }
     }
     refreshDarknessRegions();
   }, 16);
@@ -249,7 +249,7 @@ export function wallRefresh(wrapped, ...args) {
 
 export function refreshWalls() {
   for (const wall of globalThis.canvas?.walls?.placeables ?? []) {
-    try { wall.refresh(); } catch (err) { log(`wall refresh: ${err?.message ?? err}`); }
+    try { wall.refresh(); } catch (err) { errorOnce("sight.wallRefresh", "a wall failed to redraw; its height label may be stale", err); }
   }
 }
 
@@ -278,7 +278,7 @@ export function installHeights() {
   Hooks.on("updateWall", (doc, changes) => {
     if (!heightsChanged(changes)) return;
     refreshPerception("sources");
-    try { doc?.object?.refresh?.(); } catch (err) { log(`wall refresh: ${err?.message ?? err}`); }
+    try { doc?.object?.refresh?.(); } catch (err) { errorOnce("sight.wallRefresh", "a wall failed to redraw; its height label may be stale", err); }
   });
   Hooks.on("activateWallsLayer", refreshWalls);
   installed = true;

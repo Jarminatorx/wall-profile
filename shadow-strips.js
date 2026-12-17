@@ -132,7 +132,7 @@ export function sourceInfo(visionSource) {
     candidates = bounds && typeof collection?.getEdges === "function"
       ? collection.getEdges(bounds, { includeInnerBounds: false, includeOuterBounds: false })
       : collection?.values?.() ?? [];
-  } catch (err) { log(`strips: no edges for ${token.id}: ${err?.message ?? err}`); }
+  } catch (err) { errorOnce("strips.edges", `strips: no edges for ${token.name}; no strips behind its low walls`, err); }
   const overhead = [];
   const view = {
     o, eye, visionSource,
@@ -333,7 +333,7 @@ function piecesFor(shape, info) {
   if (cached && cached.info === info && cached.quality === q.key) return cached.pieces;
   let pieces = null;
   try { pieces = cutPolygon(simplify(shape?.points ?? [], q.tolerance), quadsOf(info), info.o); }
-  catch (err) { log(`strips: cut failed, drawn as is: ${err?.message ?? err}`); }
+  catch (err) { errorOnce("strips.cut", "strips: cutting a vision shape failed; it is drawn without its strips", err); }
   cutByShape.set(shape, { info, quality: q.key, pieces });
   return pieces;
 }
@@ -440,7 +440,7 @@ export function refreshVisibilityWrapper(wrapped, ...args) {
   clearSilhouettes();
   let plan = null, infos = [];
   try { if (vision) ({ plan, infos } = planFor(globalThis.canvas?.effects?.visionSources?.values?.() ?? globalThis.canvas?.effects?.visionSources)); }
-  catch (err) { log(`strips: planning failed, plain height band: ${err?.message ?? err}`); }
+  catch (err) { errorOnce("strips.plan", "strips: planning failed; vision keeps the plain height band", err); }
   if (!plan?.size) return wrapped(...args);
   const restore = [];
   for (const g of [vision.sight, vision.light?.mask]) {
@@ -450,7 +450,7 @@ export function refreshVisibilityWrapper(wrapped, ...args) {
       const pieces = plan.get(shape);
       if (pieces) {
         try { if (drawPieces(this, pieces)) return this; }
-        catch (err) { log(`strips: draw failed: ${err?.message ?? err}`); }
+        catch (err) { errorOnce("strips.draw", "strips: drawing failed; Foundry draws that shape itself", err); }
       }
       return original.call(this, shape, ...rest);
     };
@@ -460,7 +460,7 @@ export function refreshVisibilityWrapper(wrapped, ...args) {
   try { result = wrapped(...args); }
   finally { for (const r of restore) r(); }
   try { revealSeenTokens(vision, infos); }
-  catch (err) { log(`strips: token reveal failed: ${err?.message ?? err}`); }
+  catch (err) { errorOnce("strips.reveal", "strips: revealing seen tokens failed; they stay under the fog", err); }
   return result;
 }
 
@@ -482,7 +482,7 @@ export function testLOSWrapper(wrapped, visionSource, mode, target, test, ...res
   try {
     if (!(target instanceof foundry.canvas.placeables.Token)) return seen;
     if (tokenHidden(visionSource, target, test?.point)) return false;
-  } catch (err) { log(`strips: token test failed: ${err?.message ?? err}`); }
+  } catch (err) { errorOnce("strips.tokenTest", "strips: the hidden-token test failed; Foundry's own answer stands", err); }
   return seen;
 }
 

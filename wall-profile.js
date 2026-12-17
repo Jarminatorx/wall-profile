@@ -2,7 +2,7 @@
 // way real walls do. Heights apply only where the scene's Advanced Vision
 // is on; otherwise Foundry's own behaviour, untouched.
 
-import { MODULE_ID, log, startSettingsCache } from "./const.js";
+import { MODULE_ID, log, startSettingsCache, errorOnce } from "./const.js";
 import { wrap } from "./compat/lib-wrapper.js";
 import { registerSettings } from "./settings.js";
 import * as atv from "./compat/tokenvisibility.js";
@@ -60,12 +60,12 @@ Hooks.on("canvasTearDown", () => clearSilhouettes());
 
 // Apply Wall Changes Immediately (wall-config.js).
 Hooks.on("renderWallConfig", (app, html) => {
-  try { watchChanges(app, rootOf(app, html)); } catch (err) { log(`apply immediately: ${err?.message ?? err}`); }
+  try { watchChanges(app, rootOf(app, html)); } catch (err) { errorOnce("wall-config.applyImmediately", "Apply Wall Changes Immediately failed; changes save with the window", err); }
 });
 
 // The height label on the copy of a wall its window draws (Live Wall Points off).
 Hooks.on("refreshWall", wall => {
-  try { labelPreview(wall); } catch (err) { log(`wall label: ${err?.message ?? err}`); }
+  try { labelPreview(wall); } catch (err) { errorOnce("wall-label.preview", "the wall window's preview label failed; the preview shows no heights", err); }
 });
 
 // A Slow Doors door moved (once per door per frame while it swings, once

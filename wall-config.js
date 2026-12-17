@@ -19,7 +19,7 @@
 // Off: core's copy, with the same height label written on it, following
 // the height sliders as they move.
 
-import { MODULE_ID, log } from "./const.js";
+import { MODULE_ID, log, errorOnce } from "./const.js";
 import { settingOr } from "./settings.js";
 import { wallBounds } from "./height-flags.js";
 import { drawLabel } from "./wall-label.js";
@@ -42,7 +42,7 @@ export function createPreviewWrapper(wrapped, data = {}, ...rest) {
       preview._destroyed = true;
       log(`live wall points: no copy for wall ${this.document.id}`);
       return preview;
-    } catch (err) { log(`live wall points failed, Foundry's copy instead: ${err?.message ?? err}`); }
+    } catch (err) { errorOnce("wall-config.livePoints", "Live Wall Points failed; Foundry's preview copy instead", err); }
   }
   return wrapped(data, ...rest);
 }

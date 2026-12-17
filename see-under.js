@@ -25,7 +25,7 @@
 // polygon does). The set holds clones, so the shared edges' crossings are
 // never touched.
 
-import { isEnabled, log } from "./const.js";
+import { isEnabled, errorOnce } from "./const.js";
 import { spanOf } from "./sight-wrappers.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import * as penumbra from "./compat/penumbra.js";
@@ -113,7 +113,7 @@ export function seeUnder(poly) {
       moved.wpPushed = k;   // for the outline view (overlay.js)
       edges.delete(e); edges.add(moved); movedIds.add(e.id);
       changed++;
-    } catch (err) { log(`see-under: could not move edge ${e.id}: ${err?.message ?? err}`); }
+    } catch (err) { errorOnce("see-under.move", `see-under: edge ${e.id} could not be moved; it blocks where it stands`, err); }
   }
   if (changed) relinkCrossings(edges, movedIds, poly.level?.id, EdgeCls);
 
@@ -158,6 +158,6 @@ function relinkCrossings(edges, movedIds, level, EdgeCls) {
 export function identifyEdgesWrapper(wrapped, ...args) {
   const result = wrapped(...args);
   try { seeUnder(this); }
-  catch (err) { log(`see-under failed, plain height band for this sweep: ${err?.message ?? err}`); }
+  catch (err) { errorOnce("see-under.sweep", "see-under failed; the sweep keeps the plain height band", err); }
   return result;
 }
