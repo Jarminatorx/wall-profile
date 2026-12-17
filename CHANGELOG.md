@@ -9,6 +9,7 @@
 - `getWallBounds(wall, context)` gives the bounds sweeps use, Default Wall Height included; `context` (`{ level }` or `{ poly }`) names the floor a bottomless wall counts from. `defaultWallHeight()` reads the setting; the `wallProfile.defaultWallHeightChanged` hook fires when it changes.
 - Game Settings shows this module's settings in Foundry's default layout; the panel kit's compact rows are gone.
 - The height label on the wall window's preview copy (Live Wall Points off) no longer turns upside down for walls drawn right to left.
+- A failure is reported in the console once, with what Wall Profile does instead, whether or not Debug Logging is on. Before, most showed only with Debug Logging on, and some were dropped. A failing call into Wall Murals or Slow Doors is reported the same way.
 - Releases are built from `rune-goblin/wall-profile` by a tag workflow.
 
 ## 0.7.0
