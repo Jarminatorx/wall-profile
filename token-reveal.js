@@ -10,6 +10,8 @@
 // the image are filled (a ring's middle stays open). Nothing outside the
 // art's own outline changes, so there's never an outline around a token.
 
+import { errorOnce } from "./const.js";
+
 export const ALPHA_CUT = 128;          // below this, a pixel counts as see-through
 export const MAX_HOLE_SHARE = 0.03;    // the largest hole filled, as a share of the image
 const MAX_SIDE = 256;                  // the copy's longest side (px)
@@ -55,7 +57,8 @@ export function revealTexture(texture) {
   if (!base) return { texture, sx: 1, sy: 1 };
   if (!copies.has(base)) {
     let made = null;
-    try { made = makeCopy(texture); } catch { made = null; }
+    try { made = makeCopy(texture); }
+    catch (err) { errorOnce("token-reveal.copy", "a token's art can't be read (a picture from another site?); it is revealed with its see-through spots", err); }
     copies.set(base, made);
   }
   return copies.get(base) ?? { texture, sx: 1, sy: 1 };

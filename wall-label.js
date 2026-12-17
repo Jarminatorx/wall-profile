@@ -43,7 +43,7 @@ export function drawLabel(wall, bounds, [x0, y0, x1, y1]) {
     label.interactiveChildren = false;
     line.addChild(label);
   }
-  try { label.style.fill = wall._getWallColor(); } catch { /* keep the last colour */ }
+  label.style.fill = wall._getWallColor();
   label.text = labelText(bounds);
   label.position.set((x0 + x1) / 2, (y0 + y1) / 2);
   label.angle = uprightAngle(x0, y0, x1, y1);

@@ -22,7 +22,7 @@
 // or their feet are below the line under a raised wall. Not registered when
 // Alternative Token Visibility is active: it decides token visibility.
 
-import { isEnabled, log, debugOn, traceChanges } from "./const.js";
+import { isEnabled, log, debugOn, traceChanges, errorOnce } from "./const.js";
 import { heightsOn } from "./height-flags.js";
 import { eye as eyeOf } from "./sight-wrappers.js";
 import { floorAt, effectiveWallBounds } from "./floor.js";
@@ -173,7 +173,8 @@ export function sourceInfo(visionSource) {
 // from its strips' info when heights apply, else its centre.
 export function eyeLean(visionSource) {
   let info = null;
-  try { info = sourceInfo(visionSource); } catch { info = null; }
+  try { info = sourceInfo(visionSource); }
+  catch (err) { errorOnce("strips.eyeLean", "the lean point failed; leanPoint gives the token's centre", err); }
   if (info?.lean) return { x: info.lean.x, y: info.lean.y };
   const o = visionSource?.los?.origin ?? { x: visionSource?.x, y: visionSource?.y };
   return Number.isFinite(o?.x) && Number.isFinite(o?.y) ? { x: o.x, y: o.y } : null;
@@ -419,7 +420,8 @@ export function revealSeenTokens(vision, infos) {
     const c = token.center;
     if (!c || !infos.some(info => inShadow(info, c))) continue;
     let seen = false;
-    try { seen = token.isVisible === true; } catch { seen = false; }
+    try { seen = token.isVisible === true; }
+    catch (err) { errorOnce("strips.isVisible", "a token's visibility failed; tokens in shadow strips stay hidden", err); }
     if (!seen) continue;
     let added = 0;
     for (const g of targets) {

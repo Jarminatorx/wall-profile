@@ -45,9 +45,7 @@ function blockingSenses() {
 // Whether a Proximity / Reverse Proximity edge lets sight from this point
 // through (core's own Edge#applyThreshold: true = the wall is ignored here).
 export function thresholdLetsThrough(edge, origin, externalRadius = 0, type = "sight") {
-  if (typeof edge?.applyThreshold !== "function" || !origin) return false;
-  try { return edge.applyThreshold(type, origin, externalRadius) === true; }
-  catch { return false; }
+  return edge.applyThreshold(type, origin, externalRadius);
 }
 
 // Whether an edge's sight blocks like a solid wall for a viewer at origin.
