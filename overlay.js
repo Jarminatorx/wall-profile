@@ -47,7 +47,7 @@ let wallGeneration = 0;
 export function wallsChanged() { wallGeneration++; }
 
 export function dropPrivateSources() {
-  for (const { source } of privateSources.values()) { try { source.destroy?.(); } catch { /* gone */ } }
+  for (const { source } of privateSources.values()) source.destroy();
   privateSources.clear();
 }
 
@@ -56,7 +56,7 @@ function privateSourceFor(token) {
   const key = `${c.x},${c.y},${eye(token)},${token.document?.elevation},${token.document?.rotation},${wallGeneration}`;
   const held = privateSources.get(token.id);
   if (held?.key === key) return held.source;
-  try { held?.source?.destroy?.(); } catch { /* gone */ }
+  held?.source.destroy();
   privateSources.delete(token.id);
   const Cls = globalThis.CONFIG?.Canvas?.visionSourceClass;
   if (typeof Cls !== "function" || typeof token._getVisionSourceData !== "function") return null;
@@ -86,7 +86,7 @@ function sourcesToOutline(mode) {
     if (!live) keep.add(token.id);
     if (source?.los) out.push([source, false]);
   }
-  for (const id of [...privateSources.keys()]) if (!keep.has(id)) { try { privateSources.get(id).source.destroy?.(); } catch { /* gone */ } privateSources.delete(id); }
+  for (const id of [...privateSources.keys()]) if (!keep.has(id)) { privateSources.get(id).source.destroy(); privateSources.delete(id); }
   return out;
 }
 

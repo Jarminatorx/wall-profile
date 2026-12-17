@@ -67,7 +67,7 @@ delete settings.quality;
 class Gfx { constructor() { this.kids = []; } addChild(c) { this.kids.push(c); c.parent = this; return c; } removeChild(c) { this.kids = this.kids.filter(k => k !== c); c.parent = null; } }
 class Sprite {
   constructor(texture) { this.texture = texture; this.anchor = { set: (x, y) => { this.ax = x; this.ay = y; } }; this.transform = { setFromMatrix: m => { this.matrix = m; } }; this.destroyed = false; }
-  destroy() { this.destroyed = true; }
+  destroy() { this.parent?.removeChild(this); this.destroyed = true; }
 }
 globalThis.PIXI.Sprite = Sprite;
 let filters = 0;

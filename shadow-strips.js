@@ -388,9 +388,8 @@ void main(void) {
 }`;
 
 export function clearSilhouettes() {
-  for (const s of silhouettes.splice(0)) {
-    try { s.parent?.removeChild(s); s.destroy?.(); } catch { /* already gone with the canvas */ }
-  }
+  // A silhouette whose vision Graphics went with the canvas is already destroyed with it.
+  for (const s of silhouettes.splice(0)) if (!s.destroyed) s.destroy();
 }
 
 function silhouette(token) {
