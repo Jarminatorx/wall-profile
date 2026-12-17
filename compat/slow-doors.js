@@ -6,6 +6,8 @@
 // Sweeps work on copies of edges; the id prefix survives copying, the
 // markers may not, so both are checked.
 
+import { errorOnce } from "../const.js";
+
 const SLOW_DOORS_ID = "slow-doors";
 const ID_PREFIX = "slow-doors-";
 const MARKERS = ["slowDoorsPieceBounds", "slowDoorsReveal", "slowDoorsLight"];
@@ -48,7 +50,8 @@ export function managesWall(edge) {
   if (!wallId) return false;
   const fn = game.modules.get(SLOW_DOORS_ID)?.api?.managesWall;
   if (typeof fn !== "function" || !isActive()) return false;
-  try { return fn(wallId) === true; } catch { return false; }
+  try { return fn(wallId) === true; }
+  catch (err) { errorOnce("slow-doors.managesWall", "Slow Doors' api.managesWall failed; see-under pushes its door walls too", err); return false; }
 }
 
 // Whether this edge belongs to Slow Doors.
@@ -63,7 +66,8 @@ export function ownsEdge(edge) {
 // copy of it stands aside, so nothing is saved twice.
 export function appliesWallChangesImmediately() {
   if (!isActive()) return false;
-  try { return game.settings.get(SLOW_DOORS_ID, "liveWallConfig") === true; } catch { return false; }
+  try { return game.settings.get(SLOW_DOORS_ID, "liveWallConfig") === true; }
+  catch (err) { errorOnce("slow-doors.liveWallConfig", "Slow Doors' liveWallConfig setting can't be read; Wall Profile applies wall changes itself", err); return false; }
 }
 
 // A field of Slow Doors' own section in the wall's window: it saves those itself.

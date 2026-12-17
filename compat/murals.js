@@ -8,6 +8,8 @@
 // api.coversDoorSight(wallId, visionSource) is a live, cheap answer, true only
 // for the token the eye shadow is drawn from.
 
+import { errorOnce } from "../const.js";
+
 const MURALS_ID = "penumbra-wall-murals";
 
 export function isActive() {
@@ -18,7 +20,8 @@ export function coversDoorSight(wallId, visionSource) {
   if (!wallId || !isActive()) return false;
   const fn = game.modules.get(MURALS_ID)?.api?.coversDoorSight;
   if (typeof fn !== "function") return false;
-  try { return fn(wallId, visionSource) === true; } catch { return false; }
+  try { return fn(wallId, visionSource) === true; }
+  catch (err) { errorOnce("murals.coversDoorSight", "Wall Murals' api.coversDoorSight failed; Wall Profile shadows its doors itself", err); return false; }
 }
 
 // Whether a wall's mural casts the eye shadow for sight (Murals'
@@ -28,5 +31,6 @@ export function castsEyeShadow(wallId) {
   if (!wallId || !isActive()) return false;
   const fn = game.modules.get(MURALS_ID)?.api?.castsEyeShadow;
   if (typeof fn !== "function") return false;
-  try { return fn(wallId) === true; } catch { return false; }
+  try { return fn(wallId) === true; }
+  catch (err) { errorOnce("murals.castsEyeShadow", "Wall Murals' api.castsEyeShadow failed; its walls don't count for the lean", err); return false; }
 }

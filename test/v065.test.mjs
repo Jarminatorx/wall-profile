@@ -40,6 +40,18 @@ info = S.sourceInfo(source([mural]));
 ok(info.walls.length === 0 && info.lean.y > 30, "a mural wall: no strip from Wall Profile, but the eye leans toward it");
 mods.delete("penumbra-wall-murals");
 
+// Murals' api throwing: reported once, and its walls simply don't count
+{
+  mods.set("penumbra-wall-murals", { active: true, api: { castsEyeShadow: () => { throw new Error("broken"); } } });
+  const errors = [], error = console.error;
+  console.error = (...a) => errors.push(a);
+  info = S.sourceInfo(source([wallEdge(wall("M2", 1, 11), -500, 60, 500, 60, { sight: 0 })]));
+  S.sourceInfo(source([wallEdge(wall("M3", 1, 11), -500, 60, 500, 60, { sight: 0 })]));
+  console.error = error;
+  ok(info.walls.length === 0 && errors.length === 1 && /castsEyeShadow failed/.test(errors[0][0]), "Murals' castsEyeShadow throwing: reported once, the wall leaves the lean alone");
+  mods.delete("penumbra-wall-murals");
+}
+
 // The API with no wall: the eye's point
 const { eyeLean } = S;
 const src = source([wallEdge(wall("api", null, 3), -500, 60, 500, 60)]);
