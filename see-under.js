@@ -90,7 +90,7 @@ export function seeUnder(poly) {
   // The eye this line of sight was swept with (the span for this very
   // sweep): shadow strips read it from here, so the see-under push and
   // the strips drawn on the same line of sight never use two different eyes.
-  try { poly.wpEye = eye; } catch { /* frozen: strips fall back to the token's eye */ }
+  poly.wpEye = eye;
   const box = poly.config?.boundingBox;
   const reach = box ? farthestCorner(o, box) : Infinity;
   let changed = 0, EdgeCls = null;
