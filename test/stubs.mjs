@@ -1,4 +1,4 @@
-// Foundry stubbed just enough for Wall Profile's modules (plain Node).
+// Foundry stubbed just enough for Wall Profile's modules.
 // Import this first, then the module files.
 import { setSpan, sweepSpan } from "../sight-wrappers.js";
 import { wallBounds, heightsOn } from "../height-flags.js";
@@ -142,10 +142,4 @@ export function reach(o, deg, edges) {
   return best;
 }
 
-let fails = 0, checks = 0;
-export function ok(cond, msg) { checks++; if (!cond) { fails++; console.log(`FAIL ${msg}`); } }
 export function near(a, b, eps = 1e-6) { return Math.abs(a - b) <= eps * Math.max(1, Math.abs(b)); }
-export function done() {
-  console.log(fails ? `${fails} of ${checks} failed` : `all passed (${checks} checks)`);
-  process.exitCode = fails ? 1 : 0;
-}

@@ -3,13 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test/run-all.mjs",
+    "test": "vitest run",
     "bench": "node test/bench.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "clipper-lib": "^6.4.2",
-    "foundry-test": "github:rune-goblin/foundry-test#0.2.1"
+    "foundry-test": "github:rune-goblin/foundry-test#0.2.1",
+    "vitest": "^5.1.2"
   }
 }

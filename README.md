@@ -101,7 +101,7 @@ Strips: a WRAPPER on `CanvasVisibility#refreshVisibility`. While it runs, `visio
 
 ## Tests
 
-`npm test` runs `test/run-all.mjs` (Foundry stubbed, plain Node). `node test/bench.mjs` for speed.
+`npm test` runs the unit tests in `test/*.test.mjs` with Vitest, Foundry faked in `test/stubs.mjs`. `npx vitest` reruns them on every change. `npm run bench` times the module in plain Node.
 
 `npm run test:e2e` runs `test/e2e` against a headless Foundry v14 through `foundry-test`. It needs a licensed Foundry and the shared test world, built once per machine with `npx foundry-test create-world`. Set `TEST_WORLD` to use another world. CI runs the unit tests only. In Foundry: `macros/test-scene.js` builds a small test scene, `macros/stress-scene.js` one with thousands of walls, and `macros/benchmark.js` times the module on the selected token (read-only).
 
