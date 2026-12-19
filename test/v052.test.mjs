@@ -1,17 +1,14 @@
 // 0.5.2: Slow Doors doors that Wall Murals shadows for a viewer: no strips or
 // token hiding from Wall Profile for that viewer; floorAt on the API.
+import { describe, it, expect } from "vitest";
 import { createRequire } from "node:module";
-import { Token, wallEdge, ok, near, done, mods } from "./stubs.mjs";
+import { Token, wallEdge, mods } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const S = await import("../shadow-strips.js");
 const SD = await import("../compat/slow-doors.js");
 const { floorAt } = await import("../floor.js");
 
 const DOOR = "AbCdEfGhIjKlMnOp";
-ok(SD.doorWallId({ id: `slow-doors-${DOOR}-leafA` }) === DOOR && SD.doorWallId({ id: `slow-doors-${DOOR}-lintel1` }) === DOOR, "door wall id from a piece or lintel id");
-ok(SD.doorWallId({ id: "x", slowDoorsPieceBounds: { wallId: "W" } }) === "W", "or from slowDoorsPieceBounds.wallId");
-ok(SD.doorWallId({ id: "wall.abc" }) === null, "not a piece: none");
-
 const o = { x: 0, y: 0 };
 const piece = (name) => Object.assign(wallEdge(null, -50, 200, 50, 200, { id: `slow-doors-${DOOR}-${name}` }), { slowDoorsPieceBounds: { bottom: 0, top: 8 } });
 const edges = [piece("leafA")];
@@ -22,23 +19,57 @@ function source(tokenId) {
   return { object: t, los, shape: { points: [] }, light: { points: [] }, hasActiveLayer: true };
 }
 
-let covers = () => false;
-mods.set("penumbra-wall-murals", { active: true, api: { coversDoorSight: (id, src) => covers(id, src) } });
-const viewer = source("viewer");
-ok(S.sourceInfo(viewer).walls.length === 1, "murals not covering: the piece throws its strip");
-covers = (id, src) => id === DOOR && src.object.id === "viewer";
-const info = S.sourceInfo(viewer);
-ok(info.walls.length === 0 && info.overhead.length === 0, "murals covering this door for this viewer: no strip, no token hiding (cache redone)");
-ok(S.sourceInfo(source("other")).walls.length === 1, "another viewer: strips as before");
-covers = () => false;
-ok(S.sourceInfo(viewer).walls.length === 1, "murals' eye shadow off again: the strip is back");
-covers = () => { throw new Error("x"); };
-ok(S.sourceInfo(viewer).walls.length === 1, "murals failing: strips as before");
-mods.get("penumbra-wall-murals").active = false;
-covers = () => true;
-ok(S.sourceInfo(viewer).walls.length === 1, "murals inactive: strips as before");
-mods.delete("penumbra-wall-murals");
+describe("doorWallId", () => {
+  it("door wall id from a piece or lintel id", () => {
+    expect(SD.doorWallId({ id: `slow-doors-${DOOR}-leafA` })).toBe(DOOR);
+    expect(SD.doorWallId({ id: `slow-doors-${DOOR}-lintel1` })).toBe(DOOR);
+  });
+  it("or from slowDoorsPieceBounds.wallId", () => {
+    expect(SD.doorWallId({ id: "x", slowDoorsPieceBounds: { wallId: "W" } })).toBe("W");
+  });
+  it("not a piece: none", () => {
+    expect(SD.doorWallId({ id: "wall.abc" })).toBeNull();
+  });
+});
 
-ok(floorAt({ source: { los: { level: { elevation: { base: 12 } } } } }) === 12, "floorAt({ source }): the level the sight is on");
-ok(floorAt({ level: { elevation: { bottom: 5 } } }) === 5, "floorAt({ level }): base, else bottom");
-done();
+describe("Wall Murals shadowing", () => {
+  let covers = () => false;
+  mods.set("penumbra-wall-murals", { active: true, api: { coversDoorSight: (id, src) => covers(id, src) } });
+  const viewer = source("viewer");
+
+  it("murals not covering: the piece throws its strip", () => {
+    expect(S.sourceInfo(viewer).walls).toHaveLength(1);
+  });
+  it("murals covering this door for this viewer: no strip, no token hiding (cache redone)", () => {
+    covers = (id, src) => id === DOOR && src.object.id === "viewer";
+    const info = S.sourceInfo(viewer);
+    expect(info.walls).toHaveLength(0);
+    expect(info.overhead).toHaveLength(0);
+  });
+  it("another viewer: strips as before", () => {
+    expect(S.sourceInfo(source("other")).walls).toHaveLength(1);
+  });
+  it("murals' eye shadow off again: the strip is back", () => {
+    covers = () => false;
+    expect(S.sourceInfo(viewer).walls).toHaveLength(1);
+  });
+  it("murals failing: strips as before", () => {
+    covers = () => { throw new Error("x"); };
+    expect(S.sourceInfo(viewer).walls).toHaveLength(1);
+  });
+  it("murals inactive: strips as before", () => {
+    mods.get("penumbra-wall-murals").active = false;
+    covers = () => true;
+    expect(S.sourceInfo(viewer).walls).toHaveLength(1);
+    mods.delete("penumbra-wall-murals");
+  });
+});
+
+describe("floorAt", () => {
+  it("floorAt({ source }): the level the sight is on", () => {
+    expect(floorAt({ source: { los: { level: { elevation: { base: 12 } } } } })).toBe(12);
+  });
+  it("floorAt({ level }): base, else bottom", () => {
+    expect(floorAt({ level: { elevation: { bottom: 5 } } })).toBe(5);
+  });
+});
