@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "bench": "node test/bench.mjs",
+    "bench": "node test/unit/bench.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

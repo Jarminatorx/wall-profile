@@ -1,4 +1,4 @@
-// Speed check (not a test): see-under on big scenes. node test/bench.mjs
+// Speed check (not a test): see-under on big scenes. npm run bench
 // Random walls over an 8000 px square, a share of them raised (bottom 8-12,
 // top 20-30), token eyes at 14 (inside those bands, so every raised wall in
 // view is pushed). One sight sweep per viewer position, as Foundry runs when
@@ -6,7 +6,7 @@
 // crossings worked out again), next to Foundry's own crossing pass over the
 // same sweep as a yardstick.
 import { Edge, Token, wall, wallEdge, sweep } from "./stubs.mjs";
-const { seeUnder } = await import("../see-under.js");
+const { seeUnder } = await import("../../see-under.js");
 
 let rnd = 7; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
 function scene(nWalls, raisedShare) {
@@ -47,8 +47,8 @@ for (const [label, nWalls, share, size] of cases) {
 // minus the strips (Clipper; Foundry ships the same ClipperLib).
 import { createRequire } from "node:module";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const S = await import("../shadow-strips.js");
-const Q = await import("../quality.js");
+const S = await import("../../shadow-strips.js");
+const Q = await import("../../quality.js");
 for (const [label, nWalls, lowShare, size, jagged] of [
   ["3000 walls, 10% low (3 ft), unlimited sight, stepped shape", 3000, 0.1, null, false],
   ["3000 walls, 30% low (3 ft), unlimited sight, stepped shape", 3000, 0.3, null, false],

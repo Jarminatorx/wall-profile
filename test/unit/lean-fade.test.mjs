@@ -3,8 +3,8 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { settings } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const L = await import("../lean.js");
-const SW = await import("../sight-wrappers.js");
+const L = await import("../../lean.js");
+const SW = await import("../../sight-wrappers.js");
 
 canvas.dimensions = { size: 100, distance: 5 };   // 20 px a foot; Lean Range 20 ft = 400 px
 

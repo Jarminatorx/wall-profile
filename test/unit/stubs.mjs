@@ -1,7 +1,7 @@
 // Foundry stubbed just enough for Wall Profile's modules.
 // Import this first, then the module files.
-import { setSpan, sweepSpan } from "../sight-wrappers.js";
-import { wallBounds, heightsOn } from "../height-flags.js";
+import { setSpan, sweepSpan } from "../../sight-wrappers.js";
+import { wallBounds, heightsOn } from "../../height-flags.js";
 
 export const mods = new Map([["wall-profile", {}]]);
 export const settings = { enabled: true, debug: false };

@@ -9,11 +9,11 @@ globalThis.ui = { notifications: { warn: m => warned.push(m) } };
 const origWarn = console.warn; console.warn = () => {};
 mods.set("tokenvisibility", { active: false });
 globalThis.foundry.applications.sheets.WallConfig = class { _createPreview() {} };
-await import("../wall-profile.js");
+await import("../../wall-profile.js");
 hooks.init.forEach(f => f());
 const firstInit = registered.slice();
 const keys = firstInit.map(r => r.key);
-const lang = JSON.parse((await import("node:fs")).readFileSync(new URL("../lang/en.json", import.meta.url)));
+const lang = JSON.parse((await import("node:fs")).readFileSync(new URL("../../lang/en.json", import.meta.url)));
 const inLang = key => key.split(".").slice(1).reduce((o, k) => o?.[k], lang.WALLPROFILE) !== undefined;
 
 describe("settings and hooks", () => {
@@ -172,7 +172,7 @@ describe("the settings cache: kept while running, cleared by any setting's onCha
   let C;
   beforeAll(async () => {
     console.warn = origWarn;
-    C = await import("../const.js");
+    C = await import("../../const.js");
   });
   it("setting read", () => {
     settings.lean = true;
@@ -197,7 +197,7 @@ describe("the settings cache: kept while running, cleared by any setting's onCha
 
 describe("errorOnce: a failure reported once per key, debug or not", () => {
   it("errorOnce: once per key, with the error", async () => {
-    const C = await import("../const.js");
+    const C = await import("../../const.js");
     const errors = [], error = console.error;
     console.error = (...a) => errors.push(a);
     const err = new Error("x");

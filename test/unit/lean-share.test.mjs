@@ -1,7 +1,7 @@
 // 0.6.4: the lean's fade on the API, for Wall Murals.
 import { describe, it, expect } from "vitest";
 import { settings } from "./stubs.mjs";
-const L = await import("../lean.js");
+const L = await import("../../lean.js");
 canvas.dimensions = { size: 100, distance: 5 };   // 20 px a foot; range 20 ft = 400 px
 const src = { los: { origin: { x: 0, y: 0 } } };
 const at = y => L.leanShare(src, { x: -500, y }, { x: 500, y });

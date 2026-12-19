@@ -1,7 +1,7 @@
 // 0.4.9: the wall's configuration window keeps the wall live; labels on core's copy.
 import { describe, it, expect, beforeAll } from "vitest";
 import { settings } from "./stubs.mjs";
-const W = await import("../wall-config.js");
+const W = await import("../../wall-config.js");
 
 describe("live Wall Points: no copy drawn (core's own non-preview result), else calls through", () => {
   let called = 0;

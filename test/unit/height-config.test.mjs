@@ -25,7 +25,7 @@ function fakeRoot(names) {
 }
 const app = (document, extra = {}) => ({ document, setPosition() {}, ...extra });
 
-const C = await import("../height-config.js");
+const C = await import("../../height-config.js");
 
 describe("wall config", () => {
   const { root, added } = fakeRoot(["door"]);

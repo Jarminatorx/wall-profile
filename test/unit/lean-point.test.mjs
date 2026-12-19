@@ -3,8 +3,8 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { Token, wall, wallEdge, settings, mods } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const S = await import("../shadow-strips.js");
-const L = await import("../lean.js");
+const S = await import("../../shadow-strips.js");
+const L = await import("../../lean.js");
 
 canvas.dimensions = { size: 100, distance: 5 };   // 20 px a foot
 const token = Object.assign(new Token(19.5, 0), { id: "t", w: 100, h: 100 });

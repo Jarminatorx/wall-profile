@@ -4,11 +4,11 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { Token, settings, wall, wallEdge, sweep, reach, near } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const { floorAt } = await import("../floor.js");
-const g = await import("../geometry.js");
-const { seeUnder } = await import("../see-under.js");
-const S = await import("../shadow-strips.js");
-const Q = await import("../quality.js");
+const { floorAt } = await import("../../floor.js");
+const g = await import("../../geometry.js");
+const { seeUnder } = await import("../../see-under.js");
+const S = await import("../../shadow-strips.js");
+const Q = await import("../../quality.js");
 
 const o = { x: 0, y: 0 };
 const box = { x: -2000, y: -2000, width: 4000, height: 4000 };
@@ -355,7 +355,7 @@ describe("(5) the outline view", () => {
     const ctl = source(6, [stone]); ctl.object.controlled = true;
     ctl.los.edges = new Set([Object.assign(wallEdge(W, -100, 600, 100, 600), { wpPushed: 3 })]);
     canvas.effects = { visionSources: new Map([["c", ctl]]) };
-    O = await import("../overlay.js");
+    O = await import("../../overlay.js");
   });
   it("on: the controlled token's strip and its pushed wall outlined", () => {
     settings.outlines = "controlled"; O.drawOverlay();

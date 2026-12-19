@@ -10,12 +10,12 @@ canvas.level = { elevation: { base: 0 } };
 canvas.dimensions = { size: 100, distance: 5 };
 canvas.perception = { update() {} };
 
-const H = await import("../sight-wrappers.js");
-const S = await import("../shadow-strips.js");
-const C = await import("../height-config.js");
-const WS = await import("../wall-scroll.js");
-const { registerSettings } = await import("../settings.js");
-const { makeApi } = await import("../api.js");
+const H = await import("../../sight-wrappers.js");
+const S = await import("../../shadow-strips.js");
+const C = await import("../../height-config.js");
+const WS = await import("../../wall-scroll.js");
+const { registerSettings } = await import("../../settings.js");
+const { makeApi } = await import("../../api.js");
 const api = makeApi();
 
 const yes = () => true;

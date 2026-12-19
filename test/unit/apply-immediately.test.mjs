@@ -1,7 +1,7 @@
 // 0.4.10: Apply Wall Changes Immediately, for every wall.
 import { describe, it, expect, afterAll } from "vitest";
 import { settings, mods } from "./stubs.mjs";
-const W = await import("../wall-config.js");
+const W = await import("../../wall-config.js");
 
 function windowFor(doc) {
   const listeners = [];

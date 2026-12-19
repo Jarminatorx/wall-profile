@@ -13,8 +13,8 @@ Object.assign(globalThis.foundry.canvas.placeables, { Token: TokenPlaceable, Amb
 const perception = [];
 Object.assign(globalThis.canvas, { scene: { flags: {}, dimensions: { distance: 5 } }, perception: { update: o => perception.push(o) }, tokens: { controlled: [], placeables: [] } });
 
-const H = await import("../sight-wrappers.js");
-const L = await import("../wall-label.js");
+const H = await import("../../sight-wrappers.js");
+const L = await import("../../wall-label.js");
 
 const doc = f => ({ flags: { "wall-profile": f } });
 const edge = (bottom, top) => ({ object: { document: doc({ bottom, top }) } });

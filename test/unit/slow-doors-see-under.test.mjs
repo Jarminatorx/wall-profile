@@ -3,9 +3,9 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { Token, wall, wallEdge, sweep, reach, mods } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const { seeUnder } = await import("../see-under.js");
-const S = await import("../shadow-strips.js");
-const SD = await import("../compat/slow-doors.js");
+const { seeUnder } = await import("../../see-under.js");
+const S = await import("../../shadow-strips.js");
+const SD = await import("../../compat/slow-doors.js");
 
 const o = { x: 0, y: 0 };
 const doorWall = wall("door1", 8, 108), other = wall("plain1", 8, 108);
