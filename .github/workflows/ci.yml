@@ -19,5 +19,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      # npm fetches github: dependencies over SSH and the runner has no key; the repos are public, so https works.
+      - name: Fetch git dependencies over https
+        run: |
+          for from in "ssh://git@github.com/" "git@github.com:"; do
+            git config --global --add url."https://github.com/".insteadOf "$from"
+          done
+
       - run: npm ci
       - run: npm test
