@@ -1,5 +1,5 @@
 // 0.6.0: leaning over low walls.
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createRequire } from "node:module";
 import { Token, wall, wallEdge, settings } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
@@ -33,17 +33,27 @@ describe("leanReach", () => {
   });
   it("inset 0: to the edge", () => {
     settings.leanInset = 0;
-    expect(L.leanReach(token)).toBeNear(50);
+    try {
+      expect(L.leanReach(token)).toBeNear(50);
+    } finally {
+      delete settings.leanInset;
+    }
   });
   it("negative: past the edge", () => {
     settings.leanInset = -1;
-    expect(L.leanReach(token)).toBeNear(70);
-    delete settings.leanInset;
+    try {
+      expect(L.leanReach(token)).toBeNear(70);
+    } finally {
+      delete settings.leanInset;
+    }
   });
   it("off: no lean", () => {
     settings.lean = false;
-    expect(L.leanReach(token)).toBe(0);
-    delete settings.lean;
+    try {
+      expect(L.leanReach(token)).toBe(0);
+    } finally {
+      delete settings.lean;
+    }
   });
 });
 
@@ -57,7 +67,7 @@ describe("strips while leaning", () => {
   const target = new Token(1, 0);
   let src, quad;
   beforeAll(() => {
-    settings.leanRange = 0;   // exact geometry here; the fade has its own tests (v061)
+    settings.leanRange = 0;   // exact geometry here; the fade has its own tests
     src = source();
     quad = S.stripQuads(S.sourceInfo(src))[0];
   });
@@ -84,9 +94,11 @@ describe("strips while leaning", () => {
     it("lean off: from the centre, 60..120 px as before", () => {
       expect(Math.max(quad[1], quad[3], quad[5], quad[7])).toBeNear(120);
     });
+    afterAll(() => {
+      delete settings.lean;
+    });
     it("lean off: that token hidden", () => {
       expect(S.tokenHidden(src, target, { x: 0, y: 100 })).toBe(true);
-      delete settings.lean;
     });
   });
 });

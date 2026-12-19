@@ -83,14 +83,17 @@ describe("Advanced Vision off / module off: untouched", () => {
   it("world setting off: untouched", () => {
     canvas.scene.flags["wall-profile"] = { advancedVision: true };
     settings.enabled = false;
-    poly = sweep(o, new Token(15), [shared]);
-    expect(seeUnder(poly)).toBe(0);
+    try {
+      poly = sweep(o, new Token(15), [shared]);
+      expect(seeUnder(poly)).toBe(0);
+    } finally {
+      settings.enabled = true;
+    }
   });
 });
 
 describe("only a token's sight sweep", () => {
   it("movement sweep: untouched", () => {
-    settings.enabled = true;
     poly = sweep(o, new Token(15), [shared], { type: "move" });
     expect(seeUnder(poly)).toBe(0);
   });

@@ -47,6 +47,7 @@ describe("Wall Murals shadowing", () => {
     expect(info.overhead).toHaveLength(0);
   });
   it("another viewer: strips as before", () => {
+    covers = (id, src) => id === DOOR && src.object.id === "viewer";
     expect(S.sourceInfo(source("other")).walls).toHaveLength(1);
   });
   it("murals' eye shadow off again: the strip is back", () => {
@@ -60,8 +61,11 @@ describe("Wall Murals shadowing", () => {
   it("murals inactive: strips as before", () => {
     mods.get("penumbra-wall-murals").active = false;
     covers = () => true;
-    expect(S.sourceInfo(viewer).walls).toHaveLength(1);
-    mods.delete("penumbra-wall-murals");
+    try {
+      expect(S.sourceInfo(viewer).walls).toHaveLength(1);
+    } finally {
+      mods.delete("penumbra-wall-murals");
+    }
   });
 });
 

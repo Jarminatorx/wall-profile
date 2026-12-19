@@ -16,8 +16,11 @@ describe("live Wall Points: no copy drawn (core's own non-preview result), else 
   });
   it("off: Foundry's copy", () => {
     settings.liveWallPoints = false;
-    expect(W.createPreviewWrapper.call(sheet, () => "copy", {})).toBe("copy");
-    settings.liveWallPoints = true;
+    try {
+      expect(W.createPreviewWrapper.call(sheet, () => "copy", {})).toBe("copy");
+    } finally {
+      settings.liveWallPoints = true;
+    }
   });
   it("other windows: Foundry's copy", () => {
     expect(W.createPreviewWrapper.call({ document: { documentName: "Token" } }, () => "copy", {})).toBe("copy");
@@ -69,9 +72,12 @@ describe("labels on the copy", () => {
   });
   it("Show Wall Heights off: none", () => {
     settings.wallLabels = false;
-    W.labelPreview(copy);
-    expect(line.children).toHaveLength(0);
-    delete settings.wallLabels;
+    try {
+      W.labelPreview(copy);
+      expect(line.children).toHaveLength(0);
+    } finally {
+      delete settings.wallLabels;
+    }
   });
   it("real walls left to Wall#refresh", () => {
     const real = { isPreview: false, line: { children: [] }, document: copy.document };

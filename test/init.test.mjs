@@ -11,6 +11,10 @@ mods.set("tokenvisibility", { active: false });
 globalThis.foundry.applications.sheets.WallConfig = class { _createPreview() {} };
 await import("../wall-profile.js");
 hooks.init.forEach(f => f());
+const firstInit = registered.slice();
+const keys = firstInit.map(r => r.key);
+const lang = JSON.parse((await import("node:fs")).readFileSync(new URL("../lang/en.json", import.meta.url)));
+const inLang = key => key.split(".").slice(1).reduce((o, k) => o?.[k], lang.WALLPROFILE) !== undefined;
 
 describe("settings and hooks", () => {
   it("world setting 'enabled', on by default", () => {
@@ -108,32 +112,31 @@ describe("the API", () => {
   });
 });
 
-describe("Alternative Token Visibility", () => {
-  it("ATV active: no _testLOS wrapper, strips still drawn", () => {
+const langCheck = cfg => {
+  expect(inLang(cfg.name)).toBe(true);
+  expect(inLang(cfg.hint)).toBe(true);
+  for (const c of Object.values(cfg.choices ?? {})) expect(inLang(c)).toBe(true);
+};
+
+describe("init again with Alternative Token Visibility active", () => {
+  let again;
+  beforeAll(() => {
     wrappers.length = 0; mods.get("tokenvisibility").active = true;
+    const n = registered.length;
     hooks.init.forEach(f => f());
+    again = registered.slice(n);
+  });
+  it("ATV active: no _testLOS wrapper, strips still drawn", () => {
     expect(wrappers.some(w => w.target.endsWith("_testLOS"))).toBe(false);
     expect(wrappers.some(w => w.target.endsWith("refreshVisibility"))).toBe(true);
   });
+  for (const key of keys)
+    it(`lang has ${key}'s name, hint and choices`, () => langCheck(again.find(r => r.key === key).cfg));
 });
 
 describe("lang keys", () => {
-  let inLang;
-  beforeAll(async () => {
-    const lang = JSON.parse((await import("node:fs")).readFileSync(new URL("../lang/en.json", import.meta.url)));
-    inLang = key => key.split(".").slice(1).reduce((o, k) => o?.[k], lang.WALLPROFILE) !== undefined;
-  });
-  // The ATV test above ran init a second time, so `registered` holds every setting twice; both copies are checked.
-  const keys = registered.map(r => r.key);
-  for (const pass of [0, 1])
-    keys.forEach((key, i) => {
-      it(`lang has ${key}'s name, hint and choices`, () => {
-        const { cfg } = registered[pass * keys.length + i];
-        expect(inLang(cfg.name)).toBe(true);
-        expect(inLang(cfg.hint)).toBe(true);
-        for (const c of Object.values(cfg.choices ?? {})) expect(inLang(c)).toBe(true);
-      });
-    });
+  for (const key of keys)
+    it(`lang has ${key}'s name, hint and choices`, () => langCheck(firstInit.find(r => r.key === key).cfg));
   for (const key of ["Heights.WallTop", "Heights.TokenHeightHint", "Heights.RangeTop", "Heights.AdvancedVision"])
     it(`lang has ${key}`, () => {
       expect(inLang(`WALLPROFILE.${key}`)).toBe(true);
@@ -181,10 +184,14 @@ describe("the settings cache: kept while running, cleared by any setting's onCha
   });
   it("a setting's onChange clears it", () => {
     const ready = canvas.ready; canvas.ready = false;
-    registered.find(r => r.key === "lean").cfg.onChange?.(false);
-    canvas.ready = ready;
-    expect(C.setting("lean")).toBe(false);
-    delete settings.lean;
+    try {
+      registered.find(r => r.key === "lean").cfg.onChange?.(false);
+      canvas.ready = ready;
+      expect(C.setting("lean")).toBe(false);
+    } finally {
+      canvas.ready = ready;
+      delete settings.lean;
+    }
   });
 });
 
@@ -194,8 +201,11 @@ describe("errorOnce: a failure reported once per key, debug or not", () => {
     const errors = [], error = console.error;
     console.error = (...a) => errors.push(a);
     const err = new Error("x");
-    C.errorOnce("k", "a failed", err); C.errorOnce("k", "a failed", err); C.errorOnce("other", "b failed", err);
-    console.error = error;
+    try {
+      C.errorOnce("k", "a failed", err); C.errorOnce("k", "a failed", err); C.errorOnce("other", "b failed", err);
+    } finally {
+      console.error = error;
+    }
     expect(errors).toHaveLength(2);
     expect(errors[0][0]).toBe("wall-profile | a failed");
     expect(errors[0][1]).toBe(err);

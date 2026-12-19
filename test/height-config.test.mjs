@@ -45,10 +45,13 @@ describe("wall config", () => {
   });
   it("Advanced Vision off: no wall heights", () => {
     canvas.scene.flags["wall-profile"] = { advancedVision: false };
-    const off = fakeRoot(["door"]);
-    expect(C.renderWallConfig(app({ flags: {} }), off.root)).toBe(false);
-    expect(off.added).toHaveLength(0);
-    canvas.scene.flags["wall-profile"] = {};
+    try {
+      const off = fakeRoot(["door"]);
+      expect(C.renderWallConfig(app({ flags: {} }), off.root)).toBe(false);
+      expect(off.added).toHaveLength(0);
+    } finally {
+      canvas.scene.flags["wall-profile"] = {};
+    }
   });
   it("no anchor: nothing added, no error", () => {
     expect(C.renderWallConfig(app({ flags: {} }), fakeRoot([]).root)).toBe(false);
@@ -72,10 +75,13 @@ describe("light and sound config", () => {
   });
   it("sound: its own Advanced Lighting ticked and editable", () => {
     settings.advancedLighting = false;
-    const again = fakeRoot(["walls", "elevation"]);
-    C.renderAmbientSoundConfig(app({ flags: { "wall-profile": { advancedLighting: true } } }), again.root);
-    expect(again.added[0].html).toMatch(/advancedLighting" checked>/);
-    delete settings.advancedLighting;
+    try {
+      const again = fakeRoot(["walls", "elevation"]);
+      C.renderAmbientSoundConfig(app({ flags: { "wall-profile": { advancedLighting: true } } }), again.root);
+      expect(again.added[0].html).toMatch(/advancedLighting" checked>/);
+    } finally {
+      delete settings.advancedLighting;
+    }
   });
 });
 

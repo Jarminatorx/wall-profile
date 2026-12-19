@@ -102,13 +102,19 @@ describe("a vision source with walls around it", () => {
   });
   it("module off: no strips", () => {
     settings.enabled = false;
-    expect(S.sourceInfo(source(56))).toBeNull();
-    settings.enabled = true;
+    try {
+      expect(S.sourceInfo(source(56))).toBeNull();
+    } finally {
+      settings.enabled = true;
+    }
   });
   it("Advanced Vision off: no strips", () => {
     canvas.scene.flags["wall-profile"] = { advancedVision: false };
-    expect(S.sourceInfo(source(56))).toBeNull();
-    canvas.scene.flags["wall-profile"] = {};
+    try {
+      expect(S.sourceInfo(source(56))).toBeNull();
+    } finally {
+      canvas.scene.flags["wall-profile"] = {};
+    }
   });
   it("only tokens' vision", () => {
     expect(S.sourceInfo({ ...source(56), object: new AmbientLight(56) })).toBeNull();
@@ -205,11 +211,13 @@ describe("drawing into the vision mask", () => {
     return "drawn";
   };
   const visibility = { vision };
+  let result;
   beforeAll(() => {
     canvas.effects = { visionSources: new Map([["a", viewer], ["b", other]]) };
+    result = S.refreshVisibilityWrapper.call(visibility, core.bind(visibility));
   });
   it("WRAPPER: calls through and returns its result", () => {
-    expect(S.refreshVisibilityWrapper.call(visibility, core.bind(visibility))).toBe("drawn");
+    expect(result).toBe("drawn");
   });
   it("the viewer's shape is drawn as pieces (shape minus strips); the other viewer's shape as is", () => {
     const sightLog = vision.sight.log.map(e => e[0]).join(" ");
@@ -240,10 +248,13 @@ describe("drawing into the vision mask", () => {
   });
   it("module off: shapes drawn as they are", () => {
     settings.enabled = false;
-    const v2 = { sight: new Gfx("s"), light: { mask: new Gfx("m") } };
-    S.refreshVisibilityWrapper.call({ vision: v2 }, core.bind({ vision: v2 }));
-    expect(v2.sight.log.every(e => e[0] === "shape")).toBe(true);
-    settings.enabled = true;
+    try {
+      const v2 = { sight: new Gfx("s"), light: { mask: new Gfx("m") } };
+      S.refreshVisibilityWrapper.call({ vision: v2 }, core.bind({ vision: v2 }));
+      expect(v2.sight.log.every(e => e[0] === "shape")).toBe(true);
+    } finally {
+      settings.enabled = true;
+    }
   });
 });
 

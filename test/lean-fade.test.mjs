@@ -29,8 +29,11 @@ describe("lean fade", () => {
   });
   it("Lean Range 0: no fade", () => {
     settings.leanRange = 0;
-    expect(L.leanToward({ x: 0, y: 0 }, { x: -500, y: 400 }, { x: 500, y: 400 }, 40).y).toBeNear(40);
-    delete settings.leanRange;
+    try {
+      expect(L.leanToward({ x: 0, y: 0 }, { x: -500, y: 400 }, { x: 500, y: 400 }, 40).y).toBeNear(40);
+    } finally {
+      delete settings.leanRange;
+    }
   });
 });
 
@@ -56,13 +59,19 @@ describe("eye from Z", () => {
   });
   it("setting off: X and Y", () => {
     settings.eyeFromDepth = false;
-    expect(eye(doc({ depth: 0.5 }))).toBeNear(4.45);
-    delete settings.eyeFromDepth;
+    try {
+      expect(eye(doc({ depth: 0.5 }))).toBeNear(4.45);
+    } finally {
+      delete settings.eyeFromDepth;
+    }
   });
   it("Default Token Height: Z scales it", () => {
     settings.autoTokenHeight = false;
-    expect(eye(doc({ depth: 0.5 }))).toBeNear(3);
-    delete settings.autoTokenHeight;
+    try {
+      expect(eye(doc({ depth: 0.5 }))).toBeNear(3);
+    } finally {
+      delete settings.autoTokenHeight;
+    }
   });
   it("a TokenDocument works as well as a Token", () => {
     expect(SW.eye(doc({ depth: 2 }))).toBeNear(8.9);

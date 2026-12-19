@@ -1,5 +1,5 @@
 // 0.4.10: Apply Wall Changes Immediately, for every wall.
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterAll } from "vitest";
 import { settings, mods } from "./stubs.mjs";
 const W = await import("../wall-config.js");
 
@@ -100,6 +100,9 @@ describe("typing: saved once typing pauses, not on every key", () => {
 describe("off, or Slow Doors' own on: stands aside", () => {
   const getSetting = game.settings.get;
   const liveWallConfig = value => { game.settings.get = (id, key) => id === "slow-doors" && key === "liveWallConfig" ? value : getSetting(id, key); };
+  afterAll(() => {
+    game.settings.get = getSetting; mods.delete("slow-doors");
+  });
   it("setting off: not watching", () => {
     settings.applyImmediately = false;
     w = windowFor(doc);
@@ -116,6 +119,5 @@ describe("off, or Slow Doors' own on: stands aside", () => {
     liveWallConfig(false);
     w = windowFor(doc);
     expect(W.watchChanges(w.app, w.root)).toBe(true);
-    game.settings.get = getSetting; mods.delete("slow-doors");
   });
 });

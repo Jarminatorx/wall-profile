@@ -1,5 +1,5 @@
 // 0.4.8: walls Slow Doors looks under itself are left out of see-under.
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { Token, wall, wallEdge, sweep, reach, mods } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
@@ -14,8 +14,8 @@ const plainEdge = wallEdge(other, 300, -100, 300, 100);
 let poly;
 
 describe("Slow Doors without managesWall (before its update): see-under pushes both, as in 0.4.7", () => {
+  beforeAll(() => { mods.set("slow-doors", { active: true, api: {} }); });
   it("no managesWall: the closed door wall is pushed by see-under (x1.667)", () => {
-    mods.set("slow-doors", { active: true, api: {} });
     poly = sweep(o, new Token(20), [doorEdge, plainEdge]);
     seeUnder(poly);
     expect(reach(o, 90, poly.edges)).toBeNear(200 * 20 / 12);
@@ -59,9 +59,12 @@ describe("strips still apply to a managed door wall (a low one, seen from above)
     const token = new Token(6, 0);
     const los = { origin: { ...o }, getBounds: () => ({ x: -2000, y: -2000, width: 4000, height: 4000 }), level: { id: "L9", elevation: { base: 0 } }, edges: new Set() };
     los.level.edges = { getEdges: () => new Set([low]) };
-    const info = S.sourceInfo({ object: token, los, shape: { points: [] }, light: { points: [] }, hasActiveLayer: true });
-    expect(info.walls).toHaveLength(1);
-    expect(info.walls[0].kFar).toBeNear(2);
-    mods.delete("slow-doors");
+    try {
+      const info = S.sourceInfo({ object: token, los, shape: { points: [] }, light: { points: [] }, hasActiveLayer: true });
+      expect(info.walls).toHaveLength(1);
+      expect(info.walls[0].kFar).toBeNear(2);
+    } finally {
+      mods.delete("slow-doors");
+    }
   });
 });

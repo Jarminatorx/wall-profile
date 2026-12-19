@@ -1,5 +1,5 @@
 // The heights in Foundry's line of sight (sight-wrappers.js).
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { mods, settings } from "./stubs.mjs";
 mods.set("levelsautocover", { active: false });
 
@@ -33,10 +33,13 @@ const toward = deg => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 1
 const refreshed = [];
 let before;
 let data;
+let firstInstall;
+
+beforeAll(() => { firstInstall = H.installHeights(); });
 
 describe("installation", () => {
   it("installed once", () => {
-    expect(H.installHeights()).toBe(true);
+    expect(firstInstall).toBe(true);
     expect(H.installHeights()).toBe(false);
   });
   for (const target of ["ClockwiseSweepPolygon.prototype._testEdgeInclusion", "ClockwiseSweepPolygon.prototype.initialize", "Token.prototype._getVisionSourceData", "Token.prototype._getLightSourceData", "Token.objectClass.prototype._onUpdate", "DoorControl.prototype.isVisible", "DoorMesh.prototype.elevation", "DoorMesh.prototype.sort", "Wall.prototype.refresh"])
@@ -74,8 +77,11 @@ describe("line of sight: a wall blocks a sweep whose span lies within its band",
   });
   it("Advanced Vision off: core's answer", () => {
     canvas.scene.flags["wall-profile"] = { advancedVision: false };
-    expect(H.testEdgeInclusion.call(sweep({ b: 12, t: 12 }), yes, edge(0, 10))).toBe(true);
-    canvas.scene.flags["wall-profile"] = {};
+    try {
+      expect(H.testEdgeInclusion.call(sweep({ b: 12, t: 12 }), yes, edge(0, 10))).toBe(true);
+    } finally {
+      canvas.scene.flags["wall-profile"] = {};
+    }
   });
 });
 
@@ -91,17 +97,28 @@ describe("token eye height", () => {
   });
   it("automatic off: Default Token Height (6)", () => {
     settings.autoTokenHeight = false;
-    expect(H.eye({ document: tokenDoc() })).toBe(16);
+    try {
+      expect(H.eye({ document: tokenDoc() })).toBe(16);
+    } finally {
+      delete settings.autoTokenHeight;
+    }
   });
   it("Default Token Height from settings", () => {
+    settings.autoTokenHeight = false;
     settings.defaultTokenHeight = 8;
-    expect(H.eye({ document: tokenDoc() })).toBe(18);
+    try {
+      expect(H.eye({ document: tokenDoc() })).toBe(18);
+    } finally {
+      delete settings.autoTokenHeight; delete settings.defaultTokenHeight;
+    }
   });
   it("ducking with Levels Auto Cover: a third", () => {
-    delete settings.autoTokenHeight; delete settings.defaultTokenHeight;
     mods.get("levelsautocover").active = true;
-    expect(H.eye({ document: tokenDoc({ flags: { levelsautocover: { ducking: true } } }) })).toBeNear(10 + 0.89 * 5 / 3);
-    mods.get("levelsautocover").active = false;
+    try {
+      expect(H.eye({ document: tokenDoc({ flags: { levelsautocover: { ducking: true } } }) })).toBeNear(10 + 0.89 * 5 / 3);
+    } finally {
+      mods.get("levelsautocover").active = false;
+    }
   });
   it("a token's bounds: feet to eye", () => {
     const tokDoc = { documentName: "Token", ...tokenDoc() };
@@ -131,30 +148,50 @@ describe("sweep spans", () => {
   });
   it("Advanced Lighting off, no token controlled: its own range", () => {
     settings.advancedLighting = false;
-    expect(init(light, "light").t).toBe(9);
+    try {
+      expect(init(light, "light").t).toBe(9);
+    } finally {
+      delete settings.advancedLighting;
+    }
   });
 });
 
 describe("doors and lights follow the controlled token's eye", () => {
-  it("controlled token's eye tracked", () => {
+  beforeAll(() => {
     canvas.tokens.controlled = [placed(tokenDoc({ elevation: 20, sight: { enabled: true } }))];
     H.updateCurrentTokenElevation();
+  });
+  afterAll(() => {
+    canvas.tokens.controlled = [];
+    H.updateCurrentTokenElevation();
+  });
+  it("controlled token's eye tracked", () => {
     expect(H.currentTokenElevation()).toBeNear(20 + 0.89 * 5);
   });
   it("perception updated when it changes", () => {
     expect(perception.length).toBeGreaterThan(0);
   });
   it("Advanced Lighting off: the controlled token's eye", () => {
-    expect(init(light, "light").b).toBeNear(H.currentTokenElevation());
-    expect(init(light, "light").t).toBeNear(H.currentTokenElevation());
+    settings.advancedLighting = false;
+    try {
+      expect(init(light, "light").b).toBeNear(H.currentTokenElevation());
+      expect(init(light, "light").t).toBeNear(H.currentTokenElevation());
+    } finally {
+      delete settings.advancedLighting;
+    }
   });
   it("the light's own Advanced Lighting", () => {
+    settings.advancedLighting = false;
     light.document.flags["wall-profile"].advancedLighting = true;
-    expect(init(light, "light").b).toBe(4);
-    expect(init(light, "light").t).toBe(9);
+    try {
+      expect(init(light, "light").b).toBe(4);
+      expect(init(light, "light").t).toBe(9);
+    } finally {
+      delete settings.advancedLighting;
+      delete light.document.flags["wall-profile"].advancedLighting;
+    }
   });
   it("door below the eye: hidden with its mesh", () => {
-    delete settings.advancedLighting;
     expect(H.doorVisible.call(door(0, 10), yes)).toBe(false);
     expect(meshes[0].visible).toBe(false);
   });
@@ -213,10 +250,13 @@ describe("labels", () => {
   });
   it("Show Wall Heights off", () => {
     settings.wallLabels = false;
-    expect(L.labelsShown({ top: 10, bottom: 0 })).toBeFalsy();
+    try {
+      expect(L.labelsShown({ top: 10, bottom: 0 })).toBeFalsy();
+    } finally {
+      delete settings.wallLabels;
+    }
   });
   it("label at -170°: turned upright to 10°", () => {
-    delete settings.wallLabels;
     expect(L.uprightAngle(0, 0, ...toward(-170))).toBeNear(10);
   });
   it("label at -100°: turned upright to 80°", () => {

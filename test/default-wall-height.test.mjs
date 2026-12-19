@@ -1,6 +1,6 @@
 // Default Wall Height: walls with no top stop at it in sweeps and strips; the
 // wall sheet, the wheel and the labels keep the stored bounds.
-import { describe, it, expect, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createRequire } from "node:module";
 import { Token, wall, wallEdge, settings } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
@@ -23,14 +23,19 @@ const edge = (bottom, top) => ({ object: wall("w", bottom, top) });
 const sweep = (b, t, level) => { const poly = level ? { level } : {}; H.setSpan(poly, { b, t }); return poly; };
 const blocks = (poly, e) => H.testEdgeInclusion.call(poly, yes, e);
 
+beforeAll(() => { settings.defaultWallHeight = 10; });
 afterAll(() => { delete settings.defaultWallHeight; });
 
 describe("sweeps", () => {
   it("default 0: a wall with no top blocks an eye at any height", () => {
-    expect(blocks(sweep(12, 12), edge(0, null))).toBe(true);
+    settings.defaultWallHeight = 0;
+    try {
+      expect(blocks(sweep(12, 12), edge(0, null))).toBe(true);
+    } finally {
+      settings.defaultWallHeight = 10;
+    }
   });
   it("default 10: an eye at 12 sees over a wall from 0", () => {
-    settings.defaultWallHeight = 10;
     expect(blocks(sweep(12, 12), edge(0, null))).toBe(false);
   });
   it("...an eye at 6 is blocked", () => {
@@ -54,8 +59,11 @@ describe("sweeps", () => {
   });
   it("Advanced Vision off: full height", () => {
     canvas.scene.flags["wall-profile"] = { advancedVision: false };
-    expect(blocks(sweep(12, 12), edge(0, null))).toBe(true);
-    canvas.scene.flags["wall-profile"] = {};
+    try {
+      expect(blocks(sweep(12, 12), edge(0, null))).toBe(true);
+    } finally {
+      canvas.scene.flags["wall-profile"] = {};
+    }
   });
 });
 
@@ -78,14 +86,21 @@ describe("shadow strips", () => {
   });
   it("strips: default 0, no strip", () => {
     settings.defaultWallHeight = 0;
-    const info = S.sourceInfo(source([wallEdge(wall("z", 0, null), -500, 60, 500, 60)]));
-    expect(info.walls).toHaveLength(0);
+    try {
+      const info = S.sourceInfo(source([wallEdge(wall("z", 0, null), -500, 60, 500, 60)]));
+      expect(info.walls).toHaveLength(0);
+    } finally {
+      settings.defaultWallHeight = 10;
+    }
   });
   it("strips: Advanced Vision off, none", () => {
     settings.defaultWallHeight = 10;
     canvas.scene.flags["wall-profile"] = { advancedVision: false };
-    expect(S.sourceInfo(source([wallEdge(wall("o", 0, null), -500, 60, 500, 60)]))).toBeNull();
-    canvas.scene.flags["wall-profile"] = {};
+    try {
+      expect(S.sourceInfo(source([wallEdge(wall("o", 0, null), -500, 60, 500, 60)]))).toBeNull();
+    } finally {
+      canvas.scene.flags["wall-profile"] = {};
+    }
   });
 });
 
@@ -94,9 +109,12 @@ describe("doors", () => {
     const viewer = new Token(12, 0);
     viewer.document.sight = { enabled: true };
     canvas.tokens = { controlled: [viewer] };
-    H.updateCurrentTokenElevation();
-    expect(H.doorVisible.call({ wall: { document: wall("d", 0, null).document, doorMeshes: [] } }, yes)).toBe(false);
-    canvas.tokens.controlled = [];
+    try {
+      H.updateCurrentTokenElevation();
+      expect(H.doorVisible.call({ wall: { document: wall("d", 0, null).document, doorMeshes: [] } }, yes)).toBe(false);
+    } finally {
+      canvas.tokens.controlled = [];
+    }
   });
 });
 
@@ -135,9 +153,13 @@ describe("stored bounds where people edit heights", () => {
     const w = { controlled: false, line: { children: [label] }, document: { id: "sc", parent: null, flags: { "wall-profile": { bottom: 0, top: null } }, canUserModify: () => true } };
     settings.defaultWallHeight = 25;
     Object.assign(canvas, { app: { view }, walls: { active: true, hover: w, controlled: [] } });
-    WS.onWheel({ target: view, deltaX: 0, deltaY: 100, deltaMode: 0, shiftKey: true, altKey: false, ctrlKey: false, metaKey: false, preventDefault() {}, stopImmediatePropagation() {} });
-    expect(label.text).toBe("10 / 0");
-    await WS.save();
+    try {
+      WS.onWheel({ target: view, deltaX: 0, deltaY: 100, deltaMode: 0, shiftKey: true, altKey: false, ctrlKey: false, metaKey: false, preventDefault() {}, stopImmediatePropagation() {} });
+      expect(label.text).toBe("10 / 0");
+      await WS.save();
+    } finally {
+      settings.defaultWallHeight = 10;
+    }
   });
 });
 

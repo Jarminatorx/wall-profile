@@ -129,8 +129,11 @@ describe("the wheel", () => {
   });
   it("setting off: left alone", () => {
     settings.scrollHeights = false;
-    expect(WS.onWheel(wheel({ deltaY: -100, shiftKey: true }))).toBe(false);
-    delete settings.scrollHeights;
+    try {
+      expect(WS.onWheel(wheel({ deltaY: -100, shiftKey: true }))).toBe(false);
+    } finally {
+      delete settings.scrollHeights;
+    }
   });
 });
 

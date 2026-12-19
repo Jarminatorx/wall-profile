@@ -61,23 +61,30 @@ describe("the point stays on the token's side of every wall", () => {
 describe("Murals", () => {
   it("a mural wall: no strip from Wall Profile, but the eye leans toward it", () => {
     mods.set("penumbra-wall-murals", { active: true, api: { castsEyeShadow: id => id === "M" } });
-    const mural = wallEdge(wall("M", 1, 11), -500, 60, 500, 60, { sight: 0 });
-    const info = S.sourceInfo(source([mural]));
-    expect(info.walls).toHaveLength(0);
-    expect(info.lean.y).toBeGreaterThan(30);
-    mods.delete("penumbra-wall-murals");
+    try {
+      const mural = wallEdge(wall("M", 1, 11), -500, 60, 500, 60, { sight: 0 });
+      const info = S.sourceInfo(source([mural]));
+      expect(info.walls).toHaveLength(0);
+      expect(info.lean.y).toBeGreaterThan(30);
+    } finally {
+      mods.delete("penumbra-wall-murals");
+    }
   });
   it("Murals' castsEyeShadow throwing: reported once, the wall leaves the lean alone", () => {
     mods.set("penumbra-wall-murals", { active: true, api: { castsEyeShadow: () => { throw new Error("broken"); } } });
     const errors = [], error = console.error;
     console.error = (...a) => errors.push(a);
-    const info = S.sourceInfo(source([wallEdge(wall("M2", 1, 11), -500, 60, 500, 60, { sight: 0 })]));
-    S.sourceInfo(source([wallEdge(wall("M3", 1, 11), -500, 60, 500, 60, { sight: 0 })]));
-    console.error = error;
-    expect(info.walls).toHaveLength(0);
-    expect(errors).toHaveLength(1);
-    expect(errors[0][0]).toMatch(/castsEyeShadow failed/);
-    mods.delete("penumbra-wall-murals");
+    try {
+      const info = S.sourceInfo(source([wallEdge(wall("M2", 1, 11), -500, 60, 500, 60, { sight: 0 })]));
+      S.sourceInfo(source([wallEdge(wall("M3", 1, 11), -500, 60, 500, 60, { sight: 0 })]));
+      console.error = error;
+      expect(info.walls).toHaveLength(0);
+      expect(errors).toHaveLength(1);
+      expect(errors[0][0]).toMatch(/castsEyeShadow failed/);
+    } finally {
+      console.error = error;
+      mods.delete("penumbra-wall-murals");
+    }
   });
 });
 
@@ -90,10 +97,13 @@ describe("the API with no wall", () => {
   });
   it("Lean off: the centre", () => {
     settings.lean = false;
-    const q = eyeLean(source([wallEdge(wall("api2", null, 3), -500, 60, 500, 60)]));
-    expect(q).toBeTruthy();
-    expect(q.x).toBeNear(0);
-    expect(q.y).toBeNear(0);
-    delete settings.lean;
+    try {
+      const q = eyeLean(source([wallEdge(wall("api2", null, 3), -500, 60, 500, 60)]));
+      expect(q).toBeTruthy();
+      expect(q.x).toBeNear(0);
+      expect(q.y).toBeNear(0);
+    } finally {
+      delete settings.lean;
+    }
   });
 });

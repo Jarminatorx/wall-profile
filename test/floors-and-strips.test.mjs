@@ -89,13 +89,16 @@ describe("quality levels", () => {
   for (const level of ["high", "medium", "low"]) {
     it(`${level}: the strip behind the 3 ft wall is there`, () => {
       settings.quality = level;
-      const vs = source(6, [stone]);
-      const inf = S.sourceInfo(vs);
-      const p2 = S.cutPolygon(Q.simplify(circle, Q.quality().tolerance), S.stripQuads(inf, Q.quality().minStrip), o);
-      expect(visible(p2, 0, 300)).toBe(false);
-      expect(visible(p2, 0, 150)).toBe(true);
-      expect(visible(p2, 0, 450)).toBe(true);
-      delete settings.quality;
+      try {
+        const vs = source(6, [stone]);
+        const inf = S.sourceInfo(vs);
+        const p2 = S.cutPolygon(Q.simplify(circle, Q.quality().tolerance), S.stripQuads(inf, Q.quality().minStrip), o);
+        expect(visible(p2, 0, 300)).toBe(false);
+        expect(visible(p2, 0, 150)).toBe(true);
+        expect(visible(p2, 0, 450)).toBe(true);
+      } finally {
+        delete settings.quality;
+      }
     });
   }
 });
@@ -149,8 +152,11 @@ describe("a token seen over a wall shows above the fog, by its art's alpha", () 
     expect(vision.sight.preview.kids).toHaveLength(0);
   });
   it("the 15 ft flier over the 3 ft wall: seen (its top 21 is above the line)", () => {
-    expect(S.tokenHidden({ ...source(6, [stone]) }, flier, { x: 0, y: 300 })).toBe(false);
-    canvas.tokens = { placeables: [] };
+    try {
+      expect(S.tokenHidden({ ...source(6, [stone]) }, flier, { x: 0, y: 300 })).toBe(false);
+    } finally {
+      canvas.tokens = { placeables: [] };
+    }
   });
 });
 
