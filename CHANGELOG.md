@@ -11,6 +11,7 @@
 - The height label on the wall window's preview copy (Live Wall Points off) no longer turns upside down for walls drawn right to left.
 - A failure is reported in the console once, with what Wall Profile does instead, whether or not Debug Logging is on. Before, most showed only with Debug Logging on, and some were dropped. A failing call into Wall Murals or Slow Doors is reported the same way.
 - Releases are built from `rune-goblin/wall-profile` by a tag workflow.
+- `npm run test:e2e` runs a smoke test against a headless Foundry through the `foundry-test` package.
 
 ## 0.7.0
 - **Wall Height no longer needed.** Wall Height stopped at Foundry 13 and is no longer supported. Enhanced Wall Height now gives walls and tokens their heights itself: Wall top and bottom in the wall's window, Token height in the token's, Advanced lighting and Range top in a light's or sound's, Advanced vision in the scene's, the numbers along walls on the walls layer, door controls only around the controlled token's eye. It reads and writes Wall Height's data (`flags["wall-height"]`) and installs `globalThis.WallHeight` with the same calls, so existing scenes and modules written for Wall Height carry on.

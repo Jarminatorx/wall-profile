@@ -4,9 +4,12 @@
   "type": "module",
   "scripts": {
     "test": "node test/run-all.mjs",
-    "bench": "node test/bench.mjs"
+    "bench": "node test/bench.mjs",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "clipper-lib": "^6.4.2"
+    "@playwright/test": "^1.66.1",
+    "clipper-lib": "^6.4.2",
+    "foundry-test": "github:rune-goblin/foundry-test#0.2.1"
   }
 }

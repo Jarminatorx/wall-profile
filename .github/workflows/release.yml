@@ -19,6 +19,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      - name: Fetch git dependencies over https
+        run: |
+          for from in "ssh://git@github.com/" "git@github.com:"; do
+            git config --global --add url."https://github.com/".insteadOf "$from"
+          done
+
       - run: npm ci
       - run: npm test
 
@@ -34,7 +40,7 @@ jobs:
             module.json > module.tmp && mv module.tmp module.json
 
       - name: Build zip
-        run: zip -r wall-profile.zip module.json LICENSE README.md CHANGELOG.md lang compat *.js
+        run: zip -r wall-profile.zip module.json LICENSE README.md CHANGELOG.md lang compat *.js -x playwright.config.js
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
