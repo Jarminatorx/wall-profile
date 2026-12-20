@@ -11,6 +11,7 @@ import { pushFactor } from "./core/geometry.js";
 import { floorAt, levelOfSource } from "./height-model/floor.js";
 import { effectiveWallBounds } from "./height-model/heights.js";
 import { registerEdge, unregisterEdge } from "./height-model/registry.js";
+import { registerProvider } from "./height-model/providers.js";
 import { settingOr } from "./settings.js";
 import { vantage, leanShare, leanSettings } from "./lean.js";
 
@@ -63,6 +64,8 @@ export function makeApi() {
     // Edges another module makes (door pieces, lintels, light copies), by edge id.
     registerEdge,
     unregisterEdge,
+    // A module's answers about walls: { seesUnder(wallId), shadowsDoor(wallId, visionSource), countsForLean(wallId) }.
+    registerProvider,
     // Diagnostics
     sweepEye,
     seeUnder,

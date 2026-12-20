@@ -6,6 +6,7 @@ import * as penumbra from "../compat/penumbra.js";
 import * as murals from "../compat/murals.js";
 import { effectiveWallBounds } from "./heights.js";
 import { registeredEdge } from "./registry.js";
+import { seesUnder, shadowsDoor, countsForLean } from "./providers.js";
 
 // Sight senses that block like a solid wall where they apply: Normal, and
 // Proximity / Reverse Proximity (once Foundry says their threshold
@@ -43,10 +44,21 @@ export function isPlainWall(edge, origin = null, externalRadius = 0) {
   return true;
 }
 
+// Each question goes to the registered providers first, then to the modules
+// that still answer through their own APIs.
+
 // Whether the edge's owner looks under it itself (Slow Doors' door walls):
 // see-under leaves those alone so they are never pushed twice.
 export function ownerSeesUnder(edge) {
-  return slowDoors.managesWall(edge);
+  return seesUnder(edge.object.document?.id ?? edge.object.id) || slowDoors.managesWall(edge);
+}
+
+function doorShadowed(wallId, visionSource) {
+  return shadowsDoor(wallId, visionSource) || murals.coversDoorSight(wallId, visionSource);
+}
+
+function wallCountsForLean(wallId) {
+  return countsForLean(wallId) || murals.castsEyeShadow(wallId);
 }
 
 // Whether a one-way wall lets this eye's sight through (core's
@@ -61,11 +73,11 @@ function facesAway(edge, o, mode) {
   return ((mode ?? edm.NORMAL) === edm.NORMAL) === (side === edge.direction);
 }
 
-// Which of these doors Wall Murals covers for this viewer right now: kept
-// with the cached strips, so murals' eye shadow switching on or off redoes them.
+// Which of these doors another module shadows for this viewer right now: kept
+// with the cached strips, so its shadow switching on or off redoes them.
 export function coveredKey(doorIds, visionSource) {
   let key = "";
-  for (const id of doorIds ?? []) if (murals.coversDoorSight(id, visionSource)) key += `${id};`;
+  for (const id of doorIds ?? []) if (doorShadowed(id, visionSource)) key += `${id};`;
   return key;
 }
 
@@ -91,10 +103,10 @@ export function edgeBounds(e, view) {
   const { o, mode, radius, visionSource } = view;
   const piece = pieceOf(e);
   if (piece) {
-    // A door Wall Murals shadows for this viewer: hidden by murals, not twice.
+    // A door another module shadows for this viewer: hidden by it, not twice.
     if (piece.wallId) {
       view.doorIds.add(piece.wallId);
-      if (murals.coversDoorSight(piece.wallId, visionSource)) return null;
+      if (doorShadowed(piece.wallId, visionSource)) return null;
     }
     if (!blocksSightFrom(e, o, radius) || facesAway(e, o, mode)) return null;
     return { id: e.id, a: point(e.a), b: point(e.b), bottom: piece.bottom, top: piece.top, piece: true, lintel: piece.lintel };
@@ -102,7 +114,7 @@ export function edgeBounds(e, view) {
   if (!isPlainWall(e, o, radius) || facesAway(e, o, mode)) {
     // A mural wall below the eye: no strip of Wall Profile's, but it counts for the lean.
     const wallId = e.object?.id;
-    if (wallId && view.lean > 0 && murals.castsEyeShadow(wallId)) {
+    if (wallId && view.lean > 0 && wallCountsForLean(wallId)) {
       const { top } = effectiveWallBounds(e.object, view.level);
       if (Number.isFinite(top) && top < view.eye) view.leanWalls.push({ a: point(e.a), b: point(e.b) });
     }
