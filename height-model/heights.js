@@ -17,9 +17,10 @@ export function effectiveWallBounds(wall, level) {
 
 export const FULL_HEIGHT = Object.freeze({ bottom: -Infinity, top: Infinity });
 
-// The bounds a sweep tests a wall against in a scene (the viewed one by
-// default): full height where its Advanced Vision is off.
-export function sweepBounds(wall, level, scene) {
+// The bounds a sweep tests a wall against: full height where Advanced Vision
+// is off in the wall's scene (the viewed scene for a wall that names none).
+export function sweepBounds(wall, level) {
+  const scene = (wall.document ?? wall).parent ?? undefined;
   return heightsOn(scene) ? effectiveWallBounds(wall, level) : FULL_HEIGHT;
 }
 

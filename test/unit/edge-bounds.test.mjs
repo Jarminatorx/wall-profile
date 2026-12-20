@@ -59,6 +59,20 @@ describe("api.edgeBounds", () => {
   });
 });
 
+describe("api.sweepBounds", () => {
+  const off = { flags: { "wall-profile": { advancedVision: false } } };
+  it("a wall: its bounds as getWallBounds gives them", () => {
+    expect(api.sweepBounds(wall("w", 2, 10))).toEqual({ bottom: 2, top: 10 });
+  });
+  it("Advanced Vision off in the wall's own scene: full height", () => {
+    expect(api.sweepBounds({ flags: { "wall-profile": { bottom: 2, top: 10 } }, parent: off })).toEqual(FULL);
+  });
+  it("a wall that names no scene follows the viewed scene", () => {
+    canvas.scene.flags = off.flags;
+    expect(api.sweepBounds(wall("w", 2, 10))).toEqual(FULL);
+  });
+});
+
 describe("api.blocks", () => {
   const bounds = { bottom: 0, top: 10 };
   it("a span within the bounds is stopped, ends included", () => {
