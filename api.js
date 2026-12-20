@@ -1,5 +1,6 @@
 // api.js — game.modules.get("wall-profile").api, the contract Penumbra, Slow
 // Doors, Wall Murals and macros read heights through (README: API).
+// client/wall-profile-adapter.js names these functions: a rename here is a rename there.
 
 import { setBypass } from "./const.js";
 import { wallBoundsUpdate, tokenHeightUpdate, heightsOn, heightsChanged } from "./height-flags.js";

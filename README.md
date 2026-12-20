@@ -56,24 +56,30 @@ In scenes with Advanced vision on (the default). Elsewhere, Foundry's own vision
 - **libWrapper** (required).
 - **Wall Height**: declared a conflict. Disable it; its data is not read.
 - **Alternative Token Visibility** (not needed): if active, it decides which tokens are seen; this module then only shapes vision and fog.
-- **Slow Doors**: its door pieces (open leaves, sliding panels) and lintels (the wall above or below a doorway while the door is open or moving) throw shadow strips like walls, worked out again every frame a door moves (`slowDoors.edgesChanged`). Reveal funnels and light-only copies stay Slow Doors' own, as do seeing under pieces and lintels and whether they block sight. Seeing under a door wall itself is left to Slow Doors when it reports that it manages that wall (`managesWall`), so doors look the same with or without this module.
-- **Penumbra**: its light-only edges (`edge.heightBounds`) are left alone.
+- **Slow Doors**: its door pieces (open leaves, sliding panels) and lintels (the wall above or below a doorway while the door is open or moving) throw shadow strips like walls, worked out again every frame a door moves. Reveal funnels and light-only copies stay Slow Doors' own, as do seeing under pieces and lintels and whether they block sight. Seeing under a door wall itself is left to Slow Doors, so doors look the same with or without this module. A Slow Doors that registers its edges and walls through the API (below) is read from the registry; an older one is read from its edge markers, its `slowDoors.edgesChanged` hook and its `managesWall`.
+- **Penumbra**: light-only edges (registered with the role `light`, or carrying `edge.heightBounds`) are left alone.
+- **Wall Murals**: a door it shadows for a viewer throws no strip for that viewer, and a wall whose mural casts the eye shadow counts for the lean. It answers through its own `coversDoorSight` and `castsEyeShadow`.
 - **Heightmaps**: its terrain sight edges are left alone.
 
 ## API
 
-Other modules read and write heights only through `game.modules.get("wall-profile")?.api`, so they never depend on how Wall Profile stores them. Penumbra and Slow Doors list `wall-profile` under `recommends` and ask for the API when a feature runs; without Wall Profile, their walls count as full height.
+Other modules read and write heights only through `game.modules.get("wall-profile")?.api`, so they never depend on how Wall Profile stores them. Wall Profile attaches the API at `init`; a caller asks for it at each call. Wall Profile answers every height question: the bounds of a wall or an edge, a token's eye, the floor, a sweep's span and whether an edge stops it.
 
 Heights:
 - `heightsApply(scene?)`: whether heights apply in the scene (its Advanced Vision; the viewed scene by default).
 - `getWallBounds(wall, context?)`: `{ bottom, top }` for a Wall placeable or WallDocument; ±Infinity for no limit. A wall with no top gets Default Wall Height, counted from its bottom or, with no bottom, from the floor of `context` (`{ level }` or `{ poly }`; the viewed level without one).
+- `sweepBounds(wall, context?)`: `getWallBounds` with the scene switch applied: full height where Advanced Vision is off in the wall's scene.
+- `edgeBounds(edge, context?)`: `{ bottom, top }` of any edge as sweeps use them. A registered edge has its registered bounds; an unregistered edge with a Slow Doors marker has the marker's; a wall's edge has `sweepBounds` of its wall; every other edge is full height.
 - `defaultWallHeight()`: the Default Wall Height setting, 0 when off.
 - `wallBoundsUpdate(bottom, top)`: update data for `WallDocument#update` (no limit saved as null).
+- `heightsChanged(changes)`: whether a document update sets or removes a height Wall Profile stores.
+- `wallConfigSection(root)`: the fieldset Wall Profile adds to a wall's window (`root`: the window's element), or null.
 - `setWallBounds(bottom, top, walls?)`: saves the bounds on the given walls of the viewed scene (default: the controlled walls, or every wall).
 - `eye(token)`: a Token's or TokenDocument's eye height (elevation plus token height).
 - `tokenHeightUpdate(height)`: update data for `TokenDocument#update` that sets a token's own height (0 or null: automatic).
 - `sourceBounds(doc)`: `{ bottom, top }` of a token (feet to eye), light or sound (elevation to Range top).
-- `sweepSpan(polygon)`: `{ b, t }`, the height span a sweep tests walls against (null before it is initialised).
+- `sweepSpan(polygon)`: `{ b, t }`, the height span a sweep tests walls against: the span recorded when the sweep was initialised, else the span worked out from its source. Null for a sweep with no source object.
+- `blocks(span, bounds)`: whether an edge with these bounds stops a sweep with this span. It does when the span lies within the bounds.
 
 Hooks:
 - `wallProfile.defaultWallHeightChanged` (value): Default Wall Height changed. Modules that cache wall heights rebuild them.
@@ -84,9 +90,17 @@ Vision:
 - `leanPoint(visionSource, a?, b?)`: where a vision source looks over wall a-b from; with no wall, the eye's one lean point this frame.
 - `leanFade(visionSource, a, b)`, `leanSettings()`: the lean's fade at that wall (0..1) and `{ on, inset, range }`.
 
-Diagnostics:
+Edges and walls another module owns:
+- `registerEdge(id, { bottom, top, role, wallId? })`: the bounds of an edge the caller makes, kept by edge id (sweeps copy edges; the id survives). `role` is `piece` or `lintel` (both throw shadow strips like walls) or `light` (left to its owner). `wallId` names the door wall a piece or lintel belongs to. A missing or null `bottom` or `top` is no limit. Registering an id again replaces its bounds; call it again whenever the edge moves.
+- `unregisterEdge(id)`: forgets the edge. Wall Profile also forgets every registered edge when the canvas is torn down, so a module registers its edges again for each scene it draws.
+- `registerProvider(moduleId, { seesUnder?, shadowsDoor?, countsForLean? })`: the caller's answers about its walls. `seesUnder(wallId)`: the caller looks under this wall itself, so see-under leaves it alone. `shadowsDoor(wallId, visionSource)`: the caller hides this door for this vision source itself, so its pieces and lintels throw no strip for that source. `countsForLean(wallId)`: a wall with no strip of Wall Profile's still pulls the eye's lean point. Each answer is `true` or `false`, asked in hot loops, so it must be cheap. A provider that throws is reported once and counts as answering no. Registering again replaces the caller's earlier answers.
+- Every `registerEdge`, `unregisterEdge` and canvas teardown advances one edge epoch. Each viewer's strips and the outline view are worked out again after it, and the vision is redrawn.
+
+Client adapter: `client/wall-profile-adapter.js` holds every call a client makes into Wall Profile, for Wall Profile 0.8.0 and later. A module that requires Wall Profile vendors the file unchanged and reads heights through it alone; a unit test in its repository compares the copy with the published file. The release zip carries it.
+
+Diagnostics, under `api.debug` (each also under its old name on `api` for one release):
 - `sweepEye(polygon)`, `seeUnder(polygon)`: on a sight polygon.
-- `sourceInfo(visionSource)`: the low walls a token looks over (with their strips' push factors).
+- `sourceInfo(visionSource)`: a copy of the low walls a token looks over (with their strips' push factors).
 - `tokenHidden(visionSource, token, point)`: whether a token at a point is hidden behind a low wall.
 - `measureStrips(visionSource, quality?)`: a token's strips worked out fresh, timed (benchmarks).
 - `setBypass(on)`: this module off on this client only, nothing saved (benchmarks).
