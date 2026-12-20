@@ -2,9 +2,9 @@
 // Doors, Wall Murals and macros read heights through (README: API).
 
 import { setBypass } from "./const.js";
-import { wallBoundsUpdate, tokenHeightUpdate, heightsOn } from "./height-flags.js";
+import { wallBoundsUpdate, tokenHeightUpdate, heightsOn, heightsChanged } from "./height-flags.js";
 import { eye, sourceBounds } from "./height-model/eye.js";
-import { spanOf } from "./height-model/sweeps.js";
+import { spanFor } from "./height-model/sweeps.js";
 import { sweepEye, seeUnder } from "./see-under.js";
 import { sourceInfoCopy, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
 import { pushFactor } from "./core/geometry.js";
@@ -15,6 +15,7 @@ import { registerEdge, unregisterEdge } from "./height-model/registry.js";
 import { registerProvider } from "./height-model/providers.js";
 import { settingOr } from "./settings.js";
 import { vantage, leanShare, leanSettings } from "./lean.js";
+import { wallConfigSection } from "./height-config.js";
 
 function controlledWalls() {
   const controlled = globalThis.canvas?.walls?.controlled ?? [];
@@ -53,7 +54,11 @@ export function makeApi() {
     eye: token => eye(token),
     tokenHeightUpdate,
     sourceBounds: docOrObject => sourceBounds(docOrObject),
-    sweepSpan: poly => spanOf(poly),
+    sweepSpan: poly => spanFor(poly),
+    // Whether a document update sets or removes a height this module stores.
+    heightsChanged,
+    // The fieldset this module adds to a wall's window (root: the window's element), or null.
+    wallConfigSection,
     // k = (eye - floor) / (eye - h): how far past a wall's edge a line of sight over or under it meets the floor.
     pushFactor,
     // The ground height behind a wall for a line of sight: floorAt({ source })

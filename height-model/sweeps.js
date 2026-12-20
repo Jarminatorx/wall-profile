@@ -83,3 +83,12 @@ export function sweepSpan(object, type) {
   }
   return { b: -Infinity, t: Infinity };
 }
+
+// api.sweepSpan: the span recorded when the sweep was initialised, else the
+// span worked out from its source; null for a sweep with no source object.
+export function spanFor(poly) {
+  const recorded = spanOf(poly);
+  if (recorded) return { b: recorded.b, t: recorded.t };
+  const object = sweepObject(poly?.origin, poly?.config);
+  return object ? sweepSpan(object, poly.config?.type) : null;
+}

@@ -1,6 +1,6 @@
 // The module's init: settings, the wrappers, the API.
 import { describe, it, expect, beforeAll } from "vitest";
-import { mods, settings } from "./stubs.mjs";
+import { mods, settings, Token } from "./stubs.mjs";
 const hooks = {}; globalThis.Hooks = { on: (n, f) => (hooks[n] ??= []).push(f), once: (n, f) => (hooks[n] ??= []).push(f) };
 const registered = [], wrappers = [], warned = [];
 game.settings.register = (id, key, cfg) => registered.push({ id, key, cfg });
@@ -120,8 +120,33 @@ describe("the API", () => {
     expect(api.tokenHeightUpdate(4)["flags.wall-profile.tokenHeight"]).toBe(4);
     expect(api.tokenHeightUpdate(0)["flags.wall-profile.tokenHeight"]).toBeNull();
   });
-  it("sweepSpan: null before a sweep is initialised", () => {
+  it("sweepSpan: null for a sweep with no source object", () => {
     expect(api.sweepSpan({})).toBeNull();
+  });
+  it("sweepSpan: worked out from the source when the sweep recorded none", () => {
+    const token = new Token(11, 5);
+    expect(api.sweepSpan({ config: { type: "sight", source: { object: token } } })).toEqual({ b: 11, t: 11 });
+    expect(api.sweepSpan({ config: { type: "move", source: { object: token } } })).toEqual({ b: 5, t: 11 });
+    expect(api.sweepSpan({ origin: { object: token }, config: { type: "sight" } })).toEqual({ b: 11, t: 11 });
+  });
+  it("sweepSpan: the recorded span wins, handed out as a copy", async () => {
+    const { setSpan } = await import("../../height-model/sweeps.js");
+    const poly = { config: { type: "sight", source: { object: new Token(11, 5) } } };
+    setSpan(poly, { b: 3, t: 4 });
+    api.sweepSpan(poly).b = 99;
+    expect(api.sweepSpan(poly)).toEqual({ b: 3, t: 4 });
+  });
+  it("heightsChanged: an update that sets or removes a height, in either form", () => {
+    expect(api.heightsChanged({ flags: { "wall-profile": { top: 4 } } })).toBe(true);
+    expect(api.heightsChanged({ "flags.wall-profile.bottom": null })).toBe(true);
+    expect(api.heightsChanged({ flags: { "-=wall-profile": null } })).toBe(true);
+    expect(api.heightsChanged({ c: [0, 0, 1, 1], flags: { "slow-doors": {} } })).toBe(false);
+  });
+  it("wallConfigSection: the fieldset around Wall top, or null before it is added", () => {
+    const fieldset = {};
+    const root = { querySelector: sel => (sel === '[name="flags.wall-profile.top"]' ? { closest: tag => (tag === "fieldset" ? fieldset : null) } : null) };
+    expect(api.wallConfigSection(root)).toBe(fieldset);
+    expect(api.wallConfigSection({ querySelector: () => null })).toBeNull();
   });
   it("heightsApply follows the scene's Advanced Vision", () => {
     expect(api.heightsApply({ flags: { "wall-profile": { advancedVision: false } } })).toBe(false);

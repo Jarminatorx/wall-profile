@@ -66,6 +66,11 @@ function fitted(app, added) {
   return added;
 }
 
+// api.wallConfigSection: the fieldset renderWallConfig adds to a wall's window, or null.
+export function wallConfigSection(root) {
+  return anchor(root, field("top"), "fieldset");
+}
+
 export function renderWallConfig(app, html) {
   const root = rootOf(app, html);
   if (!root || !heightsOn() || has(root, field("top"))) return false;
