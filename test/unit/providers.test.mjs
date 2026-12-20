@@ -44,6 +44,14 @@ describe("registerProvider", () => {
       P.registerProvider("another-client", {});
     }
   });
+  it("answers for a wall's window: saving every change itself, and the fields it saves", () => {
+    const mine = {};
+    expect(P.appliesWallChanges()).toBe(false);
+    P.registerProvider(CLIENT, { appliesWallChanges: () => true, ownsConfigField: el => el === mine });
+    expect(P.appliesWallChanges()).toBe(true);
+    expect(P.ownsConfigField(mine)).toBe(true);
+    expect(P.ownsConfigField({})).toBe(false);
+  });
   it("a provider that throws answers no and is reported once", () => {
     const errors = [], error = console.error;
     console.error = (...args) => errors.push(args);

@@ -81,11 +81,17 @@ export function coveredKey(doorIds, visionSource) {
   return key;
 }
 
+// An edge registered as "other" keeps its wall's bounds.
+function boundedEntry(id) {
+  const entry = registeredEdge(id);
+  return entry?.role === "other" ? null : entry;
+}
+
 // api.edgeBounds: { bottom, top } of any edge, for a sweep on `level`. A
 // registered edge has its own; one that still carries a marker has the
 // marker's; a wall's edge has the wall's as sweeps use them; any other is full height.
 export function edgeBounds(edge, level) {
-  const own = registeredEdge(edge.id) ?? slowDoors.pieceBounds(edge) ?? penumbra.markedBounds(edge);
+  const own = boundedEntry(edge.id) ?? slowDoors.pieceBounds(edge) ?? penumbra.markedBounds(edge);
   if (own) return { bottom: own.bottom, top: own.top };
   return edge.object ? sweepBounds(edge.object, level) : FULL_HEIGHT;
 }
@@ -101,12 +107,13 @@ export function edgeRole(edge) {
 }
 
 const point = p => ({ x: p.x, y: p.y });
+const STRIP_ROLES = new Set(["piece", "lintel"]);
 
 // A piece or lintel another module owns: { bottom, top, lintel, wallId }, or
 // null. The registry answers first; an edge it lacks may carry Slow Doors' markers.
 function pieceOf(e) {
   const entry = registeredEdge(e.id);
-  if (entry) return entry.role === "light" ? null : { bottom: entry.bottom, top: entry.top, lintel: entry.role === "lintel", wallId: entry.wallId };
+  if (entry) return !STRIP_ROLES.has(entry.role) ? null : { bottom: entry.bottom, top: entry.top, lintel: entry.role === "lintel", wallId: entry.wallId };
   const marked = slowDoors.pieceBounds(e);
   return marked && { ...marked, wallId: slowDoors.doorWallId(e) };
 }

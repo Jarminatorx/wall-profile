@@ -3,7 +3,7 @@
 
 import { finiteOr } from "../core/numbers.js";
 
-const ROLES = new Set(["piece", "lintel", "light"]);
+const ROLES = new Set(["piece", "lintel", "light", "other"]);
 const registered = new Map();
 const listeners = new Set();
 let epoch = 0;
@@ -22,7 +22,8 @@ export function edgesChanged() {
   for (const listener of listeners) listener();
 }
 
-// role: "piece" and "lintel" throw shadow strips like walls; "light" is left to its owner.
+// role: "piece" and "lintel" throw shadow strips like walls; "light" is left to its owner;
+// "other" is an edge its owner handles whole, with its wall's bounds and no strip.
 // wallId: the door wall a piece or lintel belongs to.
 export function registerEdge(id, { bottom, top, role, wallId = null }) {
   if (typeof id !== "string" || !id) throw new TypeError("registerEdge: id must be the edge's id");

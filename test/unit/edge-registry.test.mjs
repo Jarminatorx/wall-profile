@@ -4,7 +4,8 @@ import { Token, wall, wallEdge } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const S = await import("../../shadow-strips.js");
 const R = await import("../../height-model/registry.js");
-const { isPlainWall } = await import("../../height-model/edges.js");
+const E = await import("../../height-model/edges.js");
+const { isPlainWall } = E;
 
 const o = { x: 0, y: 0 };
 function source(eye, edges) {
@@ -29,6 +30,16 @@ describe("the edge registry", () => {
   it("refuses an edge with no id or an unknown role", () => {
     expect(() => R.registerEdge("", { top: 8, role: "piece" })).toThrow(TypeError);
     expect(() => R.registerEdge("door-leaf", { top: 8, role: "funnel" })).toThrow(TypeError);
+  });
+  it("an edge registered as other is another module's, with its wall's bounds and no strip", () => {
+    const w = wall("W1", undefined, 6);
+    const e = wallEdge(w, -50, 200, 50, 200, { id: "funnel" });
+    expect(isPlainWall(e)).toBe(true);
+    R.registerEdge("funnel", { role: "other" });
+    expect(isPlainWall(e)).toBe(false);
+    expect(E.edgeRole(e)).toBe("other");
+    expect(E.edgeBounds(e, null).top).toBe(6);
+    expect(S.sourceInfo(source(10, [e])).walls).toEqual([]);
   });
   it("hands out bounds a caller cannot alter", () => {
     R.registerEdge("door-leaf", { top: 8, role: "piece" });
