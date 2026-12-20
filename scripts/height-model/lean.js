@@ -11,7 +11,7 @@
 // Raised walls (seeing under) and Foundry's own
 // line of sight still use the centre.
 
-import { settingOr, DEFAULT_RANGE } from "../host/settings.js";
+import { setting, DEFAULT_RANGE } from "../host/settings.js";
 import { segmentDistance } from "../core/geometry.js";
 import { leanFade, leanToward } from "../core/lean.js";
 import { sourceOrigin } from "./sweeps.js";
@@ -20,7 +20,7 @@ import { sourceOrigin } from "./sweeps.js";
 // the wall, full at the wall, none at this distance (smoothly at both ends).
 // 0: no fade.
 function leanRange() {
-  const v = settingOr("leanRange");
+  const v = setting("leanRange");
   return v >= 0 ? v : DEFAULT_RANGE;
 }
 
@@ -31,11 +31,11 @@ function pxPerUnit() {
 
 // How far (px) a token leans from its centre.
 export function leanReach(token) {
-  if (!settingOr("lean") || !token) return 0;
+  if (!setting("lean") || !token) return 0;
   const w = Number(token.w ?? token.width), h = Number(token.h ?? token.height);
   const half = Math.min(Number.isFinite(w) ? w : 0, Number.isFinite(h) ? h : 0) / 2;
   if (!(half > 0)) return 0;
-  return Math.max(0, half - settingOr("leanInset") * pxPerUnit());
+  return Math.max(0, half - setting("leanInset") * pxPerUnit());
 }
 
 // A token's lean at the current settings, for core/lean.js: { reach, rangePx }.
@@ -55,7 +55,7 @@ export function vantage(visionSource, a, b) {
 // Lean Range and beyond). For other modules (Wall Murals' eye size) to fade
 // exactly as Wall Profile's lean does.
 export function leanShare(visionSource, a, b) {
-  if (!settingOr("lean")) return 0;
+  if (!setting("lean")) return 0;
   const o = sourceOrigin(visionSource);
   if (!Number.isFinite(o.x) || !Number.isFinite(o.y) || !a || !b) return 0;
   return leanFade(segmentDistance(o, a, b), leanRange() * pxPerUnit());
@@ -63,5 +63,5 @@ export function leanShare(visionSource, a, b) {
 
 // The lean's settings, in scene units: { on, inset, range } (range 0 = no fade).
 export function leanSettings() {
-  return { on: settingOr("lean"), inset: settingOr("leanInset"), range: leanRange() };
+  return { on: setting("lean"), inset: setting("leanInset"), range: leanRange() };
 }

@@ -2,9 +2,10 @@
 // way real walls do. Heights apply only where the scene's Advanced Vision
 // is on; otherwise Foundry's own behaviour, untouched.
 
-import { MODULE_ID, log, startSettingsCache, errorOnce } from "./host/const.js";
+import { MODULE_ID } from "./host/const.js";
+import { startSettingsCache, registerSettings } from "./host/settings.js";
+import { log, errorOnce } from "./host/log.js";
 import { wrap } from "./host/lib-wrapper.js";
-import { registerSettings } from "./host/settings.js";
 import * as atv from "./vision/tokenvisibility.js";
 import { identifyEdgesWrapper } from "./vision/see-under.js";
 import { refreshVisibilityWrapper, testLOSWrapper, clearSilhouettes } from "./vision/shadow-strips.js";

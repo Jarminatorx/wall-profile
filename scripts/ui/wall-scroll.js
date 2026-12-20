@@ -18,8 +18,9 @@
 // before Foundry does, takes only the gestures above over a hovered wall the
 // user may change, and leaves everything else to Foundry.
 
-import { MODULE_ID, log } from "../host/const.js";
-import { settingOr } from "../host/settings.js";
+import { MODULE_ID } from "../host/const.js";
+import { setting } from "../host/settings.js";
+import { log } from "../host/log.js";
 import { wallBounds, wallBoundsUpdate } from "../host/height-flags.js";
 import { findLabel, labelText } from "./wall-label.js";
 import { floorAt } from "../height-model/floor.js";
@@ -85,7 +86,7 @@ export async function save() {
 // The window's wheel listener (capture). Returns true when it took the event.
 export function onWheel(event) {
   if (!event || !(event.shiftKey || event.altKey) || event.ctrlKey || event.metaKey) return false;
-  if (!settingOr("scrollHeights")) return false;
+  if (!setting("scrollHeights")) return false;
   const cv = globalThis.canvas;
   if (!cv?.ready || !cv.walls?.active) return false;
   const view = cv.app?.view ?? cv.app?.canvas;

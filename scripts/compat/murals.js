@@ -8,7 +8,8 @@
 // api.coversDoorSight(wallId, visionSource) is a live, cheap answer, true only
 // for the token the eye shadow is drawn from.
 
-import { errorOnce, moduleActive } from "../host/const.js";
+import { moduleActive } from "../host/const.js";
+import { errorOnce } from "../host/log.js";
 
 const MURALS_ID = "penumbra-wall-murals";
 

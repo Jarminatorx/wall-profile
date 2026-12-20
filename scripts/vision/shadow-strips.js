@@ -22,7 +22,8 @@
 // or their feet are below the line under a raised wall. Not registered when
 // Alternative Token Visibility is active: it decides token visibility.
 
-import { sightEffectsOn, log, debugOn, traceChanges, errorOnce } from "../host/const.js";
+import { sightEffectsOn, debugOn } from "../host/settings.js";
+import { log, traceChanges, errorOnce } from "../host/log.js";
 import { heightsOn } from "../host/height-flags.js";
 import { eye as eyeOf, isToken } from "../height-model/eye.js";
 import { floorAt, levelOfSource } from "../height-model/floor.js";

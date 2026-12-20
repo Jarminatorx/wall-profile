@@ -7,7 +7,7 @@
 // out. What a player can make out is the same at every level; only the
 // edges are rougher.
 
-import { settingOr } from "../host/settings.js";
+import { setting } from "../host/settings.js";
 
 export const QUALITY = {
   high:   { tolerance: 0,   minStrip: 0.5 },   // as Foundry draws it
@@ -16,7 +16,7 @@ export const QUALITY = {
 };
 
 export function quality() {
-  const key = settingOr("quality");
+  const key = setting("quality");
   return { key, ...QUALITY[key] };
 }
 

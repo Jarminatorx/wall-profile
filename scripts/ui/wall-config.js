@@ -19,8 +19,9 @@
 // Off: core's copy, with the same height label written on it, following
 // the height sliders as they move.
 
-import { MODULE_ID, log, errorOnce } from "../host/const.js";
-import { settingOr } from "../host/settings.js";
+import { MODULE_ID } from "../host/const.js";
+import { setting } from "../host/settings.js";
+import { log, errorOnce } from "../host/log.js";
 import { wallBounds } from "../host/height-flags.js";
 import { drawLabel } from "./wall-label.js";
 import { appliesWallChanges, ownsConfigField } from "../height-model/providers.js";
@@ -32,7 +33,7 @@ import { appliesWallChanges, ownsConfigField } from "../height-model/providers.j
 // shown and live. Otherwise calls through. (Setting options.preview does
 // nothing: ApplicationV2 freezes its options.)
 export function createPreviewWrapper(wrapped, data = {}, ...rest) {
-  if (settingOr("liveWallPoints") && this?.document?.documentName === "Wall") {
+  if (setting("liveWallPoints") && this?.document?.documentName === "Wall") {
     try {
       const preview = this.document.clone(data ?? {});
       preview._destroyed = true;
@@ -94,7 +95,7 @@ const watches = new WeakMap();   // a window's root element -> the AbortControll
 export function watchChanges(app, root) {
   if (!root?.addEventListener) return false;
   watches.get(root)?.abort();
-  if (!settingOr("applyImmediately") || appliesWallChanges()) return false;
+  if (!setting("applyImmediately") || appliesWallChanges()) return false;
   const watch = new AbortController();
   watches.set(root, watch);
   const waiting = new Map();   // field name -> timer

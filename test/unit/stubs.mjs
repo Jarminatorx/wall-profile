@@ -3,9 +3,11 @@
 import { recordSpan, objectSpan } from "../../scripts/height-model/sweeps.js";
 import { wallBounds, heightsOn } from "../../scripts/host/height-flags.js";
 import { registerEdge } from "../../scripts/height-model/registry.js";
+import { SETTINGS } from "../../scripts/host/settings.js";
 
 export const mods = new Map([["wall-profile", {}]]);
-export const settings = { enabled: true, debug: false };
+// A setting a test has not set reads as its registered default, as game.settings.get gives it.
+export const settings = {};
 
 class Point { constructor(x, y) { this.x = x; this.y = y; } equals(p) { return p.x === this.x && p.y === this.y; } }
 class Rectangle {
@@ -96,7 +98,7 @@ globalThis.foundry = {
 };
 globalThis.game = {
   modules: { get: id => mods.get(id) },
-  settings: { get: (_, k) => settings[k], register() {} },
+  settings: { get: (_, k) => (k in settings ? settings[k] : SETTINGS[k].default), register() {} },
   user: { isGM: true }, i18n: { localize: k => k, format: k => k }
 };
 globalThis.canvas = { ready: true, scene: { flags: {} } };

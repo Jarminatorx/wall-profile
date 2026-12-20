@@ -1,7 +1,7 @@
 // height-model/providers.js — the questions about a wall that another module
 // answers. A module registers its answers once; sweeps and strips ask them all.
 
-import { errorOnce } from "../host/const.js";
+import { errorOnce } from "../host/log.js";
 
 const QUESTIONS = ["seesUnder", "shadowsDoor", "countsForLean", "appliesWallChanges", "ownsConfigField"];
 const providers = new Map();

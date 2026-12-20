@@ -1,8 +1,8 @@
 // height-config.js — height fields in the wall, light, sound, token and scene
 // windows (height-flags.js).
 
-import { errorOnce } from "../host/const.js";
-import { settingOr } from "../host/settings.js";
+import { setting } from "../host/settings.js";
+import { errorOnce } from "../host/log.js";
 import { field, wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn } from "../host/height-flags.js";
 import { eye as eyeOf } from "../height-model/eye.js";
 
@@ -92,7 +92,7 @@ export function renderAmbientLightConfig(app, html) {
   const lightingName = field("advancedLighting");
   const walls = anchor(root, "walls", ".form-group");
   if (walls && !has(root, lightingName)) {
-    const global = settingOr("advancedLighting");
+    const global = setting("advancedLighting");
     const hints = [global && hint(t("AdvancedLightingGlobal")), hint(t("AdvancedLightingHint"))].filter(Boolean);
     const own = advancedLighting(doc);
     walls.insertAdjacentHTML("afterend", formGroup(t("AdvancedLighting"), checkbox(lightingName, own, global), { hints }));

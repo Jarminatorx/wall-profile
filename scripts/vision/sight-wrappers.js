@@ -3,7 +3,7 @@
 // the wall's band, tokens see from their eye, and doors follow the
 // controlled token's eye.
 
-import { errorOnce } from "../host/const.js";
+import { errorOnce } from "../host/log.js";
 import { wrap } from "../host/lib-wrapper.js";
 import { wallBounds, heightsChanged } from "../host/height-flags.js";
 import { drawLabel } from "../ui/wall-label.js";

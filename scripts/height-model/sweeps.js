@@ -1,6 +1,6 @@
 // height-model/sweeps.js — what is known of each sweep polygon.
 
-import { settingOr } from "../host/settings.js";
+import { setting } from "../host/settings.js";
 import { advancedLighting } from "../host/height-flags.js";
 import { eye, isToken, sourceBounds } from "./eye.js";
 import { currentTokenElevation } from "./viewer.js";
@@ -75,7 +75,7 @@ export function objectSpan(object, type) {
   if (isInstance(object, P.AmbientLight) || isInstance(object, P.AmbientSound)) {
     const doc = object.document ?? {};
     const viewer = currentTokenElevation();
-    if (settingOr("advancedLighting") || advancedLighting(doc) || viewer === null) {
+    if (setting("advancedLighting") || advancedLighting(doc) || viewer === null) {
       const { bottom, top } = sourceBounds(doc);
       return { b: bottom, t: top };
     }

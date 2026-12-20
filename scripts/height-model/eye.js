@@ -1,7 +1,7 @@
 // height-model/eye.js — a token's eye, and the heights a source's sweep starts and ends at.
 
 import { moduleActive } from "../host/const.js";
-import { settingOr } from "../host/settings.js";
+import { setting } from "../host/settings.js";
 import { tokenHeight, lightRangeTop } from "../host/height-flags.js";
 
 export function isToken(object) {
@@ -35,10 +35,10 @@ export function eyeHeight(doc, { auto, multiplier, defaultHeight, fromDepth, dis
 // A token's eye (a Token placeable or TokenDocument), at the current settings.
 export function eye(token) {
   return eyeHeight(token?.document ?? token ?? {}, {
-    auto: settingOr("autoTokenHeight"),
-    multiplier: settingOr("tokenHeightMultiplier"),
-    defaultHeight: settingOr("defaultTokenHeight"),
-    fromDepth: settingOr("eyeFromDepth"),
+    auto: setting("autoTokenHeight"),
+    multiplier: setting("tokenHeightMultiplier"),
+    defaultHeight: setting("defaultTokenHeight"),
+    fromDepth: setting("eyeFromDepth"),
     distance: Number(globalThis.canvas?.scene?.dimensions?.distance) || 5,
     ducking: moduleActive("levelsautocover")
   });

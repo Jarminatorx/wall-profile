@@ -4,7 +4,7 @@
 // `refresh` names what a change needs redrawn; the entry file maps it to code.
 // `hook` is called with the new value, for modules that keep their own copy.
 
-import { MODULE_ID, setting, clearSettingsCache } from "./const.js";
+import { MODULE_ID } from "./const.js";
 
 export const DEFAULT_INSET = 0.5;
 export const DEFAULT_RANGE = 20;
@@ -29,8 +29,36 @@ export const SETTINGS = {
   advancedLighting: { scope: "world", type: Boolean, default: true, refresh: "all" }
 };
 
-export function settingOr(key) {
-  return setting(key) ?? SETTINGS[key].default;
+let bypass = false;
+// Benchmarks: off on this client only, nothing saved.
+export function setBypass(on) { bypass = !!on; }
+
+// The world switch (on by default).
+export function sightEffectsOn() {
+  return !bypass && setting("enabled");
+}
+
+export function debugOn() {
+  return setting("debug") === true;
+}
+
+// Settings are read in hot paths (every low wall, every eye-height read
+// while a token moves), and Foundry's settings store is slow to ask, so once
+// the module is running each value is kept until a setting changes
+// (cleared from every setting's onChange and on Foundry's setting hooks).
+const settingsCache = new Map();
+let caching = false;
+export function setting(key) {
+  if (caching && settingsCache.has(key)) return settingsCache.get(key);
+  const v = game.settings.get(MODULE_ID, key);
+  if (caching) settingsCache.set(key, v);
+  return v;
+}
+export function clearSettingsCache() { settingsCache.clear(); }
+export function startSettingsCache() {
+  if (caching) return;
+  caching = true;
+  for (const hook of ["clientSettingChanged", "updateSetting", "createSetting", "deleteSetting"]) Hooks.on(hook, clearSettingsCache);
 }
 
 const capital = s => s[0].toUpperCase() + s.slice(1);

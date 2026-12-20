@@ -1,6 +1,6 @@
 // wall-label.js — "top / bottom" written along a wall on the walls layer.
 
-import { settingOr } from "../host/settings.js";
+import { setting } from "../host/settings.js";
 import { heightsOn } from "../host/height-flags.js";
 
 export const LABEL_NAME = "wall-profile-label";
@@ -10,7 +10,7 @@ export function labelText({ bottom, top }) {
 }
 
 export function labelsShown({ bottom, top }) {
-  return settingOr("wallLabels") && heightsOn() && (Number.isFinite(top) || Number.isFinite(bottom));
+  return setting("wallLabels") && heightsOn() && (Number.isFinite(top) || Number.isFinite(bottom));
 }
 
 // The angle of the line from (x0, y0) to (x1, y1), turned so text along it reads upright.

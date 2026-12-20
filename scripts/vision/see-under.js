@@ -25,7 +25,8 @@
 // polygon does). The set holds clones, so the shared edges' crossings are
 // never touched.
 
-import { sightEffectsOn, errorOnce } from "../host/const.js";
+import { sightEffectsOn } from "../host/settings.js";
+import { errorOnce } from "../host/log.js";
 import { recordedSpan, sweepObject, recordEye, recordPushed, forgetPushed } from "../height-model/sweeps.js";
 import { isToken } from "../height-model/eye.js";
 import { isPlainWall, ownerSeesUnder } from "../height-model/edges.js";

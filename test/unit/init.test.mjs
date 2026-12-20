@@ -212,7 +212,7 @@ describe("the settings cache: kept while running, cleared by any setting's onCha
   let C;
   beforeAll(async () => {
     console.warn = origWarn;
-    C = await import("../../scripts/host/const.js");
+    C = await import("../../scripts/host/settings.js");
   });
   it("setting read", () => {
     settings.lean = true;
@@ -237,7 +237,7 @@ describe("the settings cache: kept while running, cleared by any setting's onCha
 
 describe("errorOnce: a failure reported once per key, debug or not", () => {
   it("errorOnce: once per key, with the error", async () => {
-    const C = await import("../../scripts/host/const.js");
+    const C = await import("../../scripts/host/log.js");
     const errors = [], error = console.error;
     console.error = (...a) => errors.push(a);
     const err = new Error("x");
