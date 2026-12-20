@@ -4,8 +4,9 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { Token, AmbientLight, settings, wall, wallEdge } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const g = await import("../../geometry.js");
+const g = await import("../../core/geometry.js");
 const S = await import("../../shadow-strips.js");
+const { K } = await import("./cutting.mjs");
 
 describe("the band behind a wall", () => {
   it("eye 6 over a 3 ft wall on the floor: hidden from the wall to 2 x its distance", () => {
@@ -128,8 +129,8 @@ const visible = (pieces, x, y) => pieces.some(p => inside(p.outer, x, y) && !p.h
 describe("the cut", () => {
   let pieces6, quad;
   beforeAll(() => {
-    pieces6 = S.cutPolygon(square, S.stripQuads(S.sourceInfo(source(6))), o);
-    quad = S.stripQuads(S.sourceInfo(source(6)))[0];
+    pieces6 = K.cutPolygon(square, K.stripQuads(S.sourceInfo(source(6))), o);
+    quad = K.stripQuads(S.sourceInfo(source(6)))[0];
   });
   it("eye 6: the floor 200..400 px behind the 3 ft wall is cut out", () => {
     expect(pieces6).toBeTruthy();
@@ -148,26 +149,26 @@ describe("the cut", () => {
     expect(wrong).toBe(0);
   });
   it("in one piece (no eye given): exactly shape minus strip", () => {
-    const whole = S.cutPolygon(square, [quad]);
+    const whole = K.cutPolygon(square, [quad]);
     expect(whole.reduce((s, p) => s + area(p.outer) - p.holes.reduce((t, h) => t + area(h), 0), 0)).toBeNear(4000 * 4000 - area(quad), 1e-6);
   });
   it("eye 56: a thin strip behind the 3 ft wall (200..211)", () => {
-    const pieces56 = S.cutPolygon(square, S.stripQuads(S.sourceInfo(source(56))), o);
+    const pieces56 = K.cutPolygon(square, K.stripQuads(S.sourceInfo(source(56))), o);
     expect(visible(pieces56, 0, 205)).toBe(false);
     expect(visible(pieces56, 0, 215)).toBe(true);
   });
   it("eye 56: floor seen under the partition (600..730), hidden 730..933, seen again past it", () => {
-    const pieces56 = S.cutPolygon(square, S.stripQuads(S.sourceInfo(source(56))), o);
+    const pieces56 = K.cutPolygon(square, K.stripQuads(S.sourceInfo(source(56))), o);
     expect(visible(pieces56, 0, 700)).toBe(true);
     expect(visible(pieces56, 0, 800)).toBe(false);
     expect(visible(pieces56, 0, 940)).toBe(true);
   });
   it("nothing cut: null (drawn as is)", () => {
-    expect(S.cutPolygon(square, [])).toBeNull();
-    expect(S.cutPolygon(square, [[5000, 5000, 5100, 5000, 5100, 5100, 5000, 5100]])).toBeNull();
+    expect(K.cutPolygon(square, [])).toBeNull();
+    expect(K.cutPolygon(square, [[5000, 5000, 5100, 5000, 5100, 5100, 5000, 5100]])).toBeNull();
   });
   it("no Clipper: drawn as is", () => {
-    expect(S.cutPolygon(square, S.stripQuads(S.sourceInfo(source(56))), o, null)).toBeNull();
+    expect(K.cutPolygon(square, K.stripQuads(S.sourceInfo(source(56))), o, null)).toBeNull();
   });
 });
 
@@ -182,7 +183,7 @@ describe("overlapping strips (0.2.1): the house corner and the partition meeting
   const big = [0, 0, 3000, 0, 3000, 2000, 0, 2000];
   for (const [name, quads] of [["same turn", [westQ, northQ]], ["opposite turns", [westQ, northRev]]]) {
     for (const origin of [eye, null]) {
-      const pieces = S.cutPolygon(big, quads, origin);
+      const pieces = K.cutPolygon(big, quads, origin);
       it(`${name}${origin ? "" : ", one piece"}: just outside the house's north-west corner, behind the west wall and the north wall: hidden`, () => {
         expect(visible(pieces, 1300, 300)).toBe(false);
       });
@@ -232,7 +233,7 @@ describe("drawing into the vision mask", () => {
   it("a strip inside a slice: drawn as a hole", () => {
     // A strip wholly inside one sector's slice comes out as a hole in it.
     const holeQuad = [[-310, 1450, -210, 1450, -210, 1520, -310, 1520]];   // bearings 98-102 deg, inside the 90-112.5 sector
-    const holed = S.cutPolygon(square, holeQuad, o);
+    const holed = K.cutPolygon(square, holeQuad, o);
     expect(holed.some(p => p.holes.length === 1)).toBe(true);
     expect(visible(holed, -260, 1485)).toBe(false);
     expect(visible(holed, -260, 1400)).toBe(true);

@@ -5,9 +5,10 @@ import { createRequire } from "node:module";
 import { Token, settings, wall, wallEdge, sweep, reach, near } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const { floorAt } = await import("../../floor.js");
-const g = await import("../../geometry.js");
+const g = await import("../../core/geometry.js");
 const { seeUnder } = await import("../../see-under.js");
 const S = await import("../../shadow-strips.js");
+const { K } = await import("./cutting.mjs");
 const Q = await import("../../quality.js");
 
 const o = { x: 0, y: 0 };
@@ -82,8 +83,8 @@ describe("quality levels", () => {
   });
   it("a 2 px strip (40 px away, x1.057): drawn at high, left out at low", () => {
     const thin = S.sourceInfo(source(56, [wallEdge(wall("t", null, 3), -50, 40, 50, 40)]));
-    expect(S.stripQuads(thin, 0)).toHaveLength(1);
-    expect(S.stripQuads(thin, 4)).toHaveLength(0);
+    expect(K.stripQuads(thin, 0)).toHaveLength(1);
+    expect(K.stripQuads(thin, 4)).toHaveLength(0);
   });
   // Same picture at every level, give or take the detail
   for (const level of ["high", "medium", "low"]) {
@@ -92,7 +93,7 @@ describe("quality levels", () => {
       try {
         const vs = source(6, [stone]);
         const inf = S.sourceInfo(vs);
-        const p2 = S.cutPolygon(Q.simplify(circle, Q.quality().tolerance), S.stripQuads(inf, Q.quality().minStrip), o);
+        const p2 = K.cutPolygon(Q.simplify(circle, Q.quality().tolerance), K.stripQuads(inf, Q.quality().minStrip), o);
         expect(visible(p2, 0, 300)).toBe(false);
         expect(visible(p2, 0, 150)).toBe(true);
         expect(visible(p2, 0, 450)).toBe(true);
@@ -188,11 +189,11 @@ describe("0.3.2: something floating behind a raised partition, seen from below i
 describe("(6) sector culling gives the same picture", () => {
   const walls = [stone, wallEdge(wall("far", null, 3), -500, 1500, 500, 1500), wallEdge(wall("side", null, 3), -1500, -500, -1500, 500)];
   const inf = S.sourceInfo(source(6, walls));
-  const qs = S.stripQuads(inf);
+  const qs = K.stripQuads(inf);
   // a shape that stops short of the far wall (a tall wall at y 800 in the way)
   const shape = [-2000, -2000, 2000, -2000, 2000, 800, -2000, 800];
-  const culled = S.cutPolygon(shape, qs, o);
-  const plain = S.cutPolygon(shape, qs.map(q => [...q]), o);   // without .near: nothing skipped
+  const culled = K.cutPolygon(shape, qs, o);
+  const plain = K.cutPolygon(shape, qs.map(q => [...q]), o);   // without .near: nothing skipped
   let diff = 0;
   for (let x = -1990; x < 2000; x += 53) for (let y = -1990; y < 800; y += 47) if (visible(culled, x, y) !== visible(plain, x, y)) diff++;
   it(`culling strips beyond what a slice reaches changes nothing (${diff} differences)`, () => {

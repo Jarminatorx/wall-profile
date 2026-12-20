@@ -1,4 +1,4 @@
-// see-under.js — (1) Seeing under raised walls.
+// see-under.js — Seeing under raised walls.
 //
 // A wall whose bottom is above the floor blocks a viewer whose eye is inside
 // its height band (the height test, sight-wrappers.js). Looking under it, that viewer still
@@ -31,7 +31,7 @@ import * as slowDoors from "./compat/slow-doors.js";
 import * as penumbra from "./compat/penumbra.js";
 import { wallBounds, heightsOn } from "./height-flags.js";
 import { floorAt } from "./floor.js";
-import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "./geometry.js";
+import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "./core/geometry.js";
 
 // Sight senses that block like a solid wall where they apply: Normal, and
 // Proximity / Reverse Proximity (once Foundry says their threshold

@@ -48,6 +48,7 @@ for (const [label, nWalls, share, size] of cases) {
 import { createRequire } from "node:module";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const S = await import("../../shadow-strips.js");
+const { K } = await import("./cutting.mjs");
 const Q = await import("../../quality.js");
 for (const [label, nWalls, lowShare, size, jagged] of [
   ["3000 walls, 10% low (3 ft), unlimited sight, stepped shape", 3000, 0.1, null, false],
@@ -76,14 +77,14 @@ for (const [label, nWalls, lowShare, size, jagged] of [
     }
     return { object: new Token(6), los: { origin: o, getBounds: () => b, level: { edges: { getEdges: () => new Set(edges.filter(inB)) } } }, shape: { points: pts } };
   });
-  for (const run of runs.slice(0, 3)) S.cutPolygon(run.shape.points, S.stripQuads(S.sourceInfo({ ...run, los: { ...run.los } })), run.los.origin);   // warm up
+  for (const run of runs.slice(0, 3)) K.cutPolygon(run.shape.points, K.stripQuads(S.sourceInfo({ ...run, los: { ...run.los } })), run.los.origin);   // warm up
   const line = [];
   for (const [level, { tolerance, minStrip }] of Object.entries(Q.QUALITY)) {
     let strips = 0, t = 0;
     for (const run of runs) {
       const t0 = performance.now();
-      const q = S.stripQuads(S.sourceInfo({ ...run, los: { ...run.los } }), minStrip); strips += q.length;
-      S.cutPolygon(Q.simplify(run.shape.points, tolerance), q, run.los.origin);
+      const q = K.stripQuads(S.sourceInfo({ ...run, los: { ...run.los } }), minStrip); strips += q.length;
+      K.cutPolygon(Q.simplify(run.shape.points, tolerance), q, run.los.origin);
       t += performance.now() - t0;
     }
     line.push(`${level} ${(t / runs.length).toFixed(1)} ms (${Math.round(strips / runs.length)} strips)`);

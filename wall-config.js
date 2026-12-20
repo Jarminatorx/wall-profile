@@ -25,10 +25,6 @@ import { wallBounds } from "./height-flags.js";
 import { drawLabel } from "./wall-label.js";
 import * as slowDoors from "./compat/slow-doors.js";
 
-export function liveWallPointsOn() {
-  return settingOr("liveWallPoints");
-}
-
 // libWrapper MIXED on WallConfig#_createPreview (inherited from
 // PlaceableConfig). Live Wall Points on, for a wall: returns what core itself
 // returns when options.preview is off (a clone of the document that is never
@@ -36,7 +32,7 @@ export function liveWallPointsOn() {
 // shown and live. Otherwise calls through. (Setting options.preview does
 // nothing: ApplicationV2 freezes its options.)
 export function createPreviewWrapper(wrapped, data = {}, ...rest) {
-  if (liveWallPointsOn() && this?.document?.documentName === "Wall") {
+  if (settingOr("liveWallPoints") && this?.document?.documentName === "Wall") {
     try {
       const preview = this.document.clone(data ?? {});
       preview._destroyed = true;
@@ -62,9 +58,6 @@ export function labelPreview(wall) {
 // in a wall's window is saved as it is made, the same as Slow Doors' setting
 // of that name, for people without Slow Doors. While Slow Doors' own is on,
 // this stands aside (it already covers every wall).
-export function applyImmediatelyOn() {
-  return settingOr("applyImmediately");
-}
 
 // A form field's value as the document takes it.
 export function fieldValue(el) {
@@ -99,7 +92,7 @@ const LIVE_TYPES = new Set(["number", "text", "range", "search"]);
 export function watchChanges(app, root) {
   if (!root?.addEventListener) return false;
   root._wpLiveWatch?.abort();
-  if (!applyImmediatelyOn() || slowDoors.appliesWallChangesImmediately()) return false;
+  if (!settingOr("applyImmediately") || slowDoors.appliesWallChangesImmediately()) return false;
   const watch = root._wpLiveWatch = new AbortController();
   const waiting = new Map();   // field name -> timer
   const saveField = async el => {

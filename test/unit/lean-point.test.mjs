@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { Token, wall, wallEdge, settings, mods } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const S = await import("../../shadow-strips.js");
-const L = await import("../../lean.js");
+const L = await import("../../core/lean.js");
 
 canvas.dimensions = { size: 100, distance: 5 };   // 20 px a foot
 const token = Object.assign(new Token(19.5, 0), { id: "t", w: 100, h: 100 });
@@ -36,7 +36,7 @@ describe("two walls meeting at a corner", () => {
 it("one wall: the same lean as 0.6.4", () => {
   // straight toward it, faded
   const info = S.sourceInfo(source([wallEdge(wall("one", null, 3), -500, 60, 500, 60)]));
-  const per = L.leanToward({ x: 0, y: 0 }, { x: -500, y: 60 }, { x: 500, y: 60 }, 40);
+  const per = L.leanToward({ x: 0, y: 0 }, { x: -500, y: 60 }, { x: 500, y: 60 }, 40, 400);   // Lean Range 20 ft = 400 px
   expect(info.lean.x).toBeNear(per.x);
   expect(info.lean.y).toBeNear(per.y);
 });

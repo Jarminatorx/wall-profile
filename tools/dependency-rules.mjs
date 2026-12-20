@@ -22,7 +22,6 @@ export const RULES = {
 
 // The layer the architecture review gives each file that still sits outside the layer directories. An entry leaves when its file moves.
 export const PLANNED = {
-  "geometry.js": "core",
   "compat/lib-wrapper.js": "host",
   "const.js": "host",
   "height-flags.js": "host",

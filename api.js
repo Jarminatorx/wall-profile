@@ -6,7 +6,7 @@ import { wallBoundsUpdate, tokenHeightUpdate, heightsOn } from "./height-flags.j
 import { eye, sourceBounds, spanOf } from "./sight-wrappers.js";
 import { sweepEye, seeUnder } from "./see-under.js";
 import { sourceInfo, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
-import { pushFactor } from "./geometry.js";
+import { pushFactor } from "./core/geometry.js";
 import { floorAt, effectiveWallBounds } from "./floor.js";
 import { settingOr } from "./settings.js";
 import { vantage, leanShare, leanSettings } from "./lean.js";

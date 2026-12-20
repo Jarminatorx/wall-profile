@@ -1,4 +1,4 @@
-// shadow-strips.js — (2) Shadow strips behind walls lower than the eye.
+// shadow-strips.js — Shadow strips behind walls lower than the eye.
 //
 // The height test lets an eye above a wall's top see over it, at every distance.
 // Really, the floor just behind a low wall is hidden: out to where the line
@@ -29,12 +29,14 @@ import { floorAt, effectiveWallBounds } from "./floor.js";
 import { isPlainWall, blocksSightFrom } from "./see-under.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import * as murals from "./compat/murals.js";
-import { leanReach, eyeLeanPoint, vantageFor } from "./lean.js";
+import { leanOf } from "./lean.js";
 import { revealTexture } from "./token-reveal.js";
 import { quality, simplify, QUALITY } from "./quality.js";
-import { EPS, shadowBand, stripQuad, segmentDistance, farthestCorner, hiddenBehind } from "./geometry.js";
+import { EPS, shadowBand, farthestCorner, hiddenBehind } from "./core/geometry.js";
+import { eyeLeanPoint, vantageFor } from "./core/lean.js";
+import { stripQuads, insideFlat } from "./core/strips.js";
+import { cutPolygon } from "./core/cut.js";
 
-const CLIPPER_SCALE = 10;              // Clipper works in integers: 0.1 px
 const infoByLos = new WeakMap();       // a source's los polygon -> its low walls (recomputed with the los)
 const cutByShape = new WeakMap();      // a drawn shape -> { info, quality, pieces } (pieces null: draw as is)
 
@@ -128,11 +130,12 @@ export function sourceInfo(visionSource) {
   const walls = [];
   const candidates = los.level.edges.getEdges(bounds, { includeInnerBounds: false, includeOuterBounds: false });
   const overhead = [];
+  const lean = leanOf(token);
   const view = {
     o, eye, visionSource,
     mode: los.config?.edgeDirectionMode,
     radius: los.config?.externalRadius ?? 0,
-    lean: leanReach(token),   // px the token can lean (lean.js)
+    lean: lean.reach,
     leanWalls: [],            // walls with no strip of ours that still count for the lean
     doorIds: new Set()
   };
@@ -149,7 +152,7 @@ export function sourceInfo(visionSource) {
     if (band) walls.push({ ...seg, floor, ...band });
   }
   // One lean point for this eye (lean.js), every wall seen from it.
-  const leanAt = eyeLeanPoint(o, [...walls, ...view.leanWalls], view.lean);
+  const leanAt = eyeLeanPoint(o, [...walls, ...view.leanWalls], lean.reach, lean.rangePx);
   for (const w of walls) w.v = vantageFor(o, leanAt, w.a, w.b);
   const info = { o: { x: o.x, y: o.y }, eye, doors: doorGeneration, doorIds: [...view.doorIds], covered: coveredKey(view.doorIds, visionSource), walls, overhead, lean: leanAt, reach: bounds ? farthestCorner(o, bounds) : Infinity };
   infoByLos.set(los, info);
@@ -174,130 +177,6 @@ export function eyeLean(visionSource) {
   return Number.isFinite(o?.x) && Number.isFinite(o?.y) ? { x: o.x, y: o.y } : null;
 }
 
-// The strips as flat quads, each cut short where it runs past everything the
-// viewer can see (`reach` px from the eye).
-export function stripQuads(info, minStrip = 0) {
-  const out = [];
-  for (const w of info.walls) {
-    const v = w.v ?? info.o;   // where the viewer leans to for this wall (lean.js)
-    const d = segmentDistance(v, w.a, w.b);
-    if (!(d > EPS)) continue;
-    const kMax = (info.reach + Math.hypot(v.x - info.o.x, v.y - info.o.y)) / d;
-    if (w.kNear >= kMax) continue;
-    const kFar = Math.min(w.kFar, kMax * 1.01);
-    if (minStrip > 0 && d * (kFar - w.kNear) < minStrip) continue;   // thinner than the quality's detail
-    const q = stripQuad(v, w.a, w.b, w.kNear, kFar);
-    // How far from the token's centre the strip starts (sector culling):
-    // the nearest point of its outline (the centre is never inside it).
-    let near = Infinity;
-    for (let i = 0; i < 8; i += 2) {
-      const j = (i + 2) % 8;
-      near = Math.min(near, segmentDistance(info.o, { x: q[i], y: q[i + 1] }, { x: q[j], y: q[j + 1] }));
-    }
-    q.near = near;
-    out.push(q);
-  }
-  return out;
-}
-
-// Keep the part of flat polygon `flat` on one side of the line through o
-// along (dx, dy): sign +1 keeps what lies counterclockwise of it (by atan2
-// bearing), -1 clockwise. Sutherland-Hodgman, linear time.
-function clipHalfPlane(flat, ox, oy, dx, dy, sign) {
-  const out = [], n = flat.length;
-  if (n < 6) return out;
-  let px = flat[n - 2], py = flat[n - 1], ps = sign * (dx * (py - oy) - dy * (px - ox));
-  for (let i = 0; i < n; i += 2) {
-    const cx = flat[i], cy = flat[i + 1], cs = sign * (dx * (cy - oy) - dy * (cx - ox));
-    if ((cs >= 0) !== (ps >= 0)) { const t = ps / (ps - cs); out.push(px + (cx - px) * t, py + (cy - py) * t); }
-    if (cs >= 0) out.push(cx, cy);
-    px = cx; py = cy; ps = cs;
-  }
-  return out;
-}
-
-const TAU = 2 * Math.PI;
-const norm = a => ((a % TAU) + TAU) % TAU;
-
-// The bearings a strip covers from o: { s, w } (start, width; under pi, as
-// a wall never passes through the eye).
-function bearings(o, q) {
-  const ta = Math.atan2(q[1] - o.y, q[0] - o.x), tb = Math.atan2(q[3] - o.y, q[2] - o.x);
-  let d = norm(tb - ta); if (d > Math.PI) d -= TAU;
-  return d >= 0 ? { s: norm(ta), w: d } : { s: norm(tb), w: -d };
-}
-function overlaps(a, b) {
-  for (const shift of [-TAU, 0, TAU]) if (a.s < b.s + shift + b.w && b.s + shift < a.s + a.w) return true;
-  return false;
-}
-
-const SECTOR_OVERLAP = 1e-3;   // radians each sector reaches into its neighbours (no seams)
-
-// `points` (flat [x, y, ...]) minus the quads: [{ outer, holes }] (flat
-// point arrays), or null when nothing is cut (draw the shape as it is).
-// With the eye `origin`, the shape is first split into sectors around it
-// (linear clipping), so Clipper only ever sees a slice of a many-sided
-// line of sight with the strips that reach into it; a jagged 3000-point
-// shape in one Clipper call took 90 ms.
-// A strip starting further from the eye than a slice of the shape reaches
-// can't cut it (the wall is out of sight that way): skipped, which keeps
-// Clipper's work to what the viewer actually looks at.
-export function cutPolygon(points, quads, origin = null, C = globalThis.ClipperLib) {
-  quads = quads ?? [];
-  if (!C || !quads.length || !(points?.length >= 6)) return null;
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (let i = 0; i < points.length; i += 2) { minX = Math.min(minX, points[i]); maxX = Math.max(maxX, points[i]); minY = Math.min(minY, points[i + 1]); maxY = Math.max(maxY, points[i + 1]); }
-  const near = q => { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; for (let i = 0; i < q.length; i += 2) { a = Math.min(a, q[i]); b = Math.max(b, q[i]); c = Math.min(c, q[i + 1]); d = Math.max(d, q[i + 1]); } return b >= minX && a <= maxX && d >= minY && c <= maxY; };
-  const used = quads.filter(near);
-  if (!used.length) return null;
-  const pieces = [];
-  if (!origin) { pieces.push(...difference(points, used, C)); return pieces; }
-  const spans = used.map(q => bearings(origin, q));
-  const K = Math.min(Math.max(Math.ceil(points.length / 2 / 40), 16), 128), width = TAU / K;
-  for (let k = 0; k < K; k++) {
-    const t0 = k * width - SECTOR_OVERLAP, t1 = (k + 1) * width + SECTOR_OVERLAP;
-    let slice = clipHalfPlane(points, origin.x, origin.y, Math.cos(t0), Math.sin(t0), 1);
-    slice = clipHalfPlane(slice, origin.x, origin.y, Math.cos(t1), Math.sin(t1), -1);
-    if (slice.length < 6) continue;
-    const sector = { s: norm(t0), w: t1 - t0 };
-    let reach = 0;
-    for (let i = 0; i < slice.length; i += 2) reach = Math.max(reach, Math.hypot(slice[i] - origin.x, slice[i + 1] - origin.y));
-    const clips = used.filter((q, i) => !(q.near > reach + 1) && overlaps(spans[i], sector));
-    // A line of sight is one stretch along each bearing, so a slice of it
-    // from the eye is a simple polygon: with no strip in it, drawn as it is.
-    if (!clips.length) { pieces.push({ outer: slice, holes: [] }); continue; }
-    pieces.push(...difference(slice, clips, C));
-  }
-  return pieces;
-}
-
-// Clipper: subject minus clips (none: just cleaned up), as [{ outer, holes }].
-function difference(subjectFlat, clipFlats, C) {
-  const toPath = flat => { const p = []; for (let i = 0; i + 1 < flat.length; i += 2) p.push({ X: Math.round(flat[i] * CLIPPER_SCALE), Y: Math.round(flat[i + 1] * CLIPPER_SCALE) }); return p; };
-  const c = new C.Clipper();
-  c.AddPath(toPath(subjectFlat), C.PolyType.ptSubject, true);
-  // All strips turned the same way round: under the non-zero rule two
-  // overlapping strips with opposite turns cancel, and their overlap showed
-  // as seen (where a house's walls meet, where a partition meets a side
-  // wall).
-  const clips = clipFlats.map(toPath);
-  for (const path of clips) if (!C.Clipper.Orientation(path)) path.reverse();
-  if (clips.length) c.AddPaths(clips, C.PolyType.ptClip, true);
-  const tree = new C.PolyTree();
-  const type = clipFlats.length ? C.ClipType.ctDifference : C.ClipType.ctUnion;
-  if (!c.Execute(type, tree, C.PolyFillType.pftNonZero, C.PolyFillType.pftNonZero)) throw new Error("Clipper failed");
-  const flat = path => path.flatMap(({ X, Y }) => [X / CLIPPER_SCALE, Y / CLIPPER_SCALE]);
-  const out = [];
-  const walk = node => {
-    for (const outer of node.Childs()) {
-      out.push({ outer: flat(outer.Contour()), holes: outer.Childs().map(h => flat(h.Contour())) });
-      for (const hole of outer.Childs()) walk(hole);   // islands inside holes
-    }
-  };
-  walk(tree);
-  return out;
-}
-
 // The strips of a viewer, worked out once per line of sight.
 function quadsOf(info) {
   const { key, minStrip } = quality();
@@ -305,15 +184,6 @@ function quadsOf(info) {
   return info.quads;
 }
 
-// Whether (x, y) is inside the flat polygon (even-odd).
-function insideFlat(flat, x, y) {
-  let c = false;
-  for (let i = 0, j = flat.length - 2; i < flat.length; j = i, i += 2) {
-    const yi = flat[i + 1], yj = flat[j + 1];
-    if ((yi > y) !== (yj > y) && x < (flat[j] - flat[i]) * (y - yi) / (yj - yi) + flat[i]) c = !c;
-  }
-  return c;
-}
 
 // Whether this viewer's floor at p is hidden (in a strip).
 export function inShadow(info, p) {
@@ -326,7 +196,7 @@ function piecesFor(shape, info) {
   const cached = cutByShape.get(shape);
   if (cached && cached.info === info && cached.quality === q.key) return cached.pieces;
   let pieces = null;
-  try { pieces = cutPolygon(simplify(shape?.points ?? [], q.tolerance), quadsOf(info), info.o); }
+  try { pieces = cutPolygon(simplify(shape?.points ?? [], q.tolerance), quadsOf(info), info.o, globalThis.ClipperLib); }
   catch (err) { errorOnce("strips.cut", "strips: cutting a vision shape failed; it is drawn without its strips", err); }
   cutByShape.set(shape, { info, quality: q.key, pieces });
   return pieces;
@@ -492,7 +362,7 @@ export function measureStrips(visionSource, level = quality().key) {
   let pieces = 0;
   for (const shape of new Set([visionSource.shape, visionSource.light])) {
     if (!shape?.points) continue;
-    pieces += cutPolygon(simplify(shape.points, tolerance), quads, info.o)?.length ?? 0;
+    pieces += cutPolygon(simplify(shape.points, tolerance), quads, info.o, globalThis.ClipperLib)?.length ?? 0;
   }
   const ms = performance.now() - t0;
   if (los) infoByLos.delete(los);

@@ -40,7 +40,7 @@ jobs:
             module.json > module.tmp && mv module.tmp module.json
 
       - name: Build zip
-        run: zip -r wall-profile.zip module.json LICENSE README.md CHANGELOG.md lang compat *.js -x playwright.config.js
+        run: zip -r wall-profile.zip module.json LICENSE README.md CHANGELOG.md lang compat core *.js -x playwright.config.js
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3

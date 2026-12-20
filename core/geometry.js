@@ -1,4 +1,4 @@
-// geometry.js — pure plane geometry for height-aware sight. No Foundry here.
+// core/geometry.js — pure plane geometry for height-aware sight. No Foundry here.
 //
 // A viewer's eye at height `eye` looks past a wall edge at height `h` (the
 // wall's bottom when looking under it, its top when looking over it). That
@@ -22,13 +22,18 @@ export function pushPoint(o, p, k) {
   return { x: o.x + (p.x - o.x) * k, y: o.y + (p.y - o.y) * k };
 }
 
-// Distance from `o` to the segment a-b.
-export function segmentDistance(o, a, b) {
+// The point of segment a-b nearest `o`, as a share of a->b (0..1).
+function nearestShare(o, a, b) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const L2 = dx * dx + dy * dy;
-  let t = L2 > 0 ? ((o.x - a.x) * dx + (o.y - a.y) * dy) / L2 : 0;
-  t = Math.min(Math.max(t, 0), 1);
-  return Math.hypot(a.x + dx * t - o.x, a.y + dy * t - o.y);
+  const t = L2 > 0 ? ((o.x - a.x) * dx + (o.y - a.y) * dy) / L2 : 0;
+  return Math.min(Math.max(t, 0), 1);
+}
+
+// Distance from `o` to the segment a-b.
+export function segmentDistance(o, a, b) {
+  const t = nearestShare(o, a, b);
+  return Math.hypot(a.x + (b.x - a.x) * t - o.x, a.y + (b.y - a.y) * t - o.y);
 }
 
 // The farthest any point of `rect` ({ x, y, width, height }) is from `o`.
@@ -39,7 +44,7 @@ export function farthestCorner(o, rect) {
   return best;
 }
 
-// (2) A wall lower than the eye hides the floor just behind it. Seen from an
+// A wall lower than the eye hides the floor just behind it. Seen from an
 // eye above its top, the floor is hidden from where the line of sight under
 // its bottom meets the floor (the wall itself, for a wall standing on the
 // floor) out to where the line over its top does: { kNear, kFar }, push
@@ -60,14 +65,18 @@ export function stripQuad(o, a, b, kNear, kFar) {
   return [an.x, an.y, bn.x, bn.y, bf.x, bf.y, af.x, af.y];
 }
 
-// Where on o->p the segment a-b is crossed, as a share of o->p (0..1), or null.
-export function crossShare(o, p, a, b) {
+// Endpoint rules for crossShare: which shares of o->p count as a crossing.
+export const strictlyBetween = t => t > EPS && t < 1 - EPS;
+export const pastStartToEnd = t => t > 0 && t <= 1;
+
+// Where on o->p the segment a-b is crossed, as a share of o->p, or null.
+export function crossShare(o, p, a, b, onPath = strictlyBetween) {
   const rx = p.x - o.x, ry = p.y - o.y, sx = b.x - a.x, sy = b.y - a.y;
   const den = rx * sy - ry * sx;
   if (Math.abs(den) < 1e-12) return null;
-  const t = ((a.x - o.x) * sy - (a.y - o.y) * sx) / den;
-  const u = ((a.x - o.x) * ry - (a.y - o.y) * rx) / den;
-  return t > EPS && t < 1 - EPS && u >= 0 && u <= 1 ? t : null;
+  const qx = a.x - o.x, qy = a.y - o.y;
+  const t = (qx * sy - qy * sx) / den, u = (qx * ry - qy * rx) / den;
+  return onPath(t) && u >= 0 && u <= 1 ? t : null;
 }
 
 // Whether something spanning heights [lo, hi] at p is hidden from an eye at
@@ -90,10 +99,8 @@ export function hiddenBehind(o, eye, wall, p, lo, hi) {
 // closer than 1 px to it (so the strip seen from there keeps its shape).
 export function leanPoint(o, a, b, reach) {
   if (!(reach > 0)) return { x: o.x, y: o.y };
-  const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
-  let t = L2 > 0 ? ((o.x - a.x) * dx + (o.y - a.y) * dy) / L2 : 0;
-  t = Math.min(Math.max(t, 0), 1);
-  const cx = a.x + dx * t - o.x, cy = a.y + dy * t - o.y, d = Math.hypot(cx, cy);
+  const t = nearestShare(o, a, b);
+  const cx = a.x + (b.x - a.x) * t - o.x, cy = a.y + (b.y - a.y) * t - o.y, d = Math.hypot(cx, cy);
   if (!(d > 1)) return { x: o.x, y: o.y };
   const s = Math.min(reach, d - 1) / d;
   return { x: o.x + cx * s, y: o.y + cy * s };

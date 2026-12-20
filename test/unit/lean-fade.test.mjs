@@ -3,37 +3,32 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { settings } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const L = await import("../../lean.js");
+const L = await import("../../core/lean.js");
 const SW = await import("../../sight-wrappers.js");
 
-canvas.dimensions = { size: 100, distance: 5 };   // 20 px a foot; Lean Range 20 ft = 400 px
+const RANGE = 400;   // 20 px a foot; Lean Range 20 ft
 
 describe("lean fade", () => {
   it("full at the wall, none at 20 ft and beyond", () => {
-    expect(L.leanFade(0)).toBeNear(1);
-    expect(L.leanFade(400)).toBeNear(0);
-    expect(L.leanFade(600)).toBeNear(0);
+    expect(L.leanFade(0, RANGE)).toBeNear(1);
+    expect(L.leanFade(400, RANGE)).toBeNear(0);
+    expect(L.leanFade(600, RANGE)).toBeNear(0);
   });
   it("half at 10 ft, most of it at 5 ft", () => {
-    expect(L.leanFade(200)).toBeNear(0.5);
-    expect(L.leanFade(100)).toBeGreaterThan(0.8);
+    expect(L.leanFade(200, RANGE)).toBeNear(0.5);
+    expect(L.leanFade(100, RANGE)).toBeGreaterThan(0.8);
   });
   it("a wall 20 ft away: no lean at all", () => {
-    const far = L.leanToward({ x: 0, y: 0 }, { x: -500, y: 400 }, { x: 500, y: 400 }, 40);
+    const far = L.leanToward({ x: 0, y: 0 }, { x: -500, y: 400 }, { x: 500, y: 400 }, 40, RANGE);
     expect(far.y).toBeNear(0);
   });
   it("a wall 3 ft away: nearly the full lean", () => {
-    const close = L.leanToward({ x: 0, y: 0 }, { x: -500, y: 60 }, { x: 500, y: 60 }, 40);
+    const close = L.leanToward({ x: 0, y: 0 }, { x: -500, y: 60 }, { x: 500, y: 60 }, 40, RANGE);
     expect(close.y).toBeGreaterThan(35);
     expect(close.y).toBeLessThan(40);
   });
   it("Lean Range 0: no fade", () => {
-    settings.leanRange = 0;
-    try {
-      expect(L.leanToward({ x: 0, y: 0 }, { x: -500, y: 400 }, { x: 500, y: 400 }, 40).y).toBeNear(40);
-    } finally {
-      delete settings.leanRange;
-    }
+    expect(L.leanToward({ x: 0, y: 0 }, { x: -500, y: 400 }, { x: 500, y: 400 }, 40, 0).y).toBeNear(40);
   });
 });
 

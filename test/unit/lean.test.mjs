@@ -4,7 +4,8 @@ import { createRequire } from "node:module";
 import { Token, wall, wallEdge, settings } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const S = await import("../../shadow-strips.js");
-const G = await import("../../geometry.js");
+const { K } = await import("./cutting.mjs");
+const G = await import("../../core/geometry.js");
 const L = await import("../../lean.js");
 const { seeUnder } = await import("../../see-under.js");
 
@@ -69,7 +70,7 @@ describe("strips while leaning", () => {
   beforeAll(() => {
     settings.leanRange = 0;   // exact geometry here; the fade has its own tests
     src = source();
-    quad = S.stripQuads(S.sourceInfo(src))[0];
+    quad = K.stripQuads(S.sourceInfo(src))[0];
   });
   it("leaning: the strip runs 60..80 px (not 60..120)", () => {
     const ys = [quad[1], quad[3], quad[5], quad[7]];
@@ -89,7 +90,7 @@ describe("strips while leaning", () => {
     beforeAll(() => {
       settings.lean = false;
       src = source();
-      quad = S.stripQuads(S.sourceInfo(src))[0];
+      quad = K.stripQuads(S.sourceInfo(src))[0];
     });
     it("lean off: from the centre, 60..120 px as before", () => {
       expect(Math.max(quad[1], quad[3], quad[5], quad[7])).toBeNear(120);

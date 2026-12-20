@@ -23,16 +23,12 @@ import { settingOr } from "./settings.js";
 import { wallBounds, wallBoundsUpdate } from "./height-flags.js";
 import { findLabel, labelText } from "./wall-label.js";
 import { floorAt } from "./floor.js";
+import { EPS } from "./core/geometry.js";
 
 export const STEP = 1;
 export const START_ABOVE = 10;
 const NOTCH = 100;          // wheel delta (px) for one step; trackpads send many small ones
 const SAVE_AFTER_MS = 350;  // quiet time before saving
-const EPS = 1e-6;
-
-export function scrollOn() {
-  return settingOr("scrollHeights");
-}
 
 const tidy = v => (Number.isFinite(v) ? Math.round(v * 1e4) / 1e4 : v);
 
@@ -89,7 +85,7 @@ export async function save() {
 // The window's wheel listener (capture). Returns true when it took the event.
 export function onWheel(event) {
   if (!event || !(event.shiftKey || event.altKey) || event.ctrlKey || event.metaKey) return false;
-  if (!scrollOn()) return false;
+  if (!settingOr("scrollHeights")) return false;
   const cv = globalThis.canvas;
   if (!cv?.ready || !cv.walls?.active) return false;
   const view = cv.app?.view ?? cv.app?.canvas;
