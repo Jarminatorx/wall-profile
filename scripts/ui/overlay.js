@@ -54,7 +54,7 @@ export function dropPrivateSources() {
 
 function privateSourceFor(token) {
   const c = token.center ?? { x: token.x, y: token.y };
-  const key = `${c.x},${c.y},${eye(token)},${token.document?.elevation},${token.document?.rotation},${edgeEpoch()}`;
+  const key = `${c.x},${c.y},${eye(token)},${token.document.elevation},${token.document.rotation},${edgeEpoch()}`;
   const held = privateSources.get(token.id);
   if (held?.key === key) return held.source;
   held?.source.destroy();
@@ -79,7 +79,7 @@ function sourcesToOutline(mode) {
   if (mode !== "all") return out;
   const keep = new Set();
   for (const token of canvas.tokens.placeables) {
-    if (seen.has(token.id) || !token.document?.sight?.enabled || token.visible === false) continue;
+    if (seen.has(token.id) || !token.document.sight.enabled || token.visible === false) continue;
     const live = token.vision?.los ? token.vision : null;
     const source = live ?? privateSourceFor(token);
     if (!live) keep.add(token.id);

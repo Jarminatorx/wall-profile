@@ -24,8 +24,8 @@ function refreshDarknessRegions() {
   for (const list of [illumination.darknessLevelMeshes.children, canvas.visibility.vision.light.global.meshes.children]) {
     for (const mesh of list) {
       if (!(mesh instanceof RegionMesh)) continue;
-      const elevation = mesh.region?.document?.elevation;
-      mesh.visible = viewer === null || withinRange(viewer, elevation?.bottom, elevation?.top);
+      const { bottom, top } = mesh.region.document.elevation;
+      mesh.visible = viewer === null || withinRange(viewer, bottom, top);
     }
   }
   illumination.invalidateDarknessLevelContainer(true);
@@ -73,7 +73,7 @@ export function updateCurrentTokenElevation() {
 
 export function testEdgeInclusion(wrapped, edge, ...rest) {
   const result = wrapped(edge, ...rest);
-  const wall = edge?.object;
+  const wall = edge.object;
   if (!result || !wall) return result;
   const span = recordedSpan(this);
   if (!span) return result;
@@ -83,7 +83,7 @@ export function testEdgeInclusion(wrapped, edge, ...rest) {
 export function sweepInitialize(wrapped, ...args) {
   const [origin, config = {}] = args;
   const object = sweepObject(origin, config);
-  if (object) recordSpan(this, objectSpan(object, config?.type));
+  if (object) recordSpan(this, objectSpan(object, config.type));
   return wrapped(...args);
 }
 
@@ -122,12 +122,12 @@ export function doorVisible(wrapped, ...args) {
 }
 
 export function doorMeshElevation(wrapped) {
-  const { bottom } = wallBounds(this.object?.document);
+  const { bottom } = wallBounds(this.object.document);
   return Number.isFinite(bottom) ? bottom + 0.001 : wrapped();
 }
 
 export function doorMeshSort(wrapped) {
-  const { bottom } = wallBounds(this.object?.document);
+  const { bottom } = wallBounds(this.object.document);
   return Number.isFinite(bottom) ? Infinity : wrapped();
 }
 
@@ -165,7 +165,7 @@ export const heights = {
     ["updateWall", (doc, changes) => {
       if (!heightsChanged(changes)) return;
       refreshPerception("sources");
-      try { doc?.object?.refresh?.(); } catch (err) { errorOnce("sight.wallRefresh", "a wall failed to redraw; its height label may be stale", err); }
+      try { doc.object?.refresh(); } catch (err) { errorOnce("sight.wallRefresh", "a wall failed to redraw; its height label may be stale", err); }
     }],
     ["activateWallsLayer", refreshWalls]
   ]

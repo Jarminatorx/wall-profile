@@ -22,7 +22,7 @@ export function uprightAngle(x0, y0, x1, y1) {
 }
 
 export function findLabel(wall) {
-  return wall?.line?.children?.find?.(c => c.name === LABEL_NAME) ?? null;
+  return wall.line?.children.find(c => c.name === LABEL_NAME) ?? null;
 }
 
 // Draws, updates or removes the label on a wall (or the wall window's copy),
@@ -31,7 +31,7 @@ export function drawLabel(wall, bounds, [x0, y0, x1, y1]) {
   const line = wall.line;
   let label = findLabel(wall);
   if (!labelsShown(bounds)) {
-    if (label) { line.removeChild(label); label.destroy?.(); }
+    if (label) { line.removeChild(label); label.destroy(); }
     return false;
   }
   if (!label) {

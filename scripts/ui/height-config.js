@@ -18,15 +18,15 @@ function esc(value) {
 
 export function rootOf(app, html) {
   if (html instanceof HTMLElement) return html;
-  return html?.[0] ?? app?.element ?? null;
+  return html?.[0] ?? app.element ?? null;
 }
 
 function has(root, name) {
-  return !!root?.querySelector?.(`[name="${name}"]`);
+  return !!root?.querySelector(`[name="${name}"]`);
 }
 
 function anchor(root, name, container) {
-  return root?.querySelector?.(`[name="${name}"]`)?.closest?.(container) ?? null;
+  return root?.querySelector(`[name="${name}"]`)?.closest(container) ?? null;
 }
 
 function unitsOf(scene) {
@@ -62,7 +62,7 @@ function fieldset(groups) {
 }
 
 function fitted(app, added) {
-  if (added) app?.setPosition?.({ height: "auto" });
+  if (added) app.setPosition({ height: "auto" });
   return added;
 }
 

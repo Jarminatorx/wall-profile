@@ -21,7 +21,7 @@ const inside = (flat, x, y) => { let c = false; for (let i = 0, j = flat.length 
 const visible = (pieces, x, y) => pieces.some(p => inside(p.outer, x, y) && !p.holes.some(h => inside(h, x, y)));
 function source(eye, edges, level = { id: "L1", elevation: { base: 0 } }, elevation = 0) {
   const token = new Token(eye, elevation);
-  const los = { origin: { ...o }, getBounds: () => box, level, edges: new Set(), level_: level };
+  const los = { origin: { ...o }, config: {}, getBounds: () => box, level, edges: new Set(), level_: level };
   los.level.edges = { getEdges: () => new Set(edges) };
   return { object: token, los, shape: { points: [...square] }, light: { points: [...square] }, hasActiveLayer: true };
 }

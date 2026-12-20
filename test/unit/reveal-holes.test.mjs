@@ -54,7 +54,7 @@ describe("fillHoles", () => {
 });
 
 describe("revealTexture", () => {
-  it("no texture: as it is", () => {
-    expect(R.revealTexture(null).sx).toBe(1);
+  it("no base texture: as it is", () => {
+    expect(R.revealTexture({}).sx).toBe(1);
   });
 });

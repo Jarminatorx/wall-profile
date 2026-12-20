@@ -19,9 +19,9 @@ export function resetViewer() {
 // Reads the controlled token's eye and the scene's switch. Returns whether
 // what the canvas shows for them changed.
 export function updateViewer() {
-  const controlled = canvas.tokens?.controlled ?? [];
-  const token = controlled.find(t => t.document?.sight?.enabled) ?? controlled[0] ?? null;
-  if (!token && !game.user?.isGM) return false;
+  const controlled = canvas.tokens.controlled;
+  const token = controlled.find(t => t.document.sight.enabled) ?? controlled[0] ?? null;
+  if (!token && !game.user.isGM) return false;
   const elevation = token ? eye(token) : null;
   const on = heightsOn();
   const changed = (elevation !== currentElevation && on) || on !== lastHeightsOn;

@@ -53,7 +53,7 @@ const copies = new WeakMap();   // base texture -> { texture, sx, sy } | null
 // The texture to reveal for this art, and how much to scale a sprite of it
 // to stand where the original would.
 export function revealTexture(texture) {
-  const base = texture?.baseTexture;
+  const base = texture.baseTexture;
   if (!base) return { texture, sx: 1, sy: 1 };
   if (!copies.has(base)) {
     let made = null;
@@ -65,7 +65,7 @@ export function revealTexture(texture) {
 }
 
 function makeCopy(texture) {
-  const src = texture.baseTexture?.resource?.source;
+  const src = texture.baseTexture.resource?.source;
   if (!src) return null;
   if (src instanceof HTMLVideoElement) return null;   // video: as it is
   const f = texture.frame ?? { x: 0, y: 0, width: texture.width, height: texture.height };

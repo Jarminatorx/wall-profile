@@ -82,7 +82,7 @@ const sd = ownedEdge(wallEdge(wall("sd", null, 3), -500, 250, 500, 250, { id: "s
 const all = [stone, tall, partition, sd];
 function source(eye, edges = all) {
   const token = new Token(eye);
-  const los = { origin: { ...o }, getBounds: () => box, level: { edges: { getEdges: () => new Set(edges) } } };
+  const los = { origin: { ...o }, config: {}, getBounds: () => box, level: { edges: { getEdges: () => new Set(edges) } } };
   return { object: token, los, shape: { points: [...square] }, light: { points: [...square] }, hasActiveLayer: true };
 }
 

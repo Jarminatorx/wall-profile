@@ -88,11 +88,11 @@ export function onWheel(event) {
   if (!event || !(event.shiftKey || event.altKey) || event.ctrlKey || event.metaKey) return false;
   if (!setting("scrollHeights")) return false;
   if (!canvas.ready || !canvas.walls.active) return false;
-  if (event.target !== canvas.app.view && event.target?.id !== "board") return false;
+  if (event.target !== canvas.app.view && event.target.id !== "board") return false;
   const hover = canvas.walls.hover;
   if (!hover?.document) return false;
   const walls = (hover.controlled ? canvas.walls.controlled : [hover])
-    .filter(w => w?.document?.canUserModify?.(game.user, "update"));
+    .filter(w => w.document.canUserModify(game.user, "update"));
   if (!walls.length) return false;
   event.preventDefault();
   event.stopImmediatePropagation();

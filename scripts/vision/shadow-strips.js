@@ -79,8 +79,8 @@ export function sourceInfo(visionSource) {
   const floor = floorAt(level);
   const view = {
     o, eye, visionSource, level,
-    mode: los.config?.edgeDirectionMode,
-    radius: los.config?.externalRadius ?? 0,
+    mode: los.config.edgeDirectionMode,
+    radius: los.config.externalRadius ?? 0,
     lean: lean.reach,
     leanWalls: [],            // walls with no strip of ours that still count for the lean
     doorIds: new Set()
@@ -172,7 +172,7 @@ function drawPieces(g, pieces) {
 function planFor(sources) {
   const plan = new Map(), infos = [];
   for (const source of sources ?? []) {
-    if (!source?.hasActiveLayer && source?.hasActiveLayer !== undefined) continue;
+    if (source.hasActiveLayer === false) continue;
     const info = sourceInfo(source);
     if (!info?.walls.length && !info?.overhead?.length) continue;
     infos.push(info);
@@ -219,7 +219,7 @@ function silhouette(token) {
   const s = new PIXI.Sprite(art.texture);
   if (mesh.anchor) s.anchor.set(mesh.anchor.x, mesh.anchor.y);
   if (mesh.localTransform && (!mesh.parent || mesh.parent === canvas.primary)) s.transform.setFromMatrix(mesh.localTransform);
-  else { s.position.set(mesh.x ?? token.center.x, mesh.y ?? token.center.y); s.scale.set(mesh.scale?.x ?? 1, mesh.scale?.y ?? 1); s.rotation = mesh.rotation ?? 0; }
+  else { s.position.set(mesh.x ?? token.center.x, mesh.y ?? token.center.y); s.scale.set(mesh.scale.x, mesh.scale.y); s.rotation = mesh.rotation ?? 0; }
   if (art.sx !== 1 || art.sy !== 1) s.scale.set(s.scale.x * art.sx, s.scale.y * art.sy);
   s.filters = [alphaFilter];
   s.eventMode = "none";
@@ -231,7 +231,7 @@ export function revealSeenTokens(vision, infos) {
   if (!targets.length || !infos.length) return 0;
   let n = 0;
   for (const token of canvas.tokens.placeables) {
-    if (!token?.document || token.isPreview) continue;
+    if (token.isPreview) continue;
     const c = token.center;
     if (!c || !infos.some(info => inShadow(info, c))) continue;
     let seen = false;
@@ -251,7 +251,7 @@ export function revealSeenTokens(vision, infos) {
 
 // libWrapper WRAPPER on CanvasVisibility#refreshVisibility: always calls through.
 export function refreshVisibilityWrapper(wrapped, ...args) {
-  const vision = this?.vision;
+  const vision = this.vision;
   clearSilhouettes();
   let plan = null, infos = [];
   try { if (vision) ({ plan, infos } = planFor(canvas.effects.visionSources.values())); }
@@ -292,10 +292,10 @@ export function tokenHidden(visionSource, target, p) {
 // token it says is in sight but hidden behind a low wall isn't.
 export function testLOSWrapper(wrapped, visionSource, mode, target, test, ...rest) {
   const seen = wrapped(visionSource, mode, target, test, ...rest);
-  if (!seen || !this?.walls) return seen;
+  if (!seen || !this.walls) return seen;
   try {
     if (!isToken(target)) return seen;
-    if (tokenHidden(visionSource, target, test?.point)) return false;
+    if (tokenHidden(visionSource, target, test.point)) return false;
   } catch (err) { errorOnce("strips.tokenTest", "strips: the hidden-token test failed; Foundry's own answer stands", err); }
   return seen;
 }

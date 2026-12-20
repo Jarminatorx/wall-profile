@@ -55,13 +55,13 @@ export function seeUnder(poly) {
   const eye = sweepEye(poly);
   if (eye === null) return 0;
   recordEye(poly, eye);
-  const box = poly.config?.boundingBox;
+  const box = poly.config.boundingBox;
   const reach = box ? farthestCorner(o, box) : Infinity;
   const floor = floorAt(levelOfSweep(poly));
   let changed = 0, EdgeCls = null;
   const movedIds = new Set();
   for (const e of [...edges]) {
-    if (!isPlainWall(e, o, poly.config?.externalRadius ?? 0)) continue;
+    if (!isPlainWall(e, o, poly.config.externalRadius ?? 0)) continue;
     if (ownerSeesUnder(e)) continue;
     const { bottom } = wallBounds(e.object);
     if (!Number.isFinite(bottom)) continue;

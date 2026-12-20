@@ -33,7 +33,7 @@ import { appliesWallChanges, ownsConfigField } from "../height-model/providers.j
 // shown and live. Otherwise calls through. (Setting options.preview does
 // nothing: ApplicationV2 freezes its options.)
 export function createPreviewWrapper(wrapped, data = {}, ...rest) {
-  if (setting("liveWallPoints") && this?.document?.documentName === "Wall") {
+  if (setting("liveWallPoints") && this.document?.documentName === "Wall") {
     try {
       const preview = this.document.clone(data ?? {});
       preview._destroyed = true;
@@ -74,7 +74,7 @@ export function changeFor(el, root, doc) {
   if (/^c\.\d$/.test(name)) {
     const c = [...(doc.c ?? [])];
     for (let i = 0; i < 4; i++) {
-      const f = root.querySelector?.(`[name="c.${i}"]`);
+      const f = root.querySelector(`[name="c.${i}"]`);
       const v = f ? Number(f.value) : NaN;
       if (Number.isFinite(v)) c[i] = v;
     }
@@ -101,7 +101,7 @@ export function watchChanges(app, root) {
   const waiting = new Map();   // field name -> timer
   const saveField = async el => {
     clearTimeout(waiting.get(el.name)); waiting.delete(el.name);
-    if (!el?.name || el.disabled || el.readOnly || ownsConfigField(el)) return;
+    if (!el.name || el.disabled || el.readOnly || ownsConfigField(el)) return;
     const doc = app.document;
     if (!doc?.isOwner) return;
     const change = changeFor(el, root, doc);
@@ -112,7 +112,7 @@ export function watchChanges(app, root) {
   root.addEventListener("change", ev => saveField(ev.target), { signal: watch.signal });
   root.addEventListener("input", ev => {
     const el = ev.target;
-    if (!el?.name || !LIVE_TYPES.has(el.type)) return;
+    if (!el.name || !LIVE_TYPES.has(el.type)) return;
     // An emptied box (about to be retyped) or a half-typed number waits for change.
     if (el.type === "number" && (el.value === "" || !Number.isFinite(Number(el.value)))) return;
     clearTimeout(waiting.get(el.name));
