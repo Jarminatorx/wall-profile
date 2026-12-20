@@ -5,15 +5,48 @@ import { advancedLighting } from "../height-flags.js";
 import { eye, isToken, sourceBounds } from "./eye.js";
 import { currentTokenElevation } from "./viewer.js";
 
-// Each sweep's height span { b, t }, set when it is initialised.
-const spans = new WeakMap();
+// poly -> { span, eye, pushed }.
+//   span:   the height span { b, t } the sweep tests walls against, set when it is initialised
+//   eye:    the eye see-under pushed its walls for
+//   pushed: Map of each edge see-under moved -> its push factor
+const sweeps = new WeakMap();
+const NONE_PUSHED = new Map();
+
+function recordOf(poly) {
+  let record = sweeps.get(poly);
+  if (!record) sweeps.set(poly, record = { span: null, eye: null, pushed: new Map() });
+  return record;
+}
 
 export function spanOf(poly) {
-  return spans.get(poly) ?? null;
+  return sweeps.get(poly)?.span ?? null;
 }
 
 export function setSpan(poly, span) {
-  spans.set(poly, span);
+  recordOf(poly).span = span;
+}
+
+// Shadow strips read the eye from here, so the see-under push and the strips
+// drawn on one line of sight never use two different eyes.
+export function sweptEye(poly) {
+  return sweeps.get(poly)?.eye ?? null;
+}
+
+export function recordEye(poly, eye) {
+  recordOf(poly).eye = eye;
+}
+
+export function pushedEdges(poly) {
+  return sweeps.get(poly)?.pushed ?? NONE_PUSHED;
+}
+
+export function recordPushed(poly, edge, k) {
+  recordOf(poly).pushed.set(edge, k);
+}
+
+// A sweep's edge set is built afresh each time its edges are identified.
+export function forgetPushed(poly) {
+  sweeps.get(poly)?.pushed.clear();
 }
 
 // The placeable a sweep runs for, from the arguments of its initialize().

@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { Token, settings, wall, wallEdge, sweep, reach, near } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const { floorAt, levelOfSource } = await import("../../model/floor.js");
+const { sweptEye, recordEye, recordPushed } = await import("../../model/sweeps.js");
 const g = await import("../../core/geometry.js");
 const { seeUnder } = await import("../../see-under.js");
 const S = await import("../../shadow-strips.js");
@@ -313,16 +314,16 @@ describe("0.4.2: one eye per line of sight (the door pop)", () => {
   // (the sweep's eye). Open: the lower lintel 8..11.5 is a strip. Both must
   // use the eye that line of sight was swept with.
   const low = Object.assign(wallEdge(null, -50, 200, 50, 200, { id: "slow-doors-door-lintel1" }), { slowDoorsPieceBounds: { bottom: 8, top: 11.5, lintel: true } });
-  it("closed: see-under pushes the wall to 20/12 x and records the sweep's eye on the polygon", () => {
+  it("closed: see-under pushes the wall to 20/12 x and records the sweep's eye", () => {
     const Wd = wall("door", 8, 108), real = wallEdge(Wd, -50, 200, 50, 200);
     const sw = sweep(o, new Token(20, 15), [real]);
     seeUnder(sw);
-    expect(sw.wpEye).toBe(20);
+    expect(sweptEye(sw)).toBe(20);
     expect(reach(o, 90, sw.edges)).toBeNear(200 * 20 / 12);
   });
   it("open: the lower lintel's strip starts at 20/12 x, exactly where the closed wall's push ended (the sweep's eye, not the live one)", () => {
     const vs = source(21, [low]);       // the token's live eye says 21 for a moment...
-    vs.los.wpEye = 20;                 // ...but this line of sight was swept with 20
+    recordEye(vs.los, 20);                // ...but this line of sight was swept with 20
     const w = S.sourceInfo(vs).walls[0];
     expect(w).toBeTruthy();
     expect(w.kNear).toBeNear(20 / 12);
@@ -354,7 +355,7 @@ describe("(5) the outline view", () => {
     canvas.interface = { addChild(c) { c.parent = this; } };
     canvas.stage = { scale: { x: 1 } };
     const ctl = source(6, [stone]); ctl.object.controlled = true;
-    ctl.los.edges = new Set([Object.assign(wallEdge(W, -100, 600, 100, 600), { wpPushed: 3 })]);
+    recordPushed(ctl.los, wallEdge(W, -100, 600, 100, 600), 3);
     canvas.effects = { visionSources: new Map([["c", ctl]]) };
     O = await import("../../overlay.js");
   });

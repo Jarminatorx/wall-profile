@@ -88,12 +88,15 @@ export function changeFor(el, root, doc) {
 export const TYPING_PAUSE_MS = 300;
 const LIVE_TYPES = new Set(["number", "text", "range", "search"]);
 
+const watches = new WeakMap();   // a window's root element -> the AbortController of its listeners
+
 // renderWallConfig hook: save each change as it is made.
 export function watchChanges(app, root) {
   if (!root?.addEventListener) return false;
-  root._wpLiveWatch?.abort();
+  watches.get(root)?.abort();
   if (!settingOr("applyImmediately") || slowDoors.appliesWallChangesImmediately()) return false;
-  const watch = root._wpLiveWatch = new AbortController();
+  const watch = new AbortController();
+  watches.set(root, watch);
   const waiting = new Map();   // field name -> timer
   const saveField = async el => {
     clearTimeout(waiting.get(el.name)); waiting.delete(el.name);

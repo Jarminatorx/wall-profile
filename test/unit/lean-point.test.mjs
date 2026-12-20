@@ -23,12 +23,12 @@ describe("two walls meeting at a corner", () => {
   });
   it("two walls meeting at a corner: both seen from the same point", () => {
     expect(info.walls).toHaveLength(2);
-    expect(info.walls[0].v.x).toBeNear(info.walls[1].v.x);
-    expect(info.walls[0].v.y).toBeNear(info.walls[1].v.y);
+    expect(info.walls[0].vantage.x).toBeNear(info.walls[1].vantage.x);
+    expect(info.walls[0].vantage.y).toBeNear(info.walls[1].vantage.y);
   });
   it("that point leans toward them", () => {
     expect(info.lean).toBeTruthy();
-    expect(info.lean.y).toBeNear(info.walls[0].v.y);
+    expect(info.lean.y).toBeNear(info.walls[0].vantage.y);
     expect(info.lean.y).toBeGreaterThan(30);
   });
 });
@@ -105,5 +105,21 @@ describe("the API with no wall", () => {
     } finally {
       delete settings.lean;
     }
+  });
+});
+
+describe("the viewer's model and the copy the API hands out", () => {
+  const vs = source([wallEdge(wall("one", null, 3), -500, 60, 500, 60)]);
+  it("the model is frozen all the way down", () => {
+    const info = S.sourceInfo(vs);
+    expect(Object.isFrozen(info)).toBe(true);
+    expect(Object.isFrozen(info.walls[0].vantage)).toBe(true);
+  });
+  it("a caller's change to its copy leaves the model as it was", () => {
+    const copy = S.sourceInfoCopy(vs);
+    expect(copy.walls[0].vantage).toEqual(S.sourceInfo(vs).walls[0].vantage);
+    copy.walls.length = 0;
+    expect(S.sourceInfo(vs).walls).toHaveLength(1);
+    expect(copy).toMatchObject({ doors: expect.any(Number), doorIds: [], covered: "" });
   });
 });

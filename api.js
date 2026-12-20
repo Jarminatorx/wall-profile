@@ -6,7 +6,7 @@ import { wallBoundsUpdate, tokenHeightUpdate, heightsOn } from "./height-flags.j
 import { eye, sourceBounds } from "./model/eye.js";
 import { spanOf } from "./model/sweeps.js";
 import { sweepEye, seeUnder } from "./see-under.js";
-import { sourceInfo, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
+import { sourceInfoCopy, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
 import { pushFactor } from "./core/geometry.js";
 import { floorAt, levelOfSource } from "./model/floor.js";
 import { effectiveWallBounds } from "./model/heights.js";
@@ -62,7 +62,7 @@ export function makeApi() {
     // Diagnostics
     sweepEye,
     seeUnder,
-    sourceInfo,
+    sourceInfo: sourceInfoCopy,
     tokenHidden,
     // Benchmarks only (macros/benchmark.js): this module off on this client
     // for a moment, and a source's strips worked out fresh at a quality.

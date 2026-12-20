@@ -3,6 +3,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { settings } from "./stubs.mjs";
 const hooks = {}; globalThis.Hooks ??= { on: (n, f) => (hooks[n] ??= []).push(f) };
 const WS = await import("../../wall-scroll.js");
+const { recordPushed } = await import("../../model/sweeps.js");
 const { stepBounds } = WS;
 
 describe("stepping", () => {
@@ -152,7 +153,7 @@ describe("every token: a private vision for a token not seeing, destroyed when n
   const made = [];
   const drawn = [];
   beforeAll(() => {
-    globalThis.CONFIG = { Canvas: { visionSourceClass: class { constructor(o) { this.o = o; made.push(this); } initialize() { this.los = { edges: new Set([{ wpPushed: 2, a: { x: 0, y: 0 }, b: { x: 1, y: 1 } }]) }; } destroy() { this.destroyed = true; } } } };
+    globalThis.CONFIG = { Canvas: { visionSourceClass: class { constructor(o) { this.o = o; made.push(this); } initialize() { this.los = {}; recordPushed(this.los, { a: { x: 0, y: 0 }, b: { x: 1, y: 1 } }, 2); } destroy() { this.destroyed = true; } } } };
     globalThis.PIXI.Graphics = class { clear() { drawn.length = 0; } lineStyle(w, c, a) { drawn.push(["style", c, a]); } drawPolygon() {} moveTo() { drawn.push(["move"]); } lineTo() {} };
     canvas.interface = { addChild(g) { g.parent = this; } };
     canvas.stage = { scale: { x: 1 } };

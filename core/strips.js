@@ -7,7 +7,7 @@ import { EPS, stripQuad, segmentDistance } from "./geometry.js";
 export function stripQuads(info, minStrip = 0) {
   const out = [];
   for (const w of info.walls) {
-    const v = w.v ?? info.o;   // where the viewer leans to for this wall (lean.js)
+    const v = w.vantage ?? info.o;   // where the viewer leans to for this wall (lean.js)
     const d = segmentDistance(v, w.a, w.b);
     if (!(d > EPS)) continue;
     const kMax = (info.reach + Math.hypot(v.x - info.o.x, v.y - info.o.y)) / d;

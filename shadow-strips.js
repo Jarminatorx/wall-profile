@@ -27,7 +27,7 @@ import { heightsOn } from "./height-flags.js";
 import { eye as eyeOf, isToken } from "./model/eye.js";
 import { floorAt, levelOfSource } from "./model/floor.js";
 import { effectiveWallBounds } from "./model/heights.js";
-import { sourceOrigin } from "./model/sweeps.js";
+import { sourceOrigin, sweptEye, pushedEdges } from "./model/sweeps.js";
 import { isPlainWall, blocksSightFrom } from "./see-under.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import * as murals from "./compat/murals.js";
@@ -38,8 +38,12 @@ import { EPS, shadowBand, farthestCorner, hiddenBehind } from "./core/geometry.j
 import { eyeLeanPoint, vantageFor } from "./core/lean.js";
 import { stripQuads, insideFlat } from "./core/strips.js";
 import { cutPolygon } from "./core/cut.js";
+import { deepFreeze } from "./core/freeze.js";
 
-const infoByLos = new WeakMap();       // a source's los polygon -> its low walls (recomputed with the los)
+// A source's los polygon -> { info, doors, doorIds, covered }: its low walls
+// (recomputed with the los) and what they were worked out against.
+const viewByLos = new WeakMap();
+const quadsByInfo = new WeakMap();     // an info -> { key, quads }: its strips at one quality
 const cutByShape = new WeakMap();      // a drawn shape -> { info, quality, pieces } (pieces null: draw as is)
 
 // Slow Doors' pieces move without the walls changing: every
@@ -108,23 +112,23 @@ function edgeBand(e, view) {
 }
 
 // The low walls a vision source looks over: { o, eye, walls: [{ a, b, bottom,
-// top, floor, kNear, kFar }], overhead, reach }, or null when strips don't
-// apply. `overhead`: walls raised above the eye, for the token test.
+// top, floor, kNear, kFar, vantage }], overhead, lean, reach }, frozen, or
+// null when strips don't apply. `overhead`: walls raised above the eye, for
+// the token test. `vantage`: where the viewer leans to for that wall.
 export function sourceInfo(visionSource) {
   if (!sightEffectsOn() || !heightsOn()) return null;
   const token = tokenOf(visionSource);
   const los = visionSource?.los;
-  // The eye this line of sight was swept with (see-under records it on the
-  // polygon), so strips and the see-under push on one line of sight always
-  // agree; the token's live eye only when the sweep didn't record one.
   if (!token || !los) return null;
-  const eye = Number.isFinite(los.wpEye) ? los.wpEye : eyeOf(token);
-  const cached = infoByLos.get(los);
-  if (cached && cached.eye === eye && cached.doors === doorGeneration
-      && cached.covered === coveredKey(cached.doorIds, visionSource)) return cached;
+  // The eye this line of sight was swept with; the token's live eye only
+  // when the sweep didn't record one.
+  const eye = sweptEye(los) ?? eyeOf(token);
+  const cached = viewByLos.get(los);
+  if (cached && cached.info.eye === eye && cached.doors === doorGeneration
+      && cached.covered === coveredKey(cached.doorIds, visionSource)) return cached.info;
   const o = sourceOrigin(visionSource);
   const bounds = los.getBounds();
-  const walls = [];
+  const low = [];
   const candidates = los.level.edges.getEdges(bounds, { includeInnerBounds: false, includeOuterBounds: false });
   const overhead = [];
   const lean = leanOf(token);
@@ -149,21 +153,30 @@ export function sourceInfo(visionSource) {
     if (Number.isFinite(seg.bottom) && seg.bottom - eye > EPS) { overhead.push(seg); continue; }
     if (!Number.isFinite(seg.top)) continue;
     const band = shadowBand(eye, floor, seg.bottom, seg.top);   // only for an eye above its top
-    if (band) walls.push({ ...seg, floor, ...band });
+    if (band) low.push({ ...seg, floor, ...band });
   }
   // One lean point for this eye (lean.js), every wall seen from it.
-  const leanAt = eyeLeanPoint(o, [...walls, ...view.leanWalls], lean.reach, lean.rangePx);
-  for (const w of walls) w.v = vantageFor(o, leanAt, w.a, w.b);
-  const info = { o: { x: o.x, y: o.y }, eye, doors: doorGeneration, doorIds: [...view.doorIds], covered: coveredKey(view.doorIds, visionSource), walls, overhead, lean: leanAt, reach: bounds ? farthestCorner(o, bounds) : Infinity };
-  infoByLos.set(los, info);
+  const leanAt = eyeLeanPoint(o, [...low, ...view.leanWalls], lean.reach, lean.rangePx);
+  const walls = low.map(w => ({ ...w, vantage: vantageFor(o, leanAt, w.a, w.b) }));
+  const info = deepFreeze({ o: point(o), eye, walls, overhead, lean: leanAt, reach: bounds ? farthestCorner(o, bounds) : Infinity });
+  const doorIds = [...view.doorIds];
+  viewByLos.set(los, { info, doors: doorGeneration, doorIds, covered: coveredKey(doorIds, visionSource) });
   if (debugOn() && token.controlled) {
     // One line per change: the walls see-under pushed in this line of sight,
     // and the strips worked out for it (only what changed since the last line).
-    const pushed = new Map([...(los.edges ?? [])].filter(e => e?.wpPushed).map(e => [e.id, `k=${(+e.wpPushed).toFixed(3)}`]));
+    const pushed = new Map([...pushedEdges(los)].map(([e, k]) => [e.id, `k=${(+k).toFixed(3)}`]));
     const strips = new Map(walls.map(w => [w.id, `${Number.isFinite(w.bottom) ? +w.bottom.toFixed(2) : "-inf"}..${+w.top.toFixed(2)} k=${w.kNear.toFixed(3)}..${w.kFar.toFixed(3)}`]));
     log(`${token.name} eye=${eye} pushed ${traceChanges(`push:${token.id}`, pushed)} | strips ${traceChanges(`strips:${token.id}`, strips)}`);
   }
   return info;
+}
+
+// api.sourceInfo: a copy with the cache's keys, so a caller cannot alter what is cached.
+export function sourceInfoCopy(visionSource) {
+  const info = sourceInfo(visionSource);
+  if (!info) return null;
+  const { doors, doorIds, covered } = viewByLos.get(visionSource.los);
+  return { ...structuredClone(info), doors, doorIds: [...doorIds], covered };
 }
 
 // The eye's one lean point for a vision source (api.leanPoint with no wall):
@@ -180,8 +193,9 @@ export function eyeLean(visionSource) {
 // The strips of a viewer, worked out once per line of sight.
 function quadsOf(info) {
   const { key, minStrip } = quality();
-  if (info.quadsKey !== key) { info.quads = stripQuads(info, minStrip); info.quadsKey = key; }
-  return info.quads;
+  let memo = quadsByInfo.get(info);
+  if (memo?.key !== key) quadsByInfo.set(info, memo = { key, quads: stripQuads(info, minStrip) });
+  return memo.quads;
 }
 
 
@@ -333,7 +347,7 @@ export function tokenHidden(visionSource, target, p) {
   if ((!info?.walls.length && !info?.overhead?.length) || !p) return false;
   const lo = Number(target?.document?.elevation ?? 0);
   const hi = eyeOf(target);
-  return info.walls.some(w => hiddenBehind(w.v ?? info.o, info.eye, w, p, lo, hi))
+  return info.walls.some(w => hiddenBehind(w.vantage ?? info.o, info.eye, w, p, lo, hi))
     || info.overhead.some(w => hiddenBehind(info.o, info.eye, w, p, lo, hi));
 }
 
@@ -355,7 +369,7 @@ export function measureStrips(visionSource, level = quality().key) {
   const { tolerance, minStrip } = QUALITY[level] ?? QUALITY.high;
   const los = visionSource?.los;
   const t0 = performance.now();
-  if (los) infoByLos.delete(los);
+  if (los) viewByLos.delete(los);
   const info = sourceInfo(visionSource);
   if (!info) return null;
   const quads = stripQuads(info, minStrip);
@@ -365,6 +379,6 @@ export function measureStrips(visionSource, level = quality().key) {
     pieces += cutPolygon(simplify(shape.points, tolerance), quads, info.o, globalThis.ClipperLib)?.length ?? 0;
   }
   const ms = performance.now() - t0;
-  if (los) infoByLos.delete(los);
+  if (los) viewByLos.delete(los);
   return { walls: info.walls.length, overhead: info.overhead.length, strips: quads.length, pieces, ms };
 }

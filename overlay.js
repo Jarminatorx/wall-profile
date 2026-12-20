@@ -17,6 +17,7 @@ import { settingOr } from "./settings.js";
 import { sourceInfo } from "./shadow-strips.js";
 import { stripQuads } from "./core/strips.js";
 import { eye } from "./model/eye.js";
+import { pushedEdges } from "./model/sweeps.js";
 
 const COLORS = { strip: 0xff9a2e, pushed: 0x31d8ff };
 let gfx = null;
@@ -107,8 +108,7 @@ export function drawOverlay() {
       for (const q of stripQuads(info)) g.drawPolygon(q);
     }
     g.lineStyle(width * 1.5, COLORS.pushed, 0.95 * alpha);
-    for (const e of source.los?.edges ?? []) {
-      if (!e?.wpPushed) continue;
+    for (const e of pushedEdges(source.los).keys()) {
       g.moveTo(e.a.x, e.a.y); g.lineTo(e.b.x, e.b.y);
     }
   }

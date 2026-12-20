@@ -26,7 +26,7 @@
 // never touched.
 
 import { sightEffectsOn, errorOnce } from "./const.js";
-import { spanOf, sweepObject } from "./model/sweeps.js";
+import { spanOf, sweepObject, recordEye, recordPushed, forgetPushed } from "./model/sweeps.js";
 import { isToken } from "./model/eye.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import * as penumbra from "./compat/penumbra.js";
@@ -80,15 +80,13 @@ export function sweepEye(poly) {
 // Apply the see-under push to one sweep's edge set. Returns how many edges
 // were moved or dropped.
 export function seeUnder(poly) {
+  forgetPushed(poly);
   if (!sightEffectsOn()) return 0;
   const o = poly?.origin, edges = poly?.edges;
   if (!o || !(edges instanceof Set) || !edges.size) return 0;
   const eye = sweepEye(poly);
   if (eye === null) return 0;
-  // The eye this line of sight was swept with (the span for this very
-  // sweep): shadow strips read it from here, so the see-under push and
-  // the strips drawn on the same line of sight never use two different eyes.
-  poly.wpEye = eye;
+  recordEye(poly, eye);
   const box = poly.config?.boundingBox;
   const reach = box ? farthestCorner(o, box) : Infinity;
   const floor = floorAt(levelOfSweep(poly));
@@ -110,7 +108,7 @@ export function seeUnder(poly) {
     try {
       const moved = new e.constructor(pushPoint(o, e.a, k), pushPoint(o, e.b, k), e);
       moved.intersections = {};
-      moved.wpPushed = k;   // for the outline view (overlay.js)
+      recordPushed(poly, moved, k);
       edges.delete(e); edges.add(moved); movedIds.add(e.id);
       changed++;
     } catch (err) { errorOnce("see-under.move", `see-under: edge ${e.id} could not be moved; it blocks where it stands`, err); }
