@@ -36,6 +36,7 @@ describe("the adapter clients vendor", () => {
     adapter.registerEdge("leaf", { bottom: 0, top: 8, role: "piece", wallId: "w" });
     expect(adapter.edgeBounds(wallEdge(null, 0, 0, 1, 0, { id: "leaf" }))).toEqual({ bottom: 0, top: 8 });
     expect(adapter.edgeBounds(edge)).toEqual({ bottom: 2, top: 10 });
+    expect(adapter.getWallBounds(edge.object)).toEqual({ bottom: 2, top: 10 });
     expect(adapter.sweepBounds(edge.object)).toEqual({ bottom: 2, top: 10 });
     expect(adapter.blocks({ b: 5, t: 5 }, adapter.edgeBounds(edge))).toBe(true);
     expect(adapter.eye(new Token(11, 5))).toBe(11);

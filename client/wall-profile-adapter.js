@@ -14,6 +14,7 @@ const call = name => (...args) => game.modules.get(WALL_PROFILE_ID).api[name](..
 
 // Heights
 export const heightsApply = call("heightsApply");
+export const getWallBounds = call("getWallBounds");
 export const sweepBounds = call("sweepBounds");
 export const edgeBounds = call("edgeBounds");
 export const eye = call("eye");
