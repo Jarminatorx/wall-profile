@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { settings, wall, wallEdge } from "./stubs.mjs";
-const R = await import("../../height-model/registry.js");
-const { makeApi } = await import("../../api.js");
-const { clearSettingsCache } = await import("../../const.js");
+const R = await import("../../scripts/height-model/registry.js");
+const { makeApi } = await import("../../scripts/api.js");
+const { clearSettingsCache } = await import("../../scripts/host/const.js");
 
 const api = makeApi();
 const FULL = { bottom: -Infinity, top: Infinity };

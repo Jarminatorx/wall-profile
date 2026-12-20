@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
-import { stripQuads } from "../../core/strips.js";
-import { cutPolygon } from "../../core/cut.js";
+import { stripQuads } from "../../scripts/core/strips.js";
+import { cutPolygon } from "../../scripts/core/cut.js";
 
 const ClipperLib = createRequire(import.meta.url)("clipper-lib");
 

@@ -19,11 +19,11 @@
 // Off: core's copy, with the same height label written on it, following
 // the height sliders as they move.
 
-import { MODULE_ID, log, errorOnce } from "./const.js";
-import { settingOr } from "./settings.js";
-import { wallBounds } from "./height-flags.js";
+import { MODULE_ID, log, errorOnce } from "../host/const.js";
+import { settingOr } from "../host/settings.js";
+import { wallBounds } from "../host/height-flags.js";
 import { drawLabel } from "./wall-label.js";
-import { appliesWallChanges, ownsConfigField } from "./height-model/providers.js";
+import { appliesWallChanges, ownsConfigField } from "../height-model/providers.js";
 
 // libWrapper MIXED on WallConfig#_createPreview (inherited from
 // PlaceableConfig). Live Wall Points on, for a wall: returns what core itself

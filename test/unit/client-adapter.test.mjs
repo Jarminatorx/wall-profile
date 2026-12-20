@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, it, expect, afterEach } from "vitest";
 import { mods, wall, wallEdge, Token } from "./stubs.mjs";
 import { findBreaches } from "../../tools/dependency-rules.mjs";
-const { makeApi } = await import("../../api.js");
-const R = await import("../../height-model/registry.js");
+const { makeApi } = await import("../../scripts/api.js");
+const R = await import("../../scripts/height-model/registry.js");
 const adapter = await import("../../client/wall-profile-adapter.js");
 
 const api = makeApi();

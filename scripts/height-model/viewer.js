@@ -1,7 +1,7 @@
 // height-model/viewer.js — the controlled token's eye: what doors, darkness regions
 // and lights with Advanced Lighting off follow.
 
-import { heightsOn } from "../height-flags.js";
+import { heightsOn } from "../host/height-flags.js";
 import { eye } from "./eye.js";
 
 let currentElevation = null;

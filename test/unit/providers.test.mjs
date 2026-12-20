@@ -2,10 +2,10 @@ import { describe, it, expect, afterEach } from "vitest";
 import { createRequire } from "node:module";
 import { Token, wall, wallEdge, sweep, reach } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const { seeUnder } = await import("../../see-under.js");
-const S = await import("../../shadow-strips.js");
-const R = await import("../../height-model/registry.js");
-const P = await import("../../height-model/providers.js");
+const { seeUnder } = await import("../../scripts/vision/see-under.js");
+const S = await import("../../scripts/vision/shadow-strips.js");
+const R = await import("../../scripts/height-model/registry.js");
+const P = await import("../../scripts/height-model/providers.js");
 
 const o = { x: 0, y: 0 };
 const CLIENT = "some-client";

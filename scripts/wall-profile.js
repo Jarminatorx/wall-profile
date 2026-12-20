@@ -2,18 +2,18 @@
 // way real walls do. Heights apply only where the scene's Advanced Vision
 // is on; otherwise Foundry's own behaviour, untouched.
 
-import { MODULE_ID, log, startSettingsCache, errorOnce } from "./const.js";
-import { wrap } from "./compat/lib-wrapper.js";
-import { registerSettings } from "./settings.js";
-import * as atv from "./compat/tokenvisibility.js";
-import { identifyEdgesWrapper } from "./see-under.js";
-import { refreshVisibilityWrapper, testLOSWrapper, clearSilhouettes } from "./shadow-strips.js";
+import { MODULE_ID, log, startSettingsCache, errorOnce } from "./host/const.js";
+import { wrap } from "./host/lib-wrapper.js";
+import { registerSettings } from "./host/settings.js";
+import * as atv from "./vision/tokenvisibility.js";
+import { identifyEdgesWrapper } from "./vision/see-under.js";
+import { refreshVisibilityWrapper, testLOSWrapper, clearSilhouettes } from "./vision/shadow-strips.js";
 import { onEdgesChanged, clearEdges } from "./height-model/registry.js";
-import { installOverlay, drawOverlay } from "./overlay.js";
-import { createPreviewWrapper, labelPreview, watchChanges } from "./wall-config.js";
-import { installWallScroll } from "./wall-scroll.js";
-import { installHeights, refreshPerception, refreshWalls } from "./sight-wrappers.js";
-import { installHeightConfig, rootOf } from "./height-config.js";
+import { installOverlay, drawOverlay } from "./ui/overlay.js";
+import { createPreviewWrapper, labelPreview, watchChanges } from "./ui/wall-config.js";
+import { installWallScroll } from "./ui/wall-scroll.js";
+import { installHeights, refreshPerception, refreshWalls } from "./vision/sight-wrappers.js";
+import { installHeightConfig, rootOf } from "./ui/height-config.js";
 import { makeApi } from "./api.js";
 
 const REFRESHERS = {

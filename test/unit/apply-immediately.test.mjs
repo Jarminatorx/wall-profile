@@ -1,8 +1,8 @@
 // 0.4.10: Apply Wall Changes Immediately, for every wall.
 import { describe, it, expect, afterAll } from "vitest";
 import { settings } from "./stubs.mjs";
-const W = await import("../../wall-config.js");
-const P = await import("../../height-model/providers.js");
+const W = await import("../../scripts/ui/wall-config.js");
+const P = await import("../../scripts/height-model/providers.js");
 const CLIENT = "slow-doors";
 
 function windowFor(doc) {

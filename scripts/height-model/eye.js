@@ -1,8 +1,8 @@
 // height-model/eye.js — a token's eye, and the heights a source's sweep starts and ends at.
 
-import { moduleActive } from "../const.js";
-import { settingOr } from "../settings.js";
-import { tokenHeight, lightRangeTop } from "../height-flags.js";
+import { moduleActive } from "../host/const.js";
+import { settingOr } from "../host/settings.js";
+import { tokenHeight, lightRangeTop } from "../host/height-flags.js";
 
 export function isToken(object) {
   return object instanceof foundry.canvas.placeables.Token;

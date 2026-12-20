@@ -4,8 +4,8 @@ import { describe, it, expect } from "vitest";
 import { createRequire } from "node:module";
 import { Token, wallEdge, ownedEdge, mods } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const S = await import("../../shadow-strips.js");
-const { floorAt, levelOfSource } = await import("../../height-model/floor.js");
+const S = await import("../../scripts/vision/shadow-strips.js");
+const { floorAt, levelOfSource } = await import("../../scripts/height-model/floor.js");
 
 const DOOR = "AbCdEfGhIjKlMnOp";
 const o = { x: 0, y: 0 };

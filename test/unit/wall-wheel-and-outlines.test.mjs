@@ -2,8 +2,8 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { settings } from "./stubs.mjs";
 const hooks = {}; globalThis.Hooks ??= { on: (n, f) => (hooks[n] ??= []).push(f) };
-const WS = await import("../../wall-scroll.js");
-const { recordPushed } = await import("../../height-model/sweeps.js");
+const WS = await import("../../scripts/ui/wall-scroll.js");
+const { recordPushed } = await import("../../scripts/height-model/sweeps.js");
 const { stepBounds } = WS;
 
 describe("stepping", () => {
@@ -55,7 +55,7 @@ const a = wallFor("a", 8, 20, { controlled: true }), b = wallFor("b", null, 30, 
 globalThis.canvas = { ready: true, scene: { flags: {} }, level: { elevation: { base: 0 } }, app: { view }, walls: { active: true, hover: a, controlled: [a, b] } };
 let stopped = 0;
 const wheel = (o) => ({ target: view, deltaX: 0, deltaY: 0, deltaMode: 0, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, preventDefault() {}, stopImmediatePropagation() { stopped++; }, ...o });
-const O = await import("../../overlay.js");
+const O = await import("../../scripts/ui/overlay.js");
 
 describe("the wheel", () => {
   it("no modifier: Foundry's zoom", () => {

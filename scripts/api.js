@@ -2,21 +2,21 @@
 // Doors, Wall Murals and macros read heights through (README: API).
 // client/wall-profile-adapter.js names these functions: a rename here is a rename there.
 
-import { setBypass } from "./const.js";
-import { wallBoundsUpdate, tokenHeightUpdate, heightsOn, heightsChanged } from "./height-flags.js";
+import { setBypass } from "./host/const.js";
+import { wallBoundsUpdate, tokenHeightUpdate, heightsOn, heightsChanged } from "./host/height-flags.js";
 import { eye, sourceBounds } from "./height-model/eye.js";
 import { sweepSpan } from "./height-model/sweeps.js";
-import { sweepEye, seeUnder } from "./see-under.js";
-import { sourceInfoCopy, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
+import { sweepEye, seeUnder } from "./vision/see-under.js";
+import { sourceInfoCopy, eyeLean, tokenHidden, measureStrips } from "./vision/shadow-strips.js";
 import { pushFactor } from "./core/geometry.js";
 import { floorAt, levelOfSource } from "./height-model/floor.js";
 import { effectiveWallBounds, sweepBounds, blocks } from "./height-model/heights.js";
 import { edgeBounds, edgeRole } from "./height-model/edges.js";
 import { registerEdge, unregisterEdge } from "./height-model/registry.js";
 import { registerProvider } from "./height-model/providers.js";
-import { settingOr } from "./settings.js";
-import { vantage, leanShare, leanSettings } from "./lean.js";
-import { wallConfigSection } from "./height-config.js";
+import { settingOr } from "./host/settings.js";
+import { vantage, leanShare, leanSettings } from "./height-model/lean.js";
+import { wallConfigSection } from "./ui/height-config.js";
 
 function controlledWalls() {
   const controlled = globalThis.canvas?.walls?.controlled ?? [];

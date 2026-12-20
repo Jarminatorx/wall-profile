@@ -18,12 +18,12 @@
 // before Foundry does, takes only the gestures above over a hovered wall the
 // user may change, and leaves everything else to Foundry.
 
-import { MODULE_ID, log } from "./const.js";
-import { settingOr } from "./settings.js";
-import { wallBounds, wallBoundsUpdate } from "./height-flags.js";
+import { MODULE_ID, log } from "../host/const.js";
+import { settingOr } from "../host/settings.js";
+import { wallBounds, wallBoundsUpdate } from "../host/height-flags.js";
 import { findLabel, labelText } from "./wall-label.js";
-import { floorAt } from "./height-model/floor.js";
-import { EPS } from "./core/geometry.js";
+import { floorAt } from "../height-model/floor.js";
+import { EPS } from "../core/geometry.js";
 
 export const STEP = 1;
 export const START_ABOVE = 10;

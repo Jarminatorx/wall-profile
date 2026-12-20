@@ -1,7 +1,7 @@
 // (1) Seeing under raised walls: the per-viewer push in the sight sweep.
 import { describe, it, expect, beforeAll } from "vitest";
 import { Edge, Token, AmbientLight, settings, wall, wallEdge, ownedEdge, sweep, reach } from "./stubs.mjs";
-const { seeUnder, identifyEdgesWrapper, sweepEye } = await import("../../see-under.js");
+const { seeUnder, identifyEdgesWrapper, sweepEye } = await import("../../scripts/vision/see-under.js");
 
 const o = { x: 0, y: 0 };
 // A raised partition 200 px straight ahead (+y), bottom 10, top 20; floor 0.

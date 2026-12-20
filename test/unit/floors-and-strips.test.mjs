@@ -4,14 +4,14 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { Token, settings, wall, wallEdge, ownedEdge, sweep, reach, near } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const { floorAt, levelOfSource } = await import("../../height-model/floor.js");
-const { sweptEye, recordEye, recordPushed } = await import("../../height-model/sweeps.js");
-const g = await import("../../core/geometry.js");
-const { seeUnder } = await import("../../see-under.js");
-const S = await import("../../shadow-strips.js");
-const R = await import("../../height-model/registry.js");
+const { floorAt, levelOfSource } = await import("../../scripts/height-model/floor.js");
+const { sweptEye, recordEye, recordPushed } = await import("../../scripts/height-model/sweeps.js");
+const g = await import("../../scripts/core/geometry.js");
+const { seeUnder } = await import("../../scripts/vision/see-under.js");
+const S = await import("../../scripts/vision/shadow-strips.js");
+const R = await import("../../scripts/height-model/registry.js");
 const { K } = await import("./cutting.mjs");
-const Q = await import("../../quality.js");
+const Q = await import("../../scripts/vision/quality.js");
 
 const o = { x: 0, y: 0 };
 const box = { x: -2000, y: -2000, width: 4000, height: 4000 };
@@ -354,7 +354,7 @@ describe("(5) the outline view", () => {
     const ctl = source(6, [stone]); ctl.object.controlled = true;
     recordPushed(ctl.los, wallEdge(W, -100, 600, 100, 600), 3);
     canvas.effects = { visionSources: new Map([["c", ctl]]) };
-    O = await import("../../overlay.js");
+    O = await import("../../scripts/ui/overlay.js");
   });
   it("on: the controlled token's strip and its pushed wall outlined", () => {
     settings.outlines = "controlled"; O.drawOverlay();

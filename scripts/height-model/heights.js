@@ -1,7 +1,7 @@
 // height-model/heights.js — the wall bounds sight, movement and light sweeps test against.
 
-import { wallBounds, heightsOn } from "../height-flags.js";
-import { settingOr } from "../settings.js";
+import { wallBounds, heightsOn } from "../host/height-flags.js";
+import { settingOr } from "../host/settings.js";
 import { floorAt } from "./floor.js";
 
 // The stored bounds, with Default Wall Height as the top of a wall that has

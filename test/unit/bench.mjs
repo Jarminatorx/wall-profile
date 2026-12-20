@@ -6,7 +6,7 @@
 // crossings worked out again), next to Foundry's own crossing pass over the
 // same sweep as a yardstick.
 import { Edge, Token, wall, wallEdge, sweep } from "./stubs.mjs";
-const { seeUnder } = await import("../../see-under.js");
+const { seeUnder } = await import("../../scripts/vision/see-under.js");
 
 let rnd = 7; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
 function scene(nWalls, raisedShare) {
@@ -47,9 +47,9 @@ for (const [label, nWalls, share, size] of cases) {
 // minus the strips (Clipper; Foundry ships the same ClipperLib).
 import { createRequire } from "node:module";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const S = await import("../../shadow-strips.js");
+const S = await import("../../scripts/vision/shadow-strips.js");
 const { K } = await import("./cutting.mjs");
-const Q = await import("../../quality.js");
+const Q = await import("../../scripts/vision/quality.js");
 for (const [label, nWalls, lowShare, size, jagged] of [
   ["3000 walls, 10% low (3 ft), unlimited sight, stepped shape", 3000, 0.1, null, false],
   ["3000 walls, 30% low (3 ft), unlimited sight, stepped shape", 3000, 0.3, null, false],

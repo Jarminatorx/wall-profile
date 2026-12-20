@@ -25,13 +25,13 @@
 // polygon does). The set holds clones, so the shared edges' crossings are
 // never touched.
 
-import { sightEffectsOn, errorOnce } from "./const.js";
-import { recordedSpan, sweepObject, recordEye, recordPushed, forgetPushed } from "./height-model/sweeps.js";
-import { isToken } from "./height-model/eye.js";
-import { isPlainWall, ownerSeesUnder } from "./height-model/edges.js";
-import { wallBounds, heightsOn } from "./height-flags.js";
-import { floorAt, levelOfSweep } from "./height-model/floor.js";
-import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "./core/geometry.js";
+import { sightEffectsOn, errorOnce } from "../host/const.js";
+import { recordedSpan, sweepObject, recordEye, recordPushed, forgetPushed } from "../height-model/sweeps.js";
+import { isToken } from "../height-model/eye.js";
+import { isPlainWall, ownerSeesUnder } from "../height-model/edges.js";
+import { wallBounds, heightsOn } from "../host/height-flags.js";
+import { floorAt, levelOfSweep } from "../height-model/floor.js";
+import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "../core/geometry.js";
 
 // The viewer's eye for this sweep, or null when this sweep isn't a token's
 // sight (movement, light, sound) or heights don't apply here.

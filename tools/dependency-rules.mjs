@@ -4,11 +4,11 @@ import { fileURLToPath } from "node:url";
 import { parse } from "acorn";
 import { analyze } from "eslint-scope";
 
-const LAYERS = ["core", "foundry-host", "compat", "height-model", "vision", "ui", "root"];
+const LAYERS = ["core", "host", "compat", "height-model", "vision", "ui", "root"];
 const ROOT_FILES = new Set(["wall-profile.js", "api.js"]);
 
 // The one file each of rules 4, 5 and 6 exempts.
-const SOLE_HOME = { compat: "height-model/edges.js", rawFlags: "height-flags.js", wraps: "compat/lib-wrapper.js" };
+const SOLE_HOME = { compat: "height-model/edges.js", rawFlags: "host/height-flags.js", wraps: "host/lib-wrapper.js" };
 
 export const RULES = {
   layers: "1. A file imports only from its own layer or a lower one.",
@@ -18,25 +18,6 @@ export const RULES = {
   rawFlags: `5. Raw flags[MODULE_ID] access appears only in ${SOLE_HOME.rawFlags}.`,
   wraps: `6. libWrapper and direct prototype assignment appear only in ${SOLE_HOME.wraps}.`,
   cycles: "7. No import cycles."
-};
-
-// The layer the architecture review gives each file that still sits outside the layer directories. An entry leaves when its file moves.
-export const PLANNED = {
-  "compat/lib-wrapper.js": "foundry-host",
-  "const.js": "foundry-host",
-  "height-flags.js": "foundry-host",
-  "settings.js": "foundry-host",
-  "lean.js": "height-model",
-  "quality.js": "vision",
-  "see-under.js": "vision",
-  "shadow-strips.js": "vision",
-  "sight-wrappers.js": "vision",
-  "token-reveal.js": "vision",
-  "height-config.js": "ui",
-  "overlay.js": "ui",
-  "wall-config.js": "ui",
-  "wall-label.js": "ui",
-  "wall-scroll.js": "ui"
 };
 
 // Present in Node and in browsers alike, so a file that uses them still loads in a unit test.
@@ -52,12 +33,10 @@ const FLAG_PATH = /flags\??\.(?:-=)?(?:wall-profile|\$\{(?:MODULE_ID|SCOPE)\})/g
 const FLAG_CALLS = new Set(["getFlag", "setFlag", "unsetFlag"]);
 const PROTOTYPE_WRITERS = new Set(["assign", "defineProperty", "defineProperties"]);
 
-const homeOf = path => (path in PLANNED ? `${PLANNED[path]}/${posix.basename(path)}` : path);
-
 function layerOf(path) {
   if (ROOT_FILES.has(path)) return "root";
-  const top = homeOf(path).split("/")[0];
-  if (!LAYERS.includes(top)) throw new Error(`${path} has no layer: move it under a layer directory or add it to PLANNED`);
+  const top = path.split("/")[0];
+  if (!LAYERS.includes(top)) throw new Error(`${path} has no layer: move it under a layer directory`);
   return top;
 }
 
@@ -213,9 +192,9 @@ export function growth(found, recorded) {
   return grown;
 }
 
-/** The module's runtime files: the .js files at its root, bar tool configuration, and those under a layer directory. */
-export function readSources(dir = fileURLToPath(new URL("../", import.meta.url))) {
-  const atRoot = readdirSync(dir).filter(name => name.endsWith(".js") && !name.endsWith(".config.js"));
+/** The module's runtime files: the .js files at the top of scripts/ and those under a layer directory. */
+export function readSources(dir = fileURLToPath(new URL("../scripts/", import.meta.url))) {
+  const atRoot = readdirSync(dir).filter(name => name.endsWith(".js"));
   const inLayers = LAYERS.filter(layer => existsSync(posix.join(dir, layer))).flatMap(layer =>
     readdirSync(posix.join(dir, layer), { recursive: true }).map(name => `${layer}/${name.split("\\").join("/")}`).filter(name => name.endsWith(".js")));
   return Object.fromEntries([...atRoot, ...inLayers].map(name => [name, readFileSync(posix.join(dir, name), "utf8")]));

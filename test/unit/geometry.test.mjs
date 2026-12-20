@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import "./stubs.mjs";
-const g = await import("../../core/geometry.js");
+const g = await import("../../scripts/core/geometry.js");
 
 describe("pushFactor", () => {
   it("eye 15 under a wall bottom 10 over floor 0: k = 15 / 5 = 3", () => {

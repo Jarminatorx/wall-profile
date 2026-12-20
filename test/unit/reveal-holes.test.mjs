@@ -1,7 +1,7 @@
 // 0.6.3: filled holes in the revealed art.
 import { describe, it, expect } from "vitest";
 import "./stubs.mjs";
-const R = await import("../../token-reveal.js");
+const R = await import("../../scripts/vision/token-reveal.js");
 
 // A 12 × 12 image: a solid disc-ish block with two 2-px "eyes", an open notch
 // from the edge, and a big enclosed space.

@@ -3,8 +3,8 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { settings } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const L = await import("../../core/lean.js");
-const SW = await import("../../height-model/eye.js");
+const L = await import("../../scripts/core/lean.js");
+const SW = await import("../../scripts/height-model/eye.js");
 
 const RANGE = 400;   // 20 px a foot; Lean Range 20 ft
 

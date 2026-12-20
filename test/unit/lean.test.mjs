@@ -3,11 +3,11 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createRequire } from "node:module";
 import { Token, wall, wallEdge, settings } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const S = await import("../../shadow-strips.js");
+const S = await import("../../scripts/vision/shadow-strips.js");
 const { K } = await import("./cutting.mjs");
-const G = await import("../../core/geometry.js");
-const L = await import("../../lean.js");
-const { seeUnder } = await import("../../see-under.js");
+const G = await import("../../scripts/core/geometry.js");
+const L = await import("../../scripts/height-model/lean.js");
+const { seeUnder } = await import("../../scripts/vision/see-under.js");
 
 describe("geometry", () => {
   it("leans straight toward the wall's nearest point", () => {

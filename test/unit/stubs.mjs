@@ -1,8 +1,8 @@
 // Foundry stubbed just enough for Wall Profile's modules.
 // Import this first, then the module files.
-import { recordSpan, objectSpan } from "../../height-model/sweeps.js";
-import { wallBounds, heightsOn } from "../../height-flags.js";
-import { registerEdge } from "../../height-model/registry.js";
+import { recordSpan, objectSpan } from "../../scripts/height-model/sweeps.js";
+import { wallBounds, heightsOn } from "../../scripts/host/height-flags.js";
+import { registerEdge } from "../../scripts/height-model/registry.js";
 
 export const mods = new Map([["wall-profile", {}]]);
 export const settings = { enabled: true, debug: false };

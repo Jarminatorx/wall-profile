@@ -1,7 +1,7 @@
 // wall-label.js — "top / bottom" written along a wall on the walls layer.
 
-import { settingOr } from "./settings.js";
-import { heightsOn } from "./height-flags.js";
+import { settingOr } from "../host/settings.js";
+import { heightsOn } from "../host/height-flags.js";
 
 export const LABEL_NAME = "wall-profile-label";
 

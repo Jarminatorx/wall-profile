@@ -10,7 +10,7 @@
 // the image are filled (a ring's middle stays open). Nothing outside the
 // art's own outline changes, so there's never an outline around a token.
 
-import { errorOnce } from "./const.js";
+import { errorOnce } from "../host/const.js";
 
 export const ALPHA_CUT = 128;          // below this, a pixel counts as see-through
 export const MAX_HOLE_SHARE = 0.03;    // the largest hole filled, as a share of the image

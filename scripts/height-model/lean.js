@@ -11,10 +11,10 @@
 // Raised walls (seeing under) and Foundry's own
 // line of sight still use the centre.
 
-import { settingOr, DEFAULT_RANGE } from "./settings.js";
-import { segmentDistance } from "./core/geometry.js";
-import { leanFade, leanToward } from "./core/lean.js";
-import { sourceOrigin } from "./height-model/sweeps.js";
+import { settingOr, DEFAULT_RANGE } from "../host/settings.js";
+import { segmentDistance } from "../core/geometry.js";
+import { leanFade, leanToward } from "../core/lean.js";
+import { sourceOrigin } from "./sweeps.js";
 
 // Lean Range (world, scene units): the lean fades out with the distance to
 // the wall, full at the wall, none at this distance (smoothly at both ends).

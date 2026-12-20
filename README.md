@@ -108,7 +108,7 @@ Diagnostics, under `api.debug`:
 
 ## How it works
 
-Heights: WRAPPERs on `ClockwiseSweepPolygon#initialize` (the sweep's height span: a token's eye, its feet to eye when moving, a light's range) and `#_testEdgeInclusion` (a wall counts only when the span lies within its band), plus the token's source data, door controls and meshes, and `Wall#refresh` for the numbers. Data under `flags["wall-profile"]`, read and written only in `height-flags.js`.
+Heights: WRAPPERs on `ClockwiseSweepPolygon#initialize` (the sweep's height span: a token's eye, its feet to eye when moving, a light's range) and `#_testEdgeInclusion` (a wall counts only when the span lies within its band), plus the token's source data, door controls and meshes, and `Wall#refresh` for the numbers. Data under `flags["wall-profile"]`, read and written only in `scripts/host/height-flags.js`.
 
 Seeing under: a libWrapper WRAPPER on `ClockwiseSweepPolygon#_identifyEdges` (it always calls through). For a token's sight sweep, each wall kept for that eye whose bottom is above the floor is swapped, in that sweep only, for its line pushed away from the token by k = (eye − floor) / (eye − bottom). The crossings with the sweep's other edges are worked out again on the sweep's own copies of the edges. Nothing is placed in `canvas.edges`, so a sweep that skipped this would show the plain height band, never worse.
 

@@ -12,13 +12,13 @@
 // it changes nothing anyone sees), kept until the token, a wall or a door
 // moves. Other tokens' outlines are drawn fainter than your own.
 
-import { errorOnce } from "./const.js";
-import { settingOr } from "./settings.js";
-import { sourceInfo } from "./shadow-strips.js";
-import { stripQuads } from "./core/strips.js";
-import { eye } from "./height-model/eye.js";
-import { pushedEdges } from "./height-model/sweeps.js";
-import { edgeEpoch } from "./height-model/registry.js";
+import { errorOnce } from "../host/const.js";
+import { settingOr } from "../host/settings.js";
+import { sourceInfo } from "../vision/shadow-strips.js";
+import { stripQuads } from "../core/strips.js";
+import { eye } from "../height-model/eye.js";
+import { pushedEdges } from "../height-model/sweeps.js";
+import { edgeEpoch } from "../height-model/registry.js";
 
 const COLORS = { strip: 0xff9a2e, pushed: 0x31d8ff };
 let gfx = null;

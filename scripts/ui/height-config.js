@@ -1,10 +1,10 @@
 // height-config.js — height fields in the wall, light, sound, token and scene
 // windows (height-flags.js).
 
-import { errorOnce } from "./const.js";
-import { settingOr } from "./settings.js";
-import { field, wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn } from "./height-flags.js";
-import { eye as eyeOf } from "./height-model/eye.js";
+import { errorOnce } from "../host/const.js";
+import { settingOr } from "../host/settings.js";
+import { field, wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn } from "../host/height-flags.js";
+import { eye as eyeOf } from "../height-model/eye.js";
 
 const KEY = "WALLPROFILE.Heights";
 

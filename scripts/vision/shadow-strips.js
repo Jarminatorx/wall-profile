@@ -22,21 +22,21 @@
 // or their feet are below the line under a raised wall. Not registered when
 // Alternative Token Visibility is active: it decides token visibility.
 
-import { sightEffectsOn, log, debugOn, traceChanges, errorOnce } from "./const.js";
-import { heightsOn } from "./height-flags.js";
-import { eye as eyeOf, isToken } from "./height-model/eye.js";
-import { floorAt, levelOfSource } from "./height-model/floor.js";
-import { sourceOrigin, sweptEye, pushedEdges } from "./height-model/sweeps.js";
-import { stripSegment, coveredKey } from "./height-model/edges.js";
-import { edgeEpoch } from "./height-model/registry.js";
-import { leanOf } from "./lean.js";
+import { sightEffectsOn, log, debugOn, traceChanges, errorOnce } from "../host/const.js";
+import { heightsOn } from "../host/height-flags.js";
+import { eye as eyeOf, isToken } from "../height-model/eye.js";
+import { floorAt, levelOfSource } from "../height-model/floor.js";
+import { sourceOrigin, sweptEye, pushedEdges } from "../height-model/sweeps.js";
+import { stripSegment, coveredKey } from "../height-model/edges.js";
+import { edgeEpoch } from "../height-model/registry.js";
+import { leanOf } from "../height-model/lean.js";
 import { revealTexture } from "./token-reveal.js";
 import { quality, simplify, QUALITY } from "./quality.js";
-import { EPS, shadowBand, farthestCorner, hiddenBehind } from "./core/geometry.js";
-import { eyeLeanPoint, vantageFor } from "./core/lean.js";
-import { stripQuads, insideFlat } from "./core/strips.js";
-import { cutPolygon } from "./core/cut.js";
-import { deepFreeze } from "./core/freeze.js";
+import { EPS, shadowBand, farthestCorner, hiddenBehind } from "../core/geometry.js";
+import { eyeLeanPoint, vantageFor } from "../core/lean.js";
+import { stripQuads, insideFlat } from "../core/strips.js";
+import { cutPolygon } from "../core/cut.js";
+import { deepFreeze } from "../core/freeze.js";
 
 // A source's los polygon -> { info, epoch, doorIds, covered }: its low walls
 // (recomputed with the los) and what they were worked out against. Door

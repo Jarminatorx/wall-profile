@@ -1,7 +1,7 @@
 // height-model/sweeps.js — what is known of each sweep polygon.
 
-import { settingOr } from "../settings.js";
-import { advancedLighting } from "../height-flags.js";
+import { settingOr } from "../host/settings.js";
+import { advancedLighting } from "../host/height-flags.js";
 import { eye, isToken, sourceBounds } from "./eye.js";
 import { currentTokenElevation } from "./viewer.js";
 

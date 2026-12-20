@@ -4,8 +4,8 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { Token, AmbientLight, settings, wall, wallEdge, ownedEdge } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const g = await import("../../core/geometry.js");
-const S = await import("../../shadow-strips.js");
+const g = await import("../../scripts/core/geometry.js");
+const S = await import("../../scripts/vision/shadow-strips.js");
 const { K } = await import("./cutting.mjs");
 
 describe("the band behind a wall", () => {

@@ -5,7 +5,7 @@
 //   Scene:               advancedVision (unset: on)
 
 import { MODULE_ID } from "./const.js";
-import { finiteOr } from "./core/numbers.js";
+import { finiteOr } from "../core/numbers.js";
 
 export const SCOPE = MODULE_ID;
 

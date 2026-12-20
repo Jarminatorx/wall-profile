@@ -10,7 +10,7 @@ globalThis.ui = { notifications: { warn: m => warned.push(m) } };
 const origWarn = console.warn; console.warn = () => {};
 mods.set("tokenvisibility", { active: false });
 globalThis.foundry.applications.sheets.WallConfig = class { _createPreview() {} };
-await import("../../wall-profile.js");
+await import("../../scripts/wall-profile.js");
 hooks.init.forEach(f => f());
 const firstInit = registered.slice();
 const keys = firstInit.map(r => r.key);
@@ -66,7 +66,7 @@ describe("the API", () => {
     expect(api.debug.seeUnder).toBeTypeOf("function");
   });
   it("registerEdge and unregisterEdge reach the registry; a canvas teardown empties it", async () => {
-    const R = await import("../../height-model/registry.js");
+    const R = await import("../../scripts/height-model/registry.js");
     api.registerEdge("leaf", { top: 8, role: "piece" });
     api.registerEdge("copy", { top: 8, role: "light" });
     api.unregisterEdge("copy");
@@ -128,7 +128,7 @@ describe("the API", () => {
     expect(api.sweepSpan({ origin: { object: token }, config: { type: "sight" } })).toEqual({ b: 11, t: 11 });
   });
   it("sweepSpan: the recorded span wins, handed out as a copy", async () => {
-    const { recordSpan } = await import("../../height-model/sweeps.js");
+    const { recordSpan } = await import("../../scripts/height-model/sweeps.js");
     const poly = { config: { type: "sight", source: { object: new Token(11, 5) } } };
     recordSpan(poly, { b: 3, t: 4 });
     api.sweepSpan(poly).b = 99;
@@ -212,7 +212,7 @@ describe("the settings cache: kept while running, cleared by any setting's onCha
   let C;
   beforeAll(async () => {
     console.warn = origWarn;
-    C = await import("../../const.js");
+    C = await import("../../scripts/host/const.js");
   });
   it("setting read", () => {
     settings.lean = true;
@@ -237,7 +237,7 @@ describe("the settings cache: kept while running, cleared by any setting's onCha
 
 describe("errorOnce: a failure reported once per key, debug or not", () => {
   it("errorOnce: once per key, with the error", async () => {
-    const C = await import("../../const.js");
+    const C = await import("../../scripts/host/const.js");
     const errors = [], error = console.error;
     console.error = (...a) => errors.push(a);
     const err = new Error("x");

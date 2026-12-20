@@ -2,9 +2,9 @@ import { describe, it, expect, afterEach } from "vitest";
 import { createRequire } from "node:module";
 import { Token, wall, wallEdge } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const S = await import("../../shadow-strips.js");
-const R = await import("../../height-model/registry.js");
-const E = await import("../../height-model/edges.js");
+const S = await import("../../scripts/vision/shadow-strips.js");
+const R = await import("../../scripts/height-model/registry.js");
+const E = await import("../../scripts/height-model/edges.js");
 const { isPlainWall } = E;
 
 const o = { x: 0, y: 0 };

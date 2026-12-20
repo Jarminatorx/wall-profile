@@ -10,12 +10,12 @@ canvas.level = { elevation: { base: 0 } };
 canvas.dimensions = { size: 100, distance: 5 };
 canvas.perception = { update() {} };
 
-const H = { ...await import("../../sight-wrappers.js"), ...await import("../../height-model/eye.js"), ...await import("../../height-model/sweeps.js"), ...await import("../../height-model/viewer.js") };
-const S = await import("../../shadow-strips.js");
-const C = await import("../../height-config.js");
-const WS = await import("../../wall-scroll.js");
-const { registerSettings } = await import("../../settings.js");
-const { makeApi } = await import("../../api.js");
+const H = { ...await import("../../scripts/vision/sight-wrappers.js"), ...await import("../../scripts/height-model/eye.js"), ...await import("../../scripts/height-model/sweeps.js"), ...await import("../../scripts/height-model/viewer.js") };
+const S = await import("../../scripts/vision/shadow-strips.js");
+const C = await import("../../scripts/ui/height-config.js");
+const WS = await import("../../scripts/ui/wall-scroll.js");
+const { registerSettings } = await import("../../scripts/host/settings.js");
+const { makeApi } = await import("../../scripts/api.js");
 const api = makeApi();
 
 const yes = () => true;

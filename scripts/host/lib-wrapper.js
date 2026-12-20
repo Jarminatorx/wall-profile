@@ -1,7 +1,7 @@
-// compat/lib-wrapper.js — the only file that touches libWrapper's global
+// host/lib-wrapper.js — the only file that touches libWrapper's global
 // (required in module.json, so always present).
 
-import { MODULE_ID, errorOnce } from "../const.js";
+import { MODULE_ID, errorOnce } from "./const.js";
 
 // Returns whether the wrapper was registered; a target this Foundry version lacks is logged.
 export function wrap(target, fn, type = "WRAPPER", options = {}) {

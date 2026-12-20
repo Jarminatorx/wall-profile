@@ -18,7 +18,7 @@
     }
   ],
   "esmodules": [
-    "wall-profile.js"
+    "scripts/wall-profile.js"
   ],
   "languages": [
     {
