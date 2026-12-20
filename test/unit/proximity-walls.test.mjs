@@ -4,7 +4,8 @@ import { describe, it, expect } from "vitest";
 import { createRequire } from "node:module";
 import { Token, wall, wallEdge, sweep, reach } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const { seeUnder, isPlainWall } = await import("../../see-under.js");
+const { seeUnder } = await import("../../see-under.js");
+const { isPlainWall } = await import("../../model/edges.js");
 const S = await import("../../shadow-strips.js");
 
 const o = { x: 0, y: 0 };

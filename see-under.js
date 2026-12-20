@@ -8,7 +8,7 @@
 // This changes Foundry's real line of sight (and so what tokens are seen).
 // Slow Doors 1.44.10 does this for the wall above an open doorway; this is
 // the general version. Walls Slow Doors reports it manages
-// (compat/slow-doors.js managesWall) are left to it.
+// (model/edges.js ownerSeesUnder) are left to it.
 //
 // Hook: a libWrapper WRAPPER on ClockwiseSweepPolygon#_identifyEdges (V14
 // 14.367: called by #_compute and #_testCollision; it fills this.edges with
@@ -28,43 +28,10 @@
 import { sightEffectsOn, errorOnce } from "./const.js";
 import { spanOf, sweepObject, recordEye, recordPushed, forgetPushed } from "./model/sweeps.js";
 import { isToken } from "./model/eye.js";
-import * as slowDoors from "./compat/slow-doors.js";
-import * as penumbra from "./compat/penumbra.js";
+import { isPlainWall, ownerSeesUnder } from "./model/edges.js";
 import { wallBounds, heightsOn } from "./height-flags.js";
 import { floorAt, levelOfSweep } from "./model/floor.js";
 import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "./core/geometry.js";
-
-// Sight senses that block like a solid wall where they apply: Normal, and
-// Proximity / Reverse Proximity (once Foundry says their threshold
-// doesn't let this viewer through). Limited (glass) keeps the plain height band.
-let blocking = null;
-function blockingSenses() {
-  const T = CONST.EDGE_SENSE_TYPES;
-  return blocking ??= new Set([T.NORMAL, T.PROXIMITY, T.DISTANCE]);
-}
-
-// Whether a Proximity / Reverse Proximity edge lets sight from this point
-// through (core's own Edge#applyThreshold: true = the wall is ignored here).
-export function thresholdLetsThrough(edge, origin, externalRadius = 0, type = "sight") {
-  return edge.applyThreshold(type, origin, externalRadius);
-}
-
-// Whether an edge's sight blocks like a solid wall for a viewer at origin.
-export function blocksSightFrom(edge, origin, externalRadius = 0) {
-  return blockingSenses().has(edge?.sight) && !thresholdLetsThrough(edge, origin, externalRadius);
-}
-
-// Whether an edge is a plain wall this module may move or strip: a real wall
-// (not a boundary or another module's edge) whose sight blocks like a solid
-// wall. With an origin, a Proximity wall that lets that viewer through is not.
-export function isPlainWall(edge, origin = null, externalRadius = 0) {
-  if (!edge?.object || !edge.a || !edge.b) return false;          // boundaries, other modules' edges
-  if ((edge.type ?? "wall") !== "wall") return false;
-  if (slowDoors.ownsEdge(edge) || penumbra.ownsEdge(edge)) return false;
-  if (!blockingSenses().has(edge.sight)) return false;             // limited walls: the plain height band
-  if (origin && thresholdLetsThrough(edge, origin, externalRadius)) return false;   // proximity: not for this viewer
-  return true;
-}
 
 // The viewer's eye for this sweep, or null when this sweep isn't a token's
 // sight (movement, light, sound) or heights don't apply here.
@@ -94,7 +61,7 @@ export function seeUnder(poly) {
   const movedIds = new Set();
   for (const e of [...edges]) {
     if (!isPlainWall(e, o, poly.config?.externalRadius ?? 0)) continue;
-    if (slowDoors.managesWall(e)) continue;                          // Slow Doors looks under its own door walls
+    if (ownerSeesUnder(e)) continue;
     const { bottom } = wallBounds(e.object);
     if (!Number.isFinite(bottom)) continue;
     // Only here when it blocks this eye (the height test kept it): eye within

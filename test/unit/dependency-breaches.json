@@ -4,15 +4,10 @@
   ],
   "parts": [
     "shadow-strips.js -> quality.js",
-    "shadow-strips.js -> see-under.js",
     "shadow-strips.js -> token-reveal.js"
   ],
   "coreGlobals": [],
   "compat": [
-    "see-under.js -> compat/penumbra.js",
-    "see-under.js -> compat/slow-doors.js",
-    "shadow-strips.js -> compat/murals.js",
-    "shadow-strips.js -> compat/slow-doors.js",
     "wall-config.js -> compat/slow-doors.js",
     "wall-profile.js -> compat/slow-doors.js",
     "wall-profile.js -> compat/tokenvisibility.js"

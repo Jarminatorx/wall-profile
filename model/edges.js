@@ -1,0 +1,100 @@
+// model/edges.js — the bounds of an edge for a viewer, and whose edge it is.
+// The only file that asks the other modules' adapters in compat/.
+
+import * as slowDoors from "../compat/slow-doors.js";
+import * as penumbra from "../compat/penumbra.js";
+import * as murals from "../compat/murals.js";
+import { effectiveWallBounds } from "./heights.js";
+
+// Sight senses that block like a solid wall where they apply: Normal, and
+// Proximity / Reverse Proximity (once Foundry says their threshold
+// doesn't let this viewer through). Limited (glass) keeps the plain height band.
+let blocking = null;
+function blockingSenses() {
+  const T = CONST.EDGE_SENSE_TYPES;
+  return blocking ??= new Set([T.NORMAL, T.PROXIMITY, T.DISTANCE]);
+}
+
+// Whether a Proximity / Reverse Proximity edge lets sight from this point
+// through (core's own Edge#applyThreshold: true = the wall is ignored here).
+function thresholdLetsThrough(edge, origin, externalRadius = 0, type = "sight") {
+  return edge.applyThreshold(type, origin, externalRadius);
+}
+
+// Whether an edge's sight blocks like a solid wall for a viewer at origin.
+function blocksSightFrom(edge, origin, externalRadius = 0) {
+  return blockingSenses().has(edge?.sight) && !thresholdLetsThrough(edge, origin, externalRadius);
+}
+
+// Whether an edge is a plain wall this module may move or strip: a real wall
+// (not a boundary or another module's edge) whose sight blocks like a solid
+// wall. With an origin, a Proximity wall that lets that viewer through is not.
+export function isPlainWall(edge, origin = null, externalRadius = 0) {
+  if (!edge?.object || !edge.a || !edge.b) return false;          // boundaries, other modules' edges
+  if ((edge.type ?? "wall") !== "wall") return false;
+  if (slowDoors.ownsEdge(edge) || penumbra.ownsEdge(edge)) return false;
+  if (!blockingSenses().has(edge.sight)) return false;             // limited walls: the plain height band
+  if (origin && thresholdLetsThrough(edge, origin, externalRadius)) return false;   // proximity: not for this viewer
+  return true;
+}
+
+// Whether the edge's owner looks under it itself (Slow Doors' door walls):
+// see-under leaves those alone so they are never pushed twice.
+export function ownerSeesUnder(edge) {
+  return slowDoors.managesWall(edge);
+}
+
+// Whether a one-way wall lets this eye's sight through (core's
+// _testEdgeInclusion rule, V14 14.367): then it hides nothing from it, low
+// or raised. Collinear with the eye: nothing either.
+function facesAway(edge, o, mode) {
+  const side = edge.orientPoint(o);
+  if (!side) return true;
+  if (!edge.direction) return false;
+  const edm = CONST.EDGE_DIRECTION_MODES;
+  if (mode === edm.BOTH) return false;
+  return ((mode ?? edm.NORMAL) === edm.NORMAL) === (side === edge.direction);
+}
+
+// Which of these doors Wall Murals covers for this viewer right now: kept
+// with the cached strips, so murals' eye shadow switching on or off redoes them.
+export function coveredKey(doorIds, visionSource) {
+  let key = "";
+  for (const id of doorIds ?? []) if (murals.coversDoorSight(id, visionSource)) key += `${id};`;
+  return key;
+}
+
+const point = p => ({ x: p.x, y: p.y });
+
+// The bounds of one edge for this viewer, as a strip's segment:
+// { id, a, b, bottom, top }, or null when it hides nothing from it. A Slow
+// Doors piece or lintel carries its bounds on the edge; a plain wall in its
+// flags. See-under and inclusion in the sweep stay Slow Doors' own for its
+// edges (an eye inside its bounds: Slow Doors blocks it).
+// view: { o, eye, visionSource, level, mode, radius, lean, leanWalls, doorIds };
+// doors seen are noted in doorIds, mural walls the lean counts in leanWalls.
+export function edgeBounds(e, view) {
+  const { o, mode, radius, visionSource } = view;
+  const piece = slowDoors.pieceBounds(e);
+  if (piece) {
+    // A door Wall Murals shadows for this viewer: hidden by murals, not twice.
+    const doorId = slowDoors.doorWallId(e);
+    if (doorId) {
+      view.doorIds.add(doorId);
+      if (murals.coversDoorSight(doorId, visionSource)) return null;
+    }
+    if (!blocksSightFrom(e, o, radius) || facesAway(e, o, mode)) return null;
+    return { id: e.id, a: point(e.a), b: point(e.b), bottom: piece.bottom, top: piece.top, piece: true, lintel: piece.lintel };
+  }
+  if (!isPlainWall(e, o, radius) || facesAway(e, o, mode)) {
+    // A mural wall below the eye: no strip of Wall Profile's, but it counts for the lean.
+    const wallId = e.object?.id;
+    if (wallId && view.lean > 0 && murals.castsEyeShadow(wallId)) {
+      const { top } = effectiveWallBounds(e.object, view.level);
+      if (Number.isFinite(top) && top < view.eye) view.leanWalls.push({ a: point(e.a), b: point(e.b) });
+    }
+    return null;
+  }
+  const { bottom, top } = effectiveWallBounds(e.object, view.level);
+  return { id: e.id, a: point(e.a), b: point(e.b), bottom, top };
+}

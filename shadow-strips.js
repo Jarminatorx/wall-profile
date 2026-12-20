@@ -26,11 +26,8 @@ import { sightEffectsOn, log, debugOn, traceChanges, errorOnce } from "./const.j
 import { heightsOn } from "./height-flags.js";
 import { eye as eyeOf, isToken } from "./model/eye.js";
 import { floorAt, levelOfSource } from "./model/floor.js";
-import { effectiveWallBounds } from "./model/heights.js";
 import { sourceOrigin, sweptEye, pushedEdges } from "./model/sweeps.js";
-import { isPlainWall, blocksSightFrom } from "./see-under.js";
-import * as slowDoors from "./compat/slow-doors.js";
-import * as murals from "./compat/murals.js";
+import { edgeBounds, coveredKey } from "./model/edges.js";
 import { leanOf } from "./lean.js";
 import { revealTexture } from "./token-reveal.js";
 import { quality, simplify, QUALITY } from "./quality.js";
@@ -56,59 +53,6 @@ export function doorsMoved() {
 function tokenOf(visionSource) {
   const object = visionSource?.object;
   return isToken(object) ? object : null;
-}
-
-// Whether a one-way wall lets this eye's sight through (core's
-// _testEdgeInclusion rule, V14 14.367): then it hides nothing from it, low
-// or raised. Collinear with the eye: nothing either.
-function facesAway(edge, o, mode) {
-  const side = edge.orientPoint(o);
-  if (!side) return true;
-  if (!edge.direction) return false;
-  const edm = CONST.EDGE_DIRECTION_MODES;
-  if (mode === edm.BOTH) return false;
-  return ((mode ?? edm.NORMAL) === edm.NORMAL) === (side === edge.direction);
-}
-
-// Which of these doors Wall Murals covers for this viewer right now: kept
-// with the cached strips, so murals' eye shadow switching on or off redoes them.
-function coveredKey(doorIds, visionSource) {
-  let key = "";
-  for (const id of doorIds ?? []) if (murals.coversDoorSight(id, visionSource)) key += `${id};`;
-  return key;
-}
-
-const point = p => ({ x: p.x, y: p.y });
-
-// The band one edge throws for this viewer: { id, a, b, bottom, top }, or
-// null. A Slow Doors piece or lintel carries
-// its band on the edge; a plain wall in its flags. See-under and inclusion in
-// the sweep stay Slow Doors' own for its edges (an eye inside its band: Slow
-// Doors blocks it). Notes doors seen and mural walls the lean counts in `view`.
-function edgeBand(e, view) {
-  const { o, mode, radius, visionSource } = view;
-  const piece = slowDoors.pieceBounds(e);
-  if (piece) {
-    // A door Wall Murals shadows for this viewer: hidden by murals, not twice.
-    const doorId = slowDoors.doorWallId(e);
-    if (doorId) {
-      view.doorIds.add(doorId);
-      if (murals.coversDoorSight(doorId, visionSource)) return null;
-    }
-    if (!blocksSightFrom(e, o, radius) || facesAway(e, o, mode)) return null;
-    return { id: e.id, a: point(e.a), b: point(e.b), bottom: piece.bottom, top: piece.top, piece: true, lintel: piece.lintel };
-  }
-  if (!isPlainWall(e, o, radius) || facesAway(e, o, mode)) {
-    // A mural wall below the eye: no strip of Wall Profile's, but it counts for the lean.
-    const wallId = e.object?.id;
-    if (wallId && view.lean > 0 && murals.castsEyeShadow(wallId)) {
-      const { top } = effectiveWallBounds(e.object, view.level);
-      if (Number.isFinite(top) && top < view.eye) view.leanWalls.push({ a: point(e.a), b: point(e.b) });
-    }
-    return null;
-  }
-  const { bottom, top } = effectiveWallBounds(e.object, view.level);
-  return { id: e.id, a: point(e.a), b: point(e.b), bottom, top };
 }
 
 // The low walls a vision source looks over: { o, eye, walls: [{ a, b, bottom,
@@ -146,7 +90,7 @@ export function sourceInfo(visionSource) {
     doorIds: new Set()
   };
   for (const e of candidates) {
-    const seg = edgeBand(e, view);
+    const seg = edgeBounds(e, view);
     if (!seg) continue;
     // Raised above the eye: sight passes under it, but something floating
     // behind it can still be wholly hidden (token test only).
@@ -158,7 +102,7 @@ export function sourceInfo(visionSource) {
   // One lean point for this eye (lean.js), every wall seen from it.
   const leanAt = eyeLeanPoint(o, [...low, ...view.leanWalls], lean.reach, lean.rangePx);
   const walls = low.map(w => ({ ...w, vantage: vantageFor(o, leanAt, w.a, w.b) }));
-  const info = deepFreeze({ o: point(o), eye, walls, overhead, lean: leanAt, reach: bounds ? farthestCorner(o, bounds) : Infinity });
+  const info = deepFreeze({ o: { x: o.x, y: o.y }, eye, walls, overhead, lean: leanAt, reach: bounds ? farthestCorner(o, bounds) : Infinity });
   const doorIds = [...view.doorIds];
   viewByLos.set(los, { info, doors: doorGeneration, doorIds, covered: coveredKey(doorIds, visionSource) });
   if (debugOn() && token.controlled) {
