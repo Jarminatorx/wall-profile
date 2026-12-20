@@ -27,7 +27,7 @@ import { heightsOn } from "./height-flags.js";
 import { eye as eyeOf, isToken } from "./height-model/eye.js";
 import { floorAt, levelOfSource } from "./height-model/floor.js";
 import { sourceOrigin, sweptEye, pushedEdges } from "./height-model/sweeps.js";
-import { edgeBounds, coveredKey } from "./height-model/edges.js";
+import { stripSegment, coveredKey } from "./height-model/edges.js";
 import { edgeEpoch } from "./height-model/registry.js";
 import { leanOf } from "./lean.js";
 import { revealTexture } from "./token-reveal.js";
@@ -85,7 +85,7 @@ export function sourceInfo(visionSource) {
     doorIds: new Set()
   };
   for (const e of candidates) {
-    const seg = edgeBounds(e, view);
+    const seg = stripSegment(e, view);
     if (!seg) continue;
     // Raised above the eye: sight passes under it, but something floating
     // behind it can still be wholly hidden (token test only).

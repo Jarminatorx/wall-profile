@@ -20,7 +20,7 @@ const api = makeApi();
 
 const yes = () => true;
 const edge = (bottom, top) => ({ object: wall("w", bottom, top) });
-const sweep = (b, t, level) => { const poly = level ? { level } : {}; H.setSpan(poly, { b, t }); return poly; };
+const sweep = (b, t, level) => { const poly = level ? { level } : {}; H.recordSpan(poly, { b, t }); return poly; };
 const blocks = (poly, e) => H.testEdgeInclusion.call(poly, yes, e);
 
 beforeAll(() => { settings.defaultWallHeight = 10; });

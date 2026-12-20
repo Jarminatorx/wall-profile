@@ -1,6 +1,6 @@
 // Foundry stubbed just enough for Wall Profile's modules.
 // Import this first, then the module files.
-import { setSpan, sweepSpan } from "../../height-model/sweeps.js";
+import { recordSpan, objectSpan } from "../../height-model/sweeps.js";
 import { wallBounds, heightsOn } from "../../height-flags.js";
 
 export const mods = new Map([["wall-profile", {}]]);
@@ -114,8 +114,8 @@ export function wallEdge(w, ax, ay, bx, by, extra = {}) {
 // inclusion test (sight-wrappers.js): clones of the edges kept for this span.
 export function sweep(origin, object, sharedEdges, { type = "sight", box = new Rectangle(-2000, -2000, 4000, 4000), level = "L1" } = {}) {
   const poly = { origin: { ...origin }, config: { type, source: { object }, boundingBox: box }, edges: new Set(), level: { id: level }, scene: canvas.scene };
-  const span = object ? sweepSpan(object, type) : null;
-  if (span) setSpan(poly, span);
+  const span = object ? objectSpan(object, type) : null;
+  if (span) recordSpan(poly, span);
   const advanced = heightsOn(canvas.scene);
   for (const e of sharedEdges) {
     if (advanced && e.object && span) {

@@ -84,7 +84,7 @@ export function coveredKey(doorIds, visionSource) {
 // api.edgeBounds: { bottom, top } of any edge, for a sweep on `level`. A
 // registered edge has its own; one that still carries a marker has the
 // marker's; a wall's edge has the wall's as sweeps use them; any other is full height.
-export function boundsOf(edge, level) {
+export function edgeBounds(edge, level) {
   const own = registeredEdge(edge.id) ?? slowDoors.pieceBounds(edge) ?? penumbra.markedBounds(edge);
   if (own) return { bottom: own.bottom, top: own.top };
   return edge.object ? sweepBounds(edge.object, level) : FULL_HEIGHT;
@@ -108,7 +108,7 @@ function pieceOf(e) {
 // edges (an eye inside its bounds: Slow Doors blocks it).
 // view: { o, eye, visionSource, level, mode, radius, lean, leanWalls, doorIds };
 // doors seen are noted in doorIds, mural walls the lean counts in leanWalls.
-export function edgeBounds(e, view) {
+export function stripSegment(e, view) {
   const { o, mode, radius, visionSource } = view;
   const piece = pieceOf(e);
   if (piece) {

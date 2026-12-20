@@ -18,11 +18,11 @@ function recordOf(poly) {
   return record;
 }
 
-export function spanOf(poly) {
+export function recordedSpan(poly) {
   return sweeps.get(poly)?.span ?? null;
 }
 
-export function setSpan(poly, span) {
+export function recordSpan(poly, span) {
   recordOf(poly).span = span;
 }
 
@@ -66,7 +66,7 @@ function isInstance(object, cls) {
 // The height span a sweep tests walls against: a token's eye (its feet to
 // its eye when it moves), a light's or sound's own range, or the controlled
 // token's eye for a light with Advanced Lighting off.
-export function sweepSpan(object, type) {
+export function objectSpan(object, type) {
   if (isToken(object)) {
     const e = eye(object);
     return { b: type === "move" ? Number(object.document?.elevation ?? 0) : e, t: e };
@@ -86,9 +86,9 @@ export function sweepSpan(object, type) {
 
 // api.sweepSpan: the span recorded when the sweep was initialised, else the
 // span worked out from its source; null for a sweep with no source object.
-export function spanFor(poly) {
-  const recorded = spanOf(poly);
+export function sweepSpan(poly) {
+  const recorded = recordedSpan(poly);
   if (recorded) return { b: recorded.b, t: recorded.t };
   const object = sweepObject(poly?.origin, poly?.config);
-  return object ? sweepSpan(object, poly.config?.type) : null;
+  return object ? objectSpan(object, poly.config?.type) : null;
 }

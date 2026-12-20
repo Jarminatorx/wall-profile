@@ -26,7 +26,7 @@
 // never touched.
 
 import { sightEffectsOn, errorOnce } from "./const.js";
-import { spanOf, sweepObject, recordEye, recordPushed, forgetPushed } from "./height-model/sweeps.js";
+import { recordedSpan, sweepObject, recordEye, recordPushed, forgetPushed } from "./height-model/sweeps.js";
 import { isToken } from "./height-model/eye.js";
 import { isPlainWall, ownerSeesUnder } from "./height-model/edges.js";
 import { wallBounds, heightsOn } from "./height-flags.js";
@@ -39,7 +39,7 @@ export function sweepEye(poly) {
   if (poly?.config?.type !== "sight") return null;
   if (!heightsOn(poly.scene ?? globalThis.canvas?.scene)) return null;
   if (!isToken(sweepObject(poly.origin, poly.config))) return null;
-  const span = spanOf(poly);
+  const span = recordedSpan(poly);
   if (!span || !Number.isFinite(span.b) || Math.abs(span.t - span.b) > EPS) return null;
   return span.b;
 }

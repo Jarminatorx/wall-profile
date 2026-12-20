@@ -18,11 +18,11 @@ const L = await import("../../wall-label.js");
 
 const doc = f => ({ flags: { "wall-profile": f } });
 const edge = (bottom, top) => ({ object: { document: doc({ bottom, top }) } });
-const sweep = span => { const poly = {}; if (span) H.setSpan(poly, span); return poly; };
+const sweep = span => { const poly = {}; if (span) H.recordSpan(poly, span); return poly; };
 const yes = () => true;
 const tokenDoc = (extra = {}) => ({ elevation: 10, width: 1, height: 1, texture: { scaleX: 1, scaleY: 1 }, flags: {}, ...extra });
 const placed = d => Object.assign(Object.create(TokenPlaceable.prototype), { document: d });
-const init = (object, type) => { const poly = {}; H.sweepInitialize.call(poly, () => {}, { x: 0, y: 0 }, { type, source: { object } }); return H.spanOf(poly); };
+const init = (object, type) => { const poly = {}; H.sweepInitialize.call(poly, () => {}, { x: 0, y: 0 }, { type, source: { object } }); return H.recordedSpan(poly); };
 const t = placed(tokenDoc());
 const light = Object.assign(Object.create(AmbientLight.prototype), { document: { elevation: 4, flags: { "wall-profile": { rangeTop: 9 } } } });
 const meshes = [{ visible: true }];

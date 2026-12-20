@@ -10,7 +10,7 @@ import { drawLabel } from "./wall-label.js";
 import { eye } from "./height-model/eye.js";
 import { effectiveWallBounds, blocks } from "./height-model/heights.js";
 import { levelOfSweep } from "./height-model/floor.js";
-import { spanOf, setSpan, sweepSpan, sweepObject } from "./height-model/sweeps.js";
+import { recordedSpan, recordSpan, objectSpan, sweepObject } from "./height-model/sweeps.js";
 import { currentTokenElevation, resetViewer, updateViewer } from "./height-model/viewer.js";
 
 let installed = false;
@@ -82,7 +82,7 @@ export function testEdgeInclusion(wrapped, edge, ...rest) {
   const result = wrapped(edge, ...rest);
   const wall = edge?.object;
   if (!result || !wall || !heightsOn()) return result;
-  const span = spanOf(this);
+  const span = recordedSpan(this);
   if (!span) return result;
   return blocks(span, effectiveWallBounds(wall, levelOfSweep(this)));
 }
@@ -90,7 +90,7 @@ export function testEdgeInclusion(wrapped, edge, ...rest) {
 export function sweepInitialize(wrapped, ...args) {
   const [origin, config = {}] = args;
   const object = sweepObject(origin, config);
-  if (object) setSpan(this, sweepSpan(object, config?.type));
+  if (object) recordSpan(this, objectSpan(object, config?.type));
   return wrapped(...args);
 }
 

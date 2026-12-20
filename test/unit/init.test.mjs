@@ -134,9 +134,9 @@ describe("the API", () => {
     expect(api.sweepSpan({ origin: { object: token }, config: { type: "sight" } })).toEqual({ b: 11, t: 11 });
   });
   it("sweepSpan: the recorded span wins, handed out as a copy", async () => {
-    const { setSpan } = await import("../../height-model/sweeps.js");
+    const { recordSpan } = await import("../../height-model/sweeps.js");
     const poly = { config: { type: "sight", source: { object: new Token(11, 5) } } };
-    setSpan(poly, { b: 3, t: 4 });
+    recordSpan(poly, { b: 3, t: 4 });
     api.sweepSpan(poly).b = 99;
     expect(api.sweepSpan(poly)).toEqual({ b: 3, t: 4 });
   });

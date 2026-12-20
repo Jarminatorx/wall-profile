@@ -5,13 +5,13 @@
 import { setBypass } from "./const.js";
 import { wallBoundsUpdate, tokenHeightUpdate, heightsOn, heightsChanged } from "./height-flags.js";
 import { eye, sourceBounds } from "./height-model/eye.js";
-import { spanFor } from "./height-model/sweeps.js";
+import { sweepSpan } from "./height-model/sweeps.js";
 import { sweepEye, seeUnder } from "./see-under.js";
 import { sourceInfoCopy, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
 import { pushFactor } from "./core/geometry.js";
 import { floorAt, levelOfSource } from "./height-model/floor.js";
 import { effectiveWallBounds, sweepBounds, blocks } from "./height-model/heights.js";
-import { boundsOf } from "./height-model/edges.js";
+import { edgeBounds } from "./height-model/edges.js";
 import { registerEdge, unregisterEdge } from "./height-model/registry.js";
 import { registerProvider } from "./height-model/providers.js";
 import { settingOr } from "./settings.js";
@@ -53,7 +53,7 @@ export function makeApi() {
     // { bottom, top } of any edge as sweeps use them: a registered edge's own,
     // else its wall's (full height with the scene's Advanced Vision off), else
     // full height. context as for getWallBounds.
-    edgeBounds: (edge, context) => boundsOf(edge, levelIn(context)),
+    edgeBounds: (edge, context) => edgeBounds(edge, levelIn(context)),
     // Whether an edge with these bounds stops a sweep with this span { b, t }.
     blocks,
     wallBoundsUpdate,
@@ -61,7 +61,7 @@ export function makeApi() {
     eye: token => eye(token),
     tokenHeightUpdate,
     sourceBounds: docOrObject => sourceBounds(docOrObject),
-    sweepSpan: poly => spanFor(poly),
+    sweepSpan,
     // Whether a document update sets or removes a height this module stores.
     heightsChanged,
     // The fieldset this module adds to a wall's window (root: the window's element), or null.
