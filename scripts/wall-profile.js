@@ -6,16 +6,18 @@ import { MODULE_ID } from "./host/const.js";
 import { startSettingsCache, registerSettings } from "./host/settings.js";
 import { log, errorOnce } from "./host/log.js";
 import { wrap } from "./host/lib-wrapper.js";
+import { install, tearDown } from "./host/parts.js";
+import { advanceEdgeEpoch } from "./host/edge-epoch.js";
 import { missingSurface } from "./host/surface.js";
 import * as atv from "./vision/tokenvisibility.js";
-import { identifyEdgesWrapper } from "./vision/see-under.js";
-import { refreshVisibilityWrapper, testLOSWrapper, clearSilhouettes } from "./vision/shadow-strips.js";
+import { seeUnderSweep } from "./vision/see-under.js";
+import { strips, tokenHiding } from "./vision/shadow-strips.js";
 import { onEdgesChanged, clearEdges } from "./height-model/registry.js";
-import { installOverlay, drawOverlay } from "./ui/overlay.js";
+import { outlines, drawOverlay } from "./ui/overlay.js";
 import { createPreviewWrapper, labelPreview, watchChanges } from "./ui/wall-config.js";
-import { installWallScroll } from "./ui/wall-scroll.js";
-import { installHeights, refreshPerception, refreshWalls } from "./vision/sight-wrappers.js";
-import { installHeightConfig, rootOf } from "./ui/height-config.js";
+import { wallScroll } from "./ui/wall-scroll.js";
+import { heights, refreshPerception, refreshWalls } from "./vision/sight-wrappers.js";
+import { heightConfig, rootOf } from "./ui/height-config.js";
 import { makeApi } from "./api.js";
 
 const REFRESHERS = {
@@ -25,6 +27,21 @@ const REFRESHERS = {
   walls: () => refreshWalls(),
   overlay: () => drawOverlay()
 };
+
+const wallWindow = {
+  hooks: [
+    // Apply Wall Changes Immediately (wall-config.js).
+    ["renderWallConfig", (app, html) => {
+      try { watchChanges(app, rootOf(app, html)); } catch (err) { errorOnce("wall-config.applyImmediately", "Apply Wall Changes Immediately failed; changes save with the window", err); }
+    }],
+    // The height label on the copy of a wall its window draws (Live Wall Points off).
+    ["refreshWall", wall => {
+      try { labelPreview(wall); } catch (err) { errorOnce("wall-label.preview", "the wall window's preview label failed; the preview shows no heights", err); }
+    }]
+  ]
+};
+
+const PARTS = [wallWindow, heights, heightConfig, outlines, wallScroll, seeUnderSweep, strips];
 
 // The wall window's preview: where V14 keeps it, the registered sheet's own last.
 function wrapWallPreview() {
@@ -48,32 +65,21 @@ Hooks.once("init", () => {
   if (missing.length) console.error(`${MODULE_ID} | this Foundry lacks ${missing.join(", ")}; sight and outlines will fail where they use it`);
   registerSettings(REFRESHERS);
   startSettingsCache();
-  if (installHeights()) installHeightConfig();
-  installOverlay();
-  installWallScroll();
+  const on = new Map(PARTS.map(part => [part, install(part)]));
   const livePoints = wrapWallPreview();
-  const seeUnder = wrap("foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._identifyEdges", identifyEdgesWrapper, "WRAPPER", { perf_mode: "FAST" });
-  const strips = wrap("foundry.canvas.groups.CanvasVisibility.prototype.refreshVisibility", refreshVisibilityWrapper, "WRAPPER", { perf_mode: "FAST" });
   // Alternative Token Visibility decides which tokens are seen when active.
-  const tokenHiding = !atv.isActive() && wrap("foundry.canvas.perception.DetectionMode.prototype._testLOS", testLOSWrapper, "WRAPPER", { perf_mode: "FAST" });
+  const hiding = !atv.isActive() && install(tokenHiding);
   game.modules.get(MODULE_ID).api = makeApi();
-  log(`init complete, see-under ${seeUnder ? "on" : "off"}, strips ${strips ? "on" : "off"}, live wall points ${livePoints ? "on" : "off"}, token hiding ${tokenHiding ? "on" : atv.isActive() ? "left to Alternative Token Visibility" : "off"}`);
+  log(`init complete, see-under ${on.get(seeUnderSweep) ? "on" : "off"}, strips ${on.get(strips) ? "on" : "off"}, live wall points ${livePoints ? "on" : "off"}, token hiding ${hiding ? "on" : atv.isActive() ? "left to Alternative Token Visibility" : "off"}`);
 });
 
 Hooks.on("canvasTearDown", () => {
-  clearSilhouettes();
   clearEdges();
+  tearDown(PARTS);
 });
 
-// Apply Wall Changes Immediately (wall-config.js).
-Hooks.on("renderWallConfig", (app, html) => {
-  try { watchChanges(app, rootOf(app, html)); } catch (err) { errorOnce("wall-config.applyImmediately", "Apply Wall Changes Immediately failed; changes save with the window", err); }
-});
-
-// The height label on the copy of a wall its window draws (Live Wall Points off).
-Hooks.on("refreshWall", wall => {
-  try { labelPreview(wall); } catch (err) { errorOnce("wall-label.preview", "the wall window's preview label failed; the preview shows no heights", err); }
-});
+// Foundry redraws for a wall change itself, so the epoch advances and no listener is told.
+for (const hook of ["createWall", "updateWall", "deleteWall", "updateScene"]) Hooks.on(hook, advanceEdgeEpoch);
 
 // A registered edge changed (once per door piece per frame while a door
 // swings): every viewer's strips are worked out again. refreshVision redraws

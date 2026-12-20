@@ -56,6 +56,7 @@ globalThis.canvas = drawnCanvas({ level: { elevation: { base: 0 } }, app: { view
 let stopped = 0;
 const wheel = (o) => ({ target: view, deltaX: 0, deltaY: 0, deltaMode: 0, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, preventDefault() {}, stopImmediatePropagation() { stopped++; }, ...o });
 const O = await import("../../scripts/ui/overlay.js");
+const { advanceEdgeEpoch } = await import("../../scripts/host/edge-epoch.js");
 
 describe("the wheel", () => {
   it("no modifier: Foundry's zoom", () => {
@@ -172,7 +173,7 @@ describe("every token: a private vision for a token not seeing, destroyed when n
     expect(made).toHaveLength(1);
   });
   it("a wall changed: worked out again, the old one destroyed", () => {
-    O.wallsChanged(); O.drawOverlay();
+    advanceEdgeEpoch(); O.drawOverlay();
     expect(made).toHaveLength(2);
     expect(made[0].destroyed).toBe(true);
   });

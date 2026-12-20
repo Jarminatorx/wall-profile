@@ -127,3 +127,7 @@ export function identifyEdgesWrapper(wrapped, ...args) {
   catch (err) { errorOnce("see-under.sweep", "see-under failed; the sweep keeps the plain height band", err); }
   return result;
 }
+
+export const seeUnderSweep = {
+  wraps: [["foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._identifyEdges", identifyEdgesWrapper, "WRAPPER", { perf_mode: "FAST" }]]
+};

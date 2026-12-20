@@ -11,7 +11,14 @@ const origWarn = console.warn; console.warn = () => {};
 mods.set("tokenvisibility", { active: false });
 globalThis.foundry.applications.sheets.WallConfig = class { _createPreview() {} };
 await import("../../scripts/wall-profile.js");
-hooks.init.forEach(f => f());
+const atImport = Object.entries(hooks).map(([name, fns]) => [name, fns.slice()]);
+// Foundry calls init once: a second run here starts from the hooks the import left.
+const init = () => {
+  for (const name of Object.keys(hooks)) delete hooks[name];
+  for (const [name, fns] of atImport) hooks[name] = fns.slice();
+  hooks.init.forEach(f => f());
+};
+init();
 const firstInit = registered.slice();
 const keys = firstInit.map(r => r.key);
 const lang = JSON.parse((await import("node:fs")).readFileSync(new URL("../../lang/en.json", import.meta.url)));
@@ -163,7 +170,7 @@ describe("init again with Alternative Token Visibility active", () => {
   beforeAll(() => {
     wrappers.length = 0; mods.get("tokenvisibility").active = true;
     const n = registered.length;
-    hooks.init.forEach(f => f());
+    init();
     again = registered.slice(n);
   });
   it("ATV active: no _testLOS wrapper, strips still drawn", () => {
@@ -187,7 +194,7 @@ describe("Heights: their settings, the line-of-sight filter and the window field
   beforeAll(() => {
     mods.get("tokenvisibility").active = false;
     registered.length = 0; wrappers.length = 0; warned.length = 0;
-    hooks.init.forEach(f => f());
+    init();
   });
   it("height settings registered", () => {
     const keys = registered.map(r => r.key);

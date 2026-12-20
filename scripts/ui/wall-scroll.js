@@ -118,7 +118,7 @@ export function onWheel(event) {
   return true;
 }
 
-export function installWallScroll() {
-  window.addEventListener("wheel", onWheel, { capture: true, passive: false });
-  Hooks.on("canvasTearDown", () => { if (pending.size) save(); carry = 0; });
-}
+export const wallScroll = {
+  listeners: [["wheel", onWheel, { capture: true, passive: false }]],
+  tearDown() { if (pending.size) save(); carry = 0; }
+};

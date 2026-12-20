@@ -18,7 +18,7 @@ import { sourceInfo } from "../vision/shadow-strips.js";
 import { stripQuads } from "../core/strips.js";
 import { eye } from "../height-model/eye.js";
 import { pushedEdges } from "../height-model/sweeps.js";
-import { edgeEpoch } from "../height-model/registry.js";
+import { edgeEpoch } from "../host/edge-epoch.js";
 
 const COLORS = { strip: 0xff9a2e, pushed: 0x31d8ff };
 let gfx = null;
@@ -46,8 +46,6 @@ export function clearOverlay() {
 
 // Private vision for tokens not seeing for this client: token id -> { source, key }.
 const privateSources = new Map();
-let wallGeneration = 0;
-export function wallsChanged() { wallGeneration++; }
 
 export function dropPrivateSources() {
   for (const { source } of privateSources.values()) source.destroy();
@@ -56,7 +54,7 @@ export function dropPrivateSources() {
 
 function privateSourceFor(token) {
   const c = token.center ?? { x: token.x, y: token.y };
-  const key = `${c.x},${c.y},${eye(token)},${token.document?.elevation},${token.document?.rotation},${wallGeneration},${edgeEpoch()}`;
+  const key = `${c.x},${c.y},${eye(token)},${token.document?.elevation},${token.document?.rotation},${edgeEpoch()}`;
   const held = privateSources.get(token.id);
   if (held?.key === key) return held.source;
   held?.source.destroy();
@@ -114,9 +112,10 @@ export function drawOverlay() {
 }
 
 // Redraw after every sight refresh while on; clear when switched off.
-export function installOverlay() {
-  Hooks.on("sightRefresh", drawOverlay);
-  Hooks.on("canvasPan", () => { if (outlineMode() !== "off") drawOverlay(); });   // keep line width steady while zooming
-  for (const hook of ["createWall", "updateWall", "deleteWall", "updateScene"]) Hooks.on(hook, wallsChanged);
-  Hooks.on("canvasTearDown", () => { dropPrivateSources(); gfx = null; });
-}
+export const outlines = {
+  hooks: [
+    ["sightRefresh", drawOverlay],
+    ["canvasPan", () => { if (outlineMode() !== "off") drawOverlay(); }]   // keep line width steady while zooming
+  ],
+  tearDown() { dropPrivateSources(); gfx = null; }
+};

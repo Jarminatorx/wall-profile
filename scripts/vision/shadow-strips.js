@@ -29,7 +29,7 @@ import { eye as eyeOf, isToken } from "../height-model/eye.js";
 import { floorAt, levelOfSource } from "../height-model/floor.js";
 import { sourceOrigin, sweptEye, pushedEdges } from "../height-model/sweeps.js";
 import { stripSegment, coveredKey } from "../height-model/edges.js";
-import { edgeEpoch } from "../height-model/registry.js";
+import { edgeEpoch } from "../host/edge-epoch.js";
 import { leanOf } from "../height-model/lean.js";
 import { revealTexture } from "./token-reveal.js";
 import { quality, simplify, QUALITY } from "./quality.js";
@@ -319,3 +319,12 @@ export function measureStrips(visionSource, level = quality().key) {
   if (los) viewByLos.delete(los);
   return { walls: info.walls.length, overhead: info.overhead.length, strips: quads.length, pieces, ms };
 }
+
+export const strips = {
+  wraps: [["foundry.canvas.groups.CanvasVisibility.prototype.refreshVisibility", refreshVisibilityWrapper, "WRAPPER", { perf_mode: "FAST" }]],
+  tearDown: clearSilhouettes
+};
+
+export const tokenHiding = {
+  wraps: [["foundry.canvas.perception.DetectionMode.prototype._testLOS", testLOSWrapper, "WRAPPER", { perf_mode: "FAST" }]]
+};

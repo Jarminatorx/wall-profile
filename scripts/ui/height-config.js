@@ -155,10 +155,8 @@ const RENDERERS = {
   renderSceneConfig
 };
 
-export function installHeightConfig() {
-  for (const [hook, render] of Object.entries(RENDERERS)) {
-    Hooks.on(hook, (app, html) => {
-      try { render(app, html); } catch (err) { errorOnce(`height-config.${hook}`, `${hook}: the height fields failed; the window shows without them`, err); }
-    });
-  }
-}
+export const heightConfig = {
+  hooks: Object.entries(RENDERERS).map(([hook, render]) => [hook, (app, html) => {
+    try { render(app, html); } catch (err) { errorOnce(`height-config.${hook}`, `${hook}: the height fields failed; the window shows without them`, err); }
+  }])
+};

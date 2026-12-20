@@ -15,6 +15,7 @@ Object.assign(globalThis.canvas, { scene: { flags: {}, dimensions: { distance: 5
 
 const H = { ...await import("../../scripts/vision/sight-wrappers.js"), ...await import("../../scripts/height-model/eye.js"), ...await import("../../scripts/height-model/sweeps.js"), ...await import("../../scripts/height-model/viewer.js") };
 const L = await import("../../scripts/ui/wall-label.js");
+const { install } = await import("../../scripts/host/parts.js");
 
 const doc = f => ({ flags: { "wall-profile": f } });
 const edge = (bottom, top) => ({ object: { document: doc({ bottom, top }) } });
@@ -33,15 +34,10 @@ const toward = deg => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 1
 const refreshed = [];
 let before;
 let data;
-let firstInstall;
 
-beforeAll(() => { firstInstall = H.installHeights(); });
+beforeAll(() => install(H.heights));
 
 describe("installation", () => {
-  it("installed once", () => {
-    expect(firstInstall).toBe(true);
-    expect(H.installHeights()).toBe(false);
-  });
   for (const target of ["ClockwiseSweepPolygon.prototype._testEdgeInclusion", "ClockwiseSweepPolygon.prototype.initialize", "Token.prototype._getVisionSourceData", "Token.prototype._getLightSourceData", "Token.objectClass.prototype._onUpdate", "DoorControl.prototype.isVisible", "DoorMesh.prototype.elevation", "DoorMesh.prototype.sort", "Wall.prototype.refresh"])
     it(`wraps ${target}`, () => {
       expect(wrappers.map(w => w.target).some(x => x.endsWith(target))).toBe(true);

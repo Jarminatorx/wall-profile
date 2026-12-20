@@ -1,24 +1,19 @@
-// height-model/registry.js — the edges other modules register, by edge id, and the edge epoch.
+// height-model/registry.js — the edges other modules register, by edge id.
 // Sweeps work on copies of edges; the id survives copying.
 
 import { finiteOr } from "../core/numbers.js";
+import { advanceEdgeEpoch } from "../host/edge-epoch.js";
 
 const ROLES = new Set(["piece", "lintel", "light", "other"]);
 const registered = new Map();
 const listeners = new Set();
-let epoch = 0;
-
-// Advances whenever a registered edge is added, moved or removed: what was worked out from edges before it is stale.
-export function edgeEpoch() {
-  return epoch;
-}
 
 export function onEdgesChanged(listener) {
   listeners.add(listener);
 }
 
 export function edgesChanged() {
-  epoch++;
+  advanceEdgeEpoch();
   for (const listener of listeners) listener();
 }
 

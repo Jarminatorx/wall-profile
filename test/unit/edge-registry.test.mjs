@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { Token, wall, wallEdge } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const S = await import("../../scripts/vision/shadow-strips.js");
-const R = await import("../../scripts/height-model/registry.js");
+const R = { ...await import("../../scripts/height-model/registry.js"), ...await import("../../scripts/host/edge-epoch.js") };
 const E = await import("../../scripts/height-model/edges.js");
 const { isPlainWall } = E;
 

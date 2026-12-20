@@ -13,8 +13,6 @@ import { levelOfSweep } from "../height-model/floor.js";
 import { recordedSpan, recordSpan, objectSpan, sweepObject } from "../height-model/sweeps.js";
 import { currentTokenElevation, resetViewer, updateViewer } from "../height-model/viewer.js";
 
-let installed = false;
-
 function withinRange(value, bottom, top) {
   return value >= (bottom ?? -Infinity) && value <= (top ?? Infinity);
 }
@@ -146,34 +144,29 @@ export function refreshWalls() {
   }
 }
 
-const WRAPPERS = [
-  ["foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._testEdgeInclusion", testEdgeInclusion, "WRAPPER", { perf_mode: "FAST" }],
-  ["foundry.canvas.geometry.ClockwiseSweepPolygon.prototype.initialize", sweepInitialize, "WRAPPER", {}],
-  ["foundry.canvas.placeables.Token.prototype._getVisionSourceData", sourceDataAtEye, "WRAPPER", {}],
-  ["foundry.canvas.placeables.Token.prototype._getLightSourceData", sourceDataAtEye, "WRAPPER", {}],
-  ["CONFIG.Token.objectClass.prototype._onUpdate", tokenOnUpdate, "WRAPPER", {}],
-  ["foundry.canvas.containers.DoorControl.prototype.isVisible", doorVisible, "WRAPPER", {}],
-  ["foundry.canvas.containers.DoorMesh.prototype.elevation", doorMeshElevation, "MIXED", { perf_mode: "FAST" }],
-  ["foundry.canvas.containers.DoorMesh.prototype.sort", doorMeshSort, "MIXED", { perf_mode: "FAST" }],
-  ["foundry.canvas.placeables.Wall.prototype.refresh", wallRefresh, "WRAPPER", {}]
-];
-
-export function installHeights() {
-  if (installed) return false;
-  for (const wrapper of WRAPPERS) wrap(...wrapper);
-  for (const hook of ["updateToken", "controlToken", "updateScene", "canvasReady"]) {
-    Hooks.on(hook, () => updateCurrentTokenElevation());
-  }
-  Hooks.on("canvasInit", resetViewer);
-  Hooks.on("updateScene", (scene, changes) => {
-    if (scene === canvas.scene && heightsChanged(changes)) refreshWalls();
-  });
-  Hooks.on("updateWall", (doc, changes) => {
-    if (!heightsChanged(changes)) return;
-    refreshPerception("sources");
-    try { doc?.object?.refresh?.(); } catch (err) { errorOnce("sight.wallRefresh", "a wall failed to redraw; its height label may be stale", err); }
-  });
-  Hooks.on("activateWallsLayer", refreshWalls);
-  installed = true;
-  return true;
-}
+export const heights = {
+  wraps: [
+    ["foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._testEdgeInclusion", testEdgeInclusion, "WRAPPER", { perf_mode: "FAST" }],
+    ["foundry.canvas.geometry.ClockwiseSweepPolygon.prototype.initialize", sweepInitialize, "WRAPPER", {}],
+    ["foundry.canvas.placeables.Token.prototype._getVisionSourceData", sourceDataAtEye, "WRAPPER", {}],
+    ["foundry.canvas.placeables.Token.prototype._getLightSourceData", sourceDataAtEye, "WRAPPER", {}],
+    ["CONFIG.Token.objectClass.prototype._onUpdate", tokenOnUpdate, "WRAPPER", {}],
+    ["foundry.canvas.containers.DoorControl.prototype.isVisible", doorVisible, "WRAPPER", {}],
+    ["foundry.canvas.containers.DoorMesh.prototype.elevation", doorMeshElevation, "MIXED", { perf_mode: "FAST" }],
+    ["foundry.canvas.containers.DoorMesh.prototype.sort", doorMeshSort, "MIXED", { perf_mode: "FAST" }],
+    ["foundry.canvas.placeables.Wall.prototype.refresh", wallRefresh, "WRAPPER", {}]
+  ],
+  hooks: [
+    ...["updateToken", "controlToken", "updateScene", "canvasReady"].map(hook => [hook, () => updateCurrentTokenElevation()]),
+    ["canvasInit", resetViewer],
+    ["updateScene", (scene, changes) => {
+      if (scene === canvas.scene && heightsChanged(changes)) refreshWalls();
+    }],
+    ["updateWall", (doc, changes) => {
+      if (!heightsChanged(changes)) return;
+      refreshPerception("sources");
+      try { doc?.object?.refresh?.(); } catch (err) { errorOnce("sight.wallRefresh", "a wall failed to redraw; its height label may be stale", err); }
+    }],
+    ["activateWallsLayer", refreshWalls]
+  ]
+};
