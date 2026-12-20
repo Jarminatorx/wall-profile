@@ -11,7 +11,7 @@ import { sourceInfoCopy, eyeLean, tokenHidden, measureStrips } from "./shadow-st
 import { pushFactor } from "./core/geometry.js";
 import { floorAt, levelOfSource } from "./height-model/floor.js";
 import { effectiveWallBounds, sweepBounds, blocks } from "./height-model/heights.js";
-import { edgeBounds } from "./height-model/edges.js";
+import { edgeBounds, edgeRole } from "./height-model/edges.js";
 import { registerEdge, unregisterEdge } from "./height-model/registry.js";
 import { registerProvider } from "./height-model/providers.js";
 import { settingOr } from "./settings.js";
@@ -54,6 +54,8 @@ export function makeApi() {
     // else its wall's (full height with the scene's Advanced Vision off), else
     // full height. context as for getWallBounds.
     edgeBounds: (edge, context) => edgeBounds(edge, levelIn(context)),
+    // "piece", "lintel" or "light" for an edge another module makes; null for a wall's edge or any other.
+    edgeRole,
     // Whether an edge with these bounds stops a sweep with this span { b, t }.
     blocks,
     wallBoundsUpdate,

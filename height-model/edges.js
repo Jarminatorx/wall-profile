@@ -90,6 +90,16 @@ export function edgeBounds(edge, level) {
   return edge.object ? sweepBounds(edge.object, level) : FULL_HEIGHT;
 }
 
+// api.edgeRole: "piece", "lintel" or "light" for an edge another module makes
+// (registered, or still carrying a marker); null for any other edge.
+export function edgeRole(edge) {
+  const entry = registeredEdge(edge.id);
+  if (entry) return entry.role;
+  const marked = slowDoors.pieceBounds(edge);
+  if (marked) return marked.lintel ? "lintel" : "piece";
+  return penumbra.ownsEdge(edge) ? "light" : null;
+}
+
 const point = p => ({ x: p.x, y: p.y });
 
 // A piece or lintel another module owns: { bottom, top, lintel, wallId }, or

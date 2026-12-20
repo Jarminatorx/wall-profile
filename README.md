@@ -70,6 +70,7 @@ Heights:
 - `getWallBounds(wall, context?)`: `{ bottom, top }` for a Wall placeable or WallDocument; ±Infinity for no limit. A wall with no top gets Default Wall Height, counted from its bottom or, with no bottom, from the floor of `context` (`{ level }` or `{ poly }`; the viewed level without one).
 - `sweepBounds(wall, context?)`: `getWallBounds` with the scene switch applied: full height where Advanced Vision is off in the wall's scene.
 - `edgeBounds(edge, context?)`: `{ bottom, top }` of any edge as sweeps use them. A registered edge has its registered bounds; an unregistered edge with a Slow Doors marker has the marker's; a wall's edge has `sweepBounds` of its wall; every other edge is full height.
+- `edgeRole(edge)`: `piece`, `lintel` or `light` for an edge another module makes (registered, or carrying a Slow Doors or Penumbra marker); null for a wall's edge and every other edge.
 - `defaultWallHeight()`: the Default Wall Height setting, 0 when off.
 - `wallBoundsUpdate(bottom, top)`: update data for `WallDocument#update` (no limit saved as null).
 - `heightsChanged(changes)`: whether a document update sets or removes a height Wall Profile stores.
