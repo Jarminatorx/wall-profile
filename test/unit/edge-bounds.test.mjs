@@ -24,18 +24,10 @@ describe("api.edgeBounds", () => {
     api.registerEdge("copy", { bottom: null, top: 8, role: "light" });
     expect(api.edgeBounds(loose("copy"))).toEqual({ bottom: -Infinity, top: 8 });
   });
-  it("the registry wins over a marker on the edge", () => {
-    api.registerEdge("slow-doors-W1-leaf0", { bottom: 0, top: 4, role: "piece" });
-    const marked = Object.assign(loose("slow-doors-W1-leaf0"), { slowDoorsPieceBounds: { bottom: 0, top: 8 }, heightBounds: { bottom: 0, top: 8 } });
-    expect(api.edgeBounds(marked)).toEqual({ bottom: 0, top: 4 });
-  });
-  it("an unregistered Slow Doors piece: its slowDoorsPieceBounds", () => {
-    const marked = Object.assign(loose("slow-doors-W1-leaf0"), { slowDoorsPieceBounds: { bottom: null, top: 8 } });
-    expect(api.edgeBounds(marked)).toEqual({ bottom: -Infinity, top: 8 });
-  });
-  it("an unregistered light copy: its heightBounds", () => {
-    const marked = Object.assign(loose("slow-doors-W1-light0"), { slowDoorsLight: true, heightBounds: { bottom: 3, top: null } });
-    expect(api.edgeBounds(marked)).toEqual({ bottom: 3, top: Infinity });
+  it("an edge registered as other: its wall's bounds, full height with no wall", () => {
+    api.registerEdge("funnel", { bottom: 1, top: 2, role: "other" });
+    expect(api.edgeBounds(wallEdge(wall("w", 2, 10), 0, 0, 100, 0, { id: "funnel" }))).toEqual({ bottom: 2, top: 10 });
+    expect(api.edgeBounds(loose("funnel"))).toEqual(FULL);
   });
   it("a wall's edge: the wall's stored bounds", () => {
     expect(api.edgeBounds(wallEdge(wall("w", 2, 10), 0, 0, 100, 0))).toEqual({ bottom: 2, top: 10 });
@@ -93,17 +85,8 @@ describe("api.edgeRole", () => {
     api.registerEdge("copy", { bottom: 0, top: 8, role: "light" });
     expect(api.edgeRole(loose("copy"))).toBe("light");
   });
-  it("the registry wins over a marker on the edge", () => {
-    api.registerEdge("slow-doors-W1-leaf0", { bottom: 0, top: 4, role: "lintel" });
-    expect(api.edgeRole(Object.assign(loose("slow-doors-W1-leaf0"), { slowDoorsPieceBounds: { bottom: 0, top: 8 } }))).toBe("lintel");
-  });
-  it("an unregistered Slow Doors piece or lintel: by its marker", () => {
-    const marked = pb => Object.assign(loose("slow-doors-W1-leaf0"), { slowDoorsPieceBounds: pb });
-    expect(api.edgeRole(marked({ bottom: 0, top: 8 }))).toBe("piece");
-    expect(api.edgeRole(marked({ bottom: 8, top: null, lintel: true }))).toBe("lintel");
-  });
-  it("an unregistered edge with heightBounds: light", () => {
-    expect(api.edgeRole(Object.assign(loose("slow-doors-W1-light0"), { slowDoorsLight: true, heightBounds: { bottom: 3, top: null } }))).toBe("light");
+  it("an edge with a marker and no registration: null", () => {
+    expect(api.edgeRole(Object.assign(loose("slow-doors-W1-leaf0"), { slowDoorsPieceBounds: { bottom: 0, top: 8 }, heightBounds: { bottom: 0, top: 8 } }))).toBeNull();
   });
   it("a wall's edge, and an edge with nothing: null", () => {
     expect(api.edgeRole(wallEdge(wall("w", 2, 10), 0, 0, 100, 0))).toBeNull();

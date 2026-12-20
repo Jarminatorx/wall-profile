@@ -23,7 +23,7 @@ import { MODULE_ID, log, errorOnce } from "./const.js";
 import { settingOr } from "./settings.js";
 import { wallBounds } from "./height-flags.js";
 import { drawLabel } from "./wall-label.js";
-import * as slowDoors from "./compat/slow-doors.js";
+import { appliesWallChanges, ownsConfigField } from "./height-model/providers.js";
 
 // libWrapper MIXED on WallConfig#_createPreview (inherited from
 // PlaceableConfig). Live Wall Points on, for a wall: returns what core itself
@@ -94,13 +94,13 @@ const watches = new WeakMap();   // a window's root element -> the AbortControll
 export function watchChanges(app, root) {
   if (!root?.addEventListener) return false;
   watches.get(root)?.abort();
-  if (!settingOr("applyImmediately") || slowDoors.appliesWallChangesImmediately()) return false;
+  if (!settingOr("applyImmediately") || appliesWallChanges()) return false;
   const watch = new AbortController();
   watches.set(root, watch);
   const waiting = new Map();   // field name -> timer
   const saveField = async el => {
     clearTimeout(waiting.get(el.name)); waiting.delete(el.name);
-    if (!el?.name || el.disabled || el.readOnly || slowDoors.ownsField(el)) return;
+    if (!el?.name || el.disabled || el.readOnly || ownsConfigField(el)) return;
     const doc = app.document;
     if (!doc?.isOwner) return;
     const change = changeFor(el, root, doc);

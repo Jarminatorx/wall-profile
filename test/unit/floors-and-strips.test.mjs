@@ -2,7 +2,7 @@
 // wall drawn above the fog, sector culling, the outline view.
 import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
-import { Token, settings, wall, wallEdge, sweep, reach, near } from "./stubs.mjs";
+import { Token, settings, wall, wallEdge, ownedEdge, sweep, reach, near } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const { floorAt, levelOfSource } = await import("../../height-model/floor.js");
 const { sweptEye, recordEye, recordPushed } = await import("../../height-model/sweeps.js");
@@ -219,8 +219,8 @@ describe("one-way walls (0.3.3): no strip from the side the wall lets sight thro
 
 describe("0.4: Slow Doors' door pieces throw strips like walls", () => {
   // An open Swing leaf, 8 ft, from (-50, 200) to (50, 200), no wall behind it (object null).
-  const leaf = (extra = {}, bounds = { bottom: null, top: 8, frame: 3 }) =>
-    Object.assign(wallEdge(null, -50, 200, 50, 200, { id: "slow-doors-W1-leaf0", ...extra }), { slowDoorsPieceBounds: bounds });
+  const leaf = (extra = {}, bounds = { bottom: null, top: 8 }) =>
+    ownedEdge(wallEdge(null, -50, 200, 50, 200, { id: "slow-doors-W1-leaf0", ...extra }), { ...bounds, role: "piece" });
   const strips = (edge, eye = 10) => S.sourceInfo(source(eye, [edge])).walls;
   let edges, vs, before;
   it("8 ft leaf, eye 10: a strip like an 8 ft wall (out to 10/2 = 5 x)", () => {
@@ -235,29 +235,25 @@ describe("0.4: Slow Doors' door pieces throw strips like walls", () => {
     expect(strips(leaf(), 6)).toHaveLength(0);
   });
   it("reveal funnels: left alone", () => {
-    expect(strips(Object.assign(leaf(), { slowDoorsReveal: {} }))).toHaveLength(0);
+    expect(strips(ownedEdge(wallEdge(null, -50, 200, 50, 200, { id: "slow-doors-W1-reveal0" }), { role: "other" }))).toHaveLength(0);
   });
   it("light-only copies: left alone", () => {
-    expect(strips(Object.assign(leaf(), { slowDoorsLight: true }))).toHaveLength(0);
+    expect(strips(ownedEdge(wallEdge(null, -50, 200, 50, 200, { id: "slow-doors-W1-light0" }), { bottom: 0, top: 8, role: "light" }))).toHaveLength(0);
   });
   it("a piece that doesn't block sight: no strip", () => {
     expect(strips(leaf({ sight: 0 }))).toHaveLength(0);
   });
   it("raised Door Bottom 3 ft: the floor shows under it first (kNear 10/7), then the strip", () => {
-    const w = strips(leaf({}, { bottom: 3, top: 8, frame: 1 }));
+    const w = strips(leaf({}, { bottom: 3, top: 8 }));
     expect(w).toHaveLength(1);
     expect(w[0].kNear).toBeNear(10 / 7);
-  });
-  it("a Slow Doors edge with no piece bounds: left alone", () => {
-    const noBand = Object.assign(wallEdge(null, -50, 200, 50, 200, { id: "slow-doors-W1-x" }), { heightBounds: { bottom: 0, top: 8 } });
-    expect(strips(noBand)).toHaveLength(0);
   });
   // Pieces move every frame: each change of the edge epoch makes cached strips stale.
   it("same line of sight, no door news: cached", () => {
     edges = [leaf()];
     vs = source(10, []); vs.los.level.edges = { getEdges: () => new Set(edges) };
     before = S.sourceInfo(vs);
-    edges[0] = Object.assign(wallEdge(null, -50, 300, 50, 300, { id: "slow-doors-W1-leaf0" }), { slowDoorsPieceBounds: { bottom: null, top: 8 } });
+    edges[0] = wallEdge(null, -50, 300, 50, 300, { id: "slow-doors-W1-leaf0" });
     expect(S.sourceInfo(vs)).toBe(before);
   });
   it("after the edges changed: worked out again with the leaf where it is now", () => {
@@ -274,8 +270,8 @@ describe("0.4: Slow Doors' door pieces throw strips like walls", () => {
 
 describe("0.4.1: Slow Doors' lintels (the wall above an open doorway) keep the wall's strip", () => {
   // A 20 ft wall with a doorway 0..8 ft, 200 px ahead; eye 30.
-  const lintel = (n, bounds) => Object.assign(wallEdge(null, -50, 200, 50, 200, { id: `slow-doors-W1-lintel${n}` }), { slowDoorsPieceBounds: { lintel: true, ...bounds } });
-  const above = lintel(0, { bottom: 8, top: 20, floor: 0 });
+  const lintel = (n, bounds) => ownedEdge(wallEdge(null, -50, 200, 50, 200, { id: `slow-doors-W1-lintel${n}` }), { ...bounds, role: "lintel" });
+  const above = lintel(0, { bottom: 8, top: 20 });
   it("open door, eye 30: floor seen through the doorway to 30/22 x, the lintel's strip from there to 3 x", () => {
     const w = S.sourceInfo(source(30, [above])).walls;
     expect(w).toHaveLength(1);
@@ -314,7 +310,7 @@ describe("0.4.2: one eye per line of sight (the door pop)", () => {
   // Closed: a raised wall 8..108 with the eye inside its band is see-under's
   // (the sweep's eye). Open: the lower lintel 8..11.5 is a strip. Both must
   // use the eye that line of sight was swept with.
-  const low = Object.assign(wallEdge(null, -50, 200, 50, 200, { id: "slow-doors-door-lintel1" }), { slowDoorsPieceBounds: { bottom: 8, top: 11.5, lintel: true } });
+  const low = ownedEdge(wallEdge(null, -50, 200, 50, 200, { id: "slow-doors-door-lintel1" }), { bottom: 8, top: 11.5, role: "lintel" });
   it("closed: see-under pushes the wall to 20/12 x and records the sweep's eye", () => {
     const Wd = wall("door", 8, 108), real = wallEdge(Wd, -50, 200, 50, 200);
     const sw = sweep(o, new Token(20, 15), [real]);

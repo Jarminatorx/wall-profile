@@ -2,7 +2,7 @@
 // into the vision mask, and tokens hidden in a strip.
 import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
-import { Token, AmbientLight, settings, wall, wallEdge } from "./stubs.mjs";
+import { Token, AmbientLight, settings, wall, wallEdge, ownedEdge } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const g = await import("../../core/geometry.js");
 const S = await import("../../shadow-strips.js");
@@ -78,7 +78,7 @@ const square = [-2000, -2000, 2000, -2000, 2000, 2000, -2000, 2000];
 const stone = wallEdge(wall("stone", null, 3), -500, 200, 500, 200);
 const tall = wallEdge(wall("tall", null, 20), -500, -300, 500, -300);
 const partition = wallEdge(wall("part", 10, 20), -500, 600, 500, 600);
-const sd = wallEdge(wall("sd", null, 3), -500, 250, 500, 250, { id: "slow-doors-x-lintel0" });
+const sd = ownedEdge(wallEdge(wall("sd", null, 3), -500, 250, 500, 250, { id: "slow-doors-x-reveal0" }), { role: "other" });
 const all = [stone, tall, partition, sd];
 function source(eye, edges = all) {
   const token = new Token(eye);

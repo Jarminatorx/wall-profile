@@ -6,10 +6,9 @@ import { MODULE_ID, log, startSettingsCache, errorOnce } from "./const.js";
 import { wrap } from "./compat/lib-wrapper.js";
 import { registerSettings } from "./settings.js";
 import * as atv from "./compat/tokenvisibility.js";
-import * as slowDoors from "./compat/slow-doors.js";
 import { identifyEdgesWrapper } from "./see-under.js";
 import { refreshVisibilityWrapper, testLOSWrapper, clearSilhouettes } from "./shadow-strips.js";
-import { onEdgesChanged, edgesChanged, clearEdges } from "./height-model/registry.js";
+import { onEdgesChanged, clearEdges } from "./height-model/registry.js";
 import { installOverlay, drawOverlay } from "./overlay.js";
 import { createPreviewWrapper, labelPreview, watchChanges } from "./wall-config.js";
 import { installWallScroll } from "./wall-scroll.js";
@@ -75,6 +74,5 @@ Hooks.on("refreshWall", wall => {
 // A registered edge changed (once per door piece per frame while a door
 // swings): every viewer's strips are worked out again. refreshVision redraws
 // the vision with them; it is coalesced with the refresh the edge's owner asks
-// for that frame. A Slow Doors that registers nothing reports its moves by hook.
+// for that frame.
 onEdgesChanged(() => refreshPerception("redraw"));
-slowDoors.onEdgesChanged(edgesChanged);

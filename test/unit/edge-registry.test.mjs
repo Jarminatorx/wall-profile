@@ -89,15 +89,6 @@ describe("registered edges in a viewer's strips", () => {
     R.registerEdge("copy", { bottom: 0, top: 8, role: "light" });
     expect(walls([edge("copy")])).toHaveLength(0);
   });
-  it("the registry wins over the marker on the edge", () => {
-    R.registerEdge("slow-doors-W1-leaf0", { top: 4, role: "piece" });
-    const marked = Object.assign(edge("slow-doors-W1-leaf0"), { slowDoorsPieceBounds: { bottom: null, top: 8 } });
-    expect(walls([marked])[0].top).toBe(4);
-  });
-  it("an unregistered edge with the marker still throws its strip", () => {
-    const marked = Object.assign(edge("slow-doors-W1-leaf0"), { slowDoorsPieceBounds: { bottom: null, top: 8 } });
-    expect(walls([marked])[0].top).toBe(8);
-  });
   it("a registered edge is no plain wall, whatever object it carries", () => {
     const owned = wallEdge(wall("owned", 0, 8), -50, 200, 50, 200);
     expect(isPlainWall(owned)).toBe(true);

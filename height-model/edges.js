@@ -1,8 +1,6 @@
 // height-model/edges.js — the bounds of an edge for a viewer, and whose edge it is.
 // The only file that asks the other modules' adapters in compat/.
 
-import * as slowDoors from "../compat/slow-doors.js";
-import * as penumbra from "../compat/penumbra.js";
 import * as murals from "../compat/murals.js";
 import { effectiveWallBounds, sweepBounds, FULL_HEIGHT } from "./heights.js";
 import { registeredEdge } from "./registry.js";
@@ -29,7 +27,7 @@ function blocksSightFrom(edge, origin, externalRadius = 0) {
 }
 
 function ownedByAnotherModule(edge) {
-  return registeredEdge(edge.id) !== null || slowDoors.ownsEdge(edge) || penumbra.ownsEdge(edge);
+  return registeredEdge(edge.id) !== null;
 }
 
 // Whether an edge is a plain wall this module may move or strip: a real wall
@@ -50,7 +48,7 @@ export function isPlainWall(edge, origin = null, externalRadius = 0) {
 // Whether the edge's owner looks under it itself (Slow Doors' door walls):
 // see-under leaves those alone so they are never pushed twice.
 export function ownerSeesUnder(edge) {
-  return seesUnder(edge.object.document?.id ?? edge.object.id) || slowDoors.managesWall(edge);
+  return seesUnder(edge.object.document?.id ?? edge.object.id);
 }
 
 function doorShadowed(wallId, visionSource) {
@@ -81,41 +79,28 @@ export function coveredKey(doorIds, visionSource) {
   return key;
 }
 
-// An edge registered as "other" keeps its wall's bounds.
-function boundedEntry(id) {
-  const entry = registeredEdge(id);
-  return entry?.role === "other" ? null : entry;
-}
-
 // api.edgeBounds: { bottom, top } of any edge, for a sweep on `level`. A
-// registered edge has its own; one that still carries a marker has the
-// marker's; a wall's edge has the wall's as sweeps use them; any other is full height.
+// registered edge has its own, unless its role is "other"; a wall's edge has
+// the wall's as sweeps use them; any other is full height.
 export function edgeBounds(edge, level) {
-  const own = boundedEntry(edge.id) ?? slowDoors.pieceBounds(edge) ?? penumbra.markedBounds(edge);
-  if (own) return { bottom: own.bottom, top: own.top };
+  const own = registeredEdge(edge.id);
+  if (own && own.role !== "other") return { bottom: own.bottom, top: own.top };
   return edge.object ? sweepBounds(edge.object, level) : FULL_HEIGHT;
 }
 
-// api.edgeRole: "piece", "lintel" or "light" for an edge another module makes
-// (registered, or still carrying a marker); null for any other edge.
+// api.edgeRole: the role of an edge another module registered; null for any other edge.
 export function edgeRole(edge) {
-  const entry = registeredEdge(edge.id);
-  if (entry) return entry.role;
-  const marked = slowDoors.pieceBounds(edge);
-  if (marked) return marked.lintel ? "lintel" : "piece";
-  return penumbra.ownsEdge(edge) ? "light" : null;
+  return registeredEdge(edge.id)?.role ?? null;
 }
 
 const point = p => ({ x: p.x, y: p.y });
 const STRIP_ROLES = new Set(["piece", "lintel"]);
 
-// A piece or lintel another module owns: { bottom, top, lintel, wallId }, or
-// null. The registry answers first; an edge it lacks may carry Slow Doors' markers.
+// A piece or lintel another module owns: { bottom, top, lintel, wallId }, or null.
 function pieceOf(e) {
   const entry = registeredEdge(e.id);
-  if (entry) return !STRIP_ROLES.has(entry.role) ? null : { bottom: entry.bottom, top: entry.top, lintel: entry.role === "lintel", wallId: entry.wallId };
-  const marked = slowDoors.pieceBounds(e);
-  return marked && { ...marked, wallId: slowDoors.doorWallId(e) };
+  if (!entry || !STRIP_ROLES.has(entry.role)) return null;
+  return { bottom: entry.bottom, top: entry.top, lintel: entry.role === "lintel", wallId: entry.wallId };
 }
 
 // The bounds of one edge for this viewer, as a strip's segment:

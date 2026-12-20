@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+- **Edge markers are no longer read.** An edge's bounds and role come from the registry alone: `edge.slowDoorsPieceBounds`, `edge.heightBounds`, the `slow-doors-` id prefix, the `slowDoors.edgesChanged` hook and Slow Doors' `api.managesWall` are ignored. Slow Doors and Penumbra need the releases that register edges and read them through the API; with an older Slow Doors its door pieces count as plain walls.
+- Apply Wall Changes Immediately asks registered providers whether one saves wall changes itself and which fields are its own; it no longer reads Slow Doors' setting or CSS classes.
+- `compat/slow-doors.js` and `compat/penumbra.js` are gone. Wall Murals is still asked through `compat/murals.js`.
+- The diagnostics (`sweepEye`, `seeUnder`, `sourceInfo`, `tokenHidden`, `setBypass`, `measureStrips`) are under `api.debug` alone; the old names on the API are gone.
+
 ## 0.8.0
 - **Renamed to Wall Profile** (id `wall-profile`). Foundry installs it as a new module: install it from the new manifest URL and uninstall Enhanced Wall Height. Settings start from their defaults.
 - **Its own heights.** Wall top and bottom, Token height, a light's or sound's Range top and Advanced lighting, and the scene's Advanced vision live under `flags["wall-profile"]`. Scenes made for Wall Height load with full-height walls: Wall Height's data is not read. Range top no longer uses Levels' flag.

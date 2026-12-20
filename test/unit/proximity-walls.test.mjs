@@ -2,7 +2,7 @@
 // Normal walls wherever Foundry says they block this viewer.
 import { describe, it, expect } from "vitest";
 import { createRequire } from "node:module";
-import { Token, wall, wallEdge, sweep, reach } from "./stubs.mjs";
+import { Token, wall, wallEdge, ownedEdge, sweep, reach } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const { seeUnder } = await import("../../see-under.js");
 const { isPlainWall } = await import("../../height-model/edges.js");
@@ -45,7 +45,7 @@ function source(edges) {
 }
 const low = (sight, threshold) => wallEdge(wall(`l${sight}-${threshold}`, null, 3), -500, 200, 500, 200, { sight, threshold: { sight: threshold } });
 
-const piece = (threshold) => Object.assign(wallEdge(null, -50, 200, 50, 200, { id: `slow-doors-d-leafA-${threshold}`, sight: PROX, threshold: { sight: threshold } }), { slowDoorsPieceBounds: { bottom: 0, top: 3 } });
+const piece = (threshold) => ownedEdge(wallEdge(null, -50, 200, 50, 200, { id: `slow-doors-d-leafA-${threshold}`, sight: PROX, threshold: { sight: threshold } }), { bottom: 0, top: 3, role: "piece" });
 
 describe("strips", () => {
   it("low Proximity wall that blocks this viewer: strip", () => {

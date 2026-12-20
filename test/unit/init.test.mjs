@@ -63,7 +63,7 @@ describe("the API", () => {
   it("API on the module", () => {
     expect(api?.pushFactor).toBeTypeOf("function");
     expect(api.pushFactor(16, 0, 10)).toBe(16 / 6);
-    expect(api.seeUnder).toBeTypeOf("function");
+    expect(api.debug.seeUnder).toBeTypeOf("function");
   });
   it("registerEdge and unregisterEdge reach the registry; a canvas teardown empties it", async () => {
     const R = await import("../../height-model/registry.js");
@@ -75,15 +75,9 @@ describe("the API", () => {
     hooks.canvasTearDown.forEach(f => f());
     expect(R.registeredEdge("leaf")).toBeNull();
   });
-  it("Slow Doors' edgesChanged hook advances the edge epoch", async () => {
-    const R = await import("../../height-model/registry.js");
-    const before = R.edgeEpoch();
-    hooks["slowDoors.edgesChanged"].forEach(f => f({}));
-    expect(R.edgeEpoch()).toBe(before + 1);
-  });
-  it("diagnostics under api.debug, each also under its old name", () => {
+  it("diagnostics under api.debug alone", () => {
     expect(Object.keys(api.debug).sort()).toEqual(["measureStrips", "seeUnder", "setBypass", "sourceInfo", "sweepEye", "tokenHidden"]);
-    for (const [name, fn] of Object.entries(api.debug)) expect(api[name]).toBe(fn);
+    for (const name of Object.keys(api.debug)) expect(api[name]).toBeUndefined();
   });
   it("floorAt on the API", () => {
     expect(api?.floorAt).toBeTypeOf("function");

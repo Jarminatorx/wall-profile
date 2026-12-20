@@ -1,6 +1,6 @@
 // (1) Seeing under raised walls: the per-viewer push in the sight sweep.
 import { describe, it, expect, beforeAll } from "vitest";
-import { Edge, Token, AmbientLight, settings, wall, wallEdge, sweep, reach } from "./stubs.mjs";
+import { Edge, Token, AmbientLight, settings, wall, wallEdge, ownedEdge, sweep, reach } from "./stubs.mjs";
 const { seeUnder, identifyEdgesWrapper, sweepEye } = await import("../../see-under.js");
 
 const o = { x: 0, y: 0 };
@@ -113,19 +113,17 @@ describe("only a token's sight sweep", () => {
 
 describe("edges we leave alone", () => {
   const leftAlone = [
-    ["Slow Doors id", wallEdge(W, -100, 200, 100, 200, { id: "slow-doors-lintel-1" })],
-    ["Slow Doors piece bounds", Object.assign(wallEdge(W, -100, 200, 100, 200), { slowDoorsPieceBounds: { bottom: 10, top: 20 } })],
-    ["Slow Doors reveal", Object.assign(wallEdge(W, -100, 200, 100, 200), { slowDoorsReveal: {} })],
-    ["Slow Doors light", Object.assign(wallEdge(W, -100, 200, 100, 200), { slowDoorsLight: true })],
-    ["Penumbra heightBounds", Object.assign(wallEdge(W, -100, 200, 100, 200), { heightBounds: { bottom: 10, top: 20 } })],
+    ["a registered piece", ownedEdge(wallEdge(W, -100, 200, 100, 200, { id: "owned-piece" }), { bottom: 10, top: 20, role: "piece" })],
+    ["a registered lintel", ownedEdge(wallEdge(W, -100, 200, 100, 200, { id: "owned-lintel" }), { bottom: 10, top: 20, role: "lintel" })],
+    ["a registered light copy", ownedEdge(wallEdge(W, -100, 200, 100, 200, { id: "owned-light" }), { bottom: 10, top: 20, role: "light" })],
+    ["an edge registered as other", ownedEdge(wallEdge(W, -100, 200, 100, 200, { id: "owned-other" }), { role: "other" })],
     ["limited sight", wallEdge(W, -100, 200, 100, 200, { sight: 10 })],
     ["no wall (boundary / Heightmaps edge)", wallEdge(null, -100, 200, 100, 200, { id: "heightmap-elevation:sight:0" })]
   ];
-  // Foundry's sweep clones drop markers but keep the id: markers checked on the
-  // edge itself, ids on clones too.
+  // Foundry's sweep works on clones, which keep the id the registry goes by.
   for (const [name, e] of leftAlone)
     it(`left alone: ${name}`, () => {
-      poly = sweep(o, new Token(15), []); poly.edges.add(e.id?.startsWith("slow-doors-") ? e.clone() : e);
+      poly = sweep(o, new Token(15), []); poly.edges.add(e.id?.startsWith("owned-") ? e.clone() : e);
       expect(seeUnder(poly)).toBe(0);
       expect(reach(o, 90, poly.edges)).toBeNear(200);
     });

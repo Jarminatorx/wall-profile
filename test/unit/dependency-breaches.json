@@ -8,8 +8,6 @@
   ],
   "coreGlobals": [],
   "compat": [
-    "wall-config.js -> compat/slow-doors.js",
-    "wall-profile.js -> compat/slow-doors.js",
     "wall-profile.js -> compat/tokenvisibility.js"
   ],
   "rawFlags": {},

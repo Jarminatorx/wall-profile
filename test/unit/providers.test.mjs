@@ -78,6 +78,12 @@ describe("seesUnder", () => {
     expect(reach(o, 90, poly.edges)).toBeNear(200);
     expect(reach(o, 0, poly.edges)).toBeNear(300 * 20 / 12);
   });
+  it("a low wall its provider looks under still throws its strip", () => {
+    P.registerProvider(CLIENT, { seesUnder: id => id === "low" });
+    const info = S.sourceInfo(source([wallEdge(wall("low", null, 3), -500, 200, 500, 200)]));
+    expect(info.walls).toHaveLength(1);
+    expect(info.walls[0].kFar).toBeNear(18 / 15);
+  });
   it("with no provider the wall is pushed", () => {
     const poly = sweep(o, new Token(20), [doorEdge]);
     seeUnder(poly);

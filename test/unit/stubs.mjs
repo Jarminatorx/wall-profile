@@ -2,6 +2,7 @@
 // Import this first, then the module files.
 import { recordSpan, objectSpan } from "../../height-model/sweeps.js";
 import { wallBounds, heightsOn } from "../../height-flags.js";
+import { registerEdge } from "../../height-model/registry.js";
 
 export const mods = new Map([["wall-profile", {}]]);
 export const settings = { enabled: true, debug: false };
@@ -143,3 +144,9 @@ export function reach(o, deg, edges) {
 }
 
 export function near(a, b, eps = 1e-6) { return Math.abs(a - b) <= eps * Math.max(1, Math.abs(b)); }
+
+// An edge another module makes, registered with Wall Profile as its owner registers it.
+export function ownedEdge(edge, entry) {
+  registerEdge(edge.id, entry);
+  return edge;
+}

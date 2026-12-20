@@ -56,8 +56,8 @@ In scenes with Advanced vision on (the default). Elsewhere, Foundry's own vision
 - **libWrapper** (required).
 - **Wall Height**: declared a conflict. Disable it; its data is not read.
 - **Alternative Token Visibility** (not needed): if active, it decides which tokens are seen; this module then only shapes vision and fog.
-- **Slow Doors**: its door pieces (open leaves, sliding panels) and lintels (the wall above or below a doorway while the door is open or moving) throw shadow strips like walls, worked out again every frame a door moves. Reveal funnels and light-only copies stay Slow Doors' own, as do seeing under pieces and lintels and whether they block sight. Seeing under a door wall itself is left to Slow Doors, so doors look the same with or without this module. A Slow Doors that registers its edges and walls through the API (below) is read from the registry; an older one is read from its edge markers, its `slowDoors.edgesChanged` hook and its `managesWall`.
-- **Penumbra**: light-only edges (registered with the role `light`, or carrying `edge.heightBounds`) are left alone.
+- **Slow Doors**: its door pieces (open leaves, sliding panels) and lintels (the wall above or below a doorway while the door is open or moving) throw shadow strips like walls, worked out again every frame a door moves. Reveal funnels and light-only copies stay Slow Doors' own, as do seeing under pieces and lintels and whether they block sight. Seeing under a door wall itself is left to Slow Doors, so doors look the same with or without this module. Slow Doors registers its edges and its answers through the API (below); a Slow Doors that registers nothing has its edges treated as plain walls.
+- **Penumbra**: light-only edges (registered with the role `light`) are left alone.
 - **Wall Murals**: a door it shadows for a viewer throws no strip for that viewer, and a wall whose mural casts the eye shadow counts for the lean. It answers through its own `coversDoorSight` and `castsEyeShadow`.
 - **Heightmaps**: its terrain sight edges are left alone.
 
@@ -69,8 +69,8 @@ Heights:
 - `heightsApply(scene?)`: whether heights apply in the scene (its Advanced Vision; the viewed scene by default).
 - `getWallBounds(wall, context?)`: `{ bottom, top }` for a Wall placeable or WallDocument; ±Infinity for no limit. A wall with no top gets Default Wall Height, counted from its bottom or, with no bottom, from the floor of `context` (`{ level }` or `{ poly }`; the viewed level without one).
 - `sweepBounds(wall, context?)`: `getWallBounds` with the scene switch applied: full height where Advanced Vision is off in the wall's scene.
-- `edgeBounds(edge, context?)`: `{ bottom, top }` of any edge as sweeps use them. A registered edge has its registered bounds; an unregistered edge with a Slow Doors marker has the marker's; a wall's edge has `sweepBounds` of its wall; every other edge is full height.
-- `edgeRole(edge)`: `piece`, `lintel`, `light` or `other` for an edge another module makes (registered, or carrying a Slow Doors or Penumbra marker); null for a wall's edge and every other edge.
+- `edgeBounds(edge, context?)`: `{ bottom, top }` of any edge as sweeps use them. A registered edge has its registered bounds (its wall's with the role `other`); a wall's edge has `sweepBounds` of its wall; every other edge is full height.
+- `edgeRole(edge)`: `piece`, `lintel`, `light` or `other` for an edge another module registered; null for a wall's edge and every other edge.
 - `defaultWallHeight()`: the Default Wall Height setting, 0 when off.
 - `wallBoundsUpdate(bottom, top)`: update data for `WallDocument#update` (no limit saved as null).
 - `heightsChanged(changes)`: whether a document update sets or removes a height Wall Profile stores.
@@ -99,7 +99,7 @@ Edges and walls another module owns:
 
 Client adapter: `client/wall-profile-adapter.js` holds every call a client makes into Wall Profile, for Wall Profile 0.8.0 and later. A module that requires Wall Profile vendors the file unchanged and reads heights through it alone; a unit test in its repository compares the copy with the published file. The release zip carries it.
 
-Diagnostics, under `api.debug` (each also under its old name on `api` for one release):
+Diagnostics, under `api.debug`:
 - `sweepEye(polygon)`, `seeUnder(polygon)`: on a sight polygon.
 - `sourceInfo(visionSource)`: a copy of the low walls a token looks over (with their strips' push factors).
 - `tokenHidden(visionSource, token, point)`: whether a token at a point is hidden behind a low wall.

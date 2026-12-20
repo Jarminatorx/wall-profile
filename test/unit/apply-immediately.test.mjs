@@ -1,7 +1,9 @@
 // 0.4.10: Apply Wall Changes Immediately, for every wall.
 import { describe, it, expect, afterAll } from "vitest";
-import { settings, mods } from "./stubs.mjs";
+import { settings } from "./stubs.mjs";
 const W = await import("../../wall-config.js");
+const P = await import("../../height-model/providers.js");
+const CLIENT = "slow-doors";
 
 function windowFor(doc) {
   const listeners = [];
@@ -48,7 +50,8 @@ describe("saving changes", () => {
     await w.fire(field("c.3", "5", { type: "number" }));
     expect(updates.at(-1)[0]).toEqual({ c: [10, 0, 100, 5] });
   });
-  it("disabled, unnamed and Slow Doors' own fields left alone", async () => {
+  it("disabled, unnamed and a provider's own fields left alone", async () => {
+    P.registerProvider(CLIENT, { ownsConfigField: el => !!el.closest?.(".sd-section") });
     n = updates.length;
     await w.fire(field("x", "1", { disabled: true }));
     await w.fire(field("", "1"));
@@ -97,26 +100,23 @@ describe("typing: saved once typing pauses, not on every key", () => {
   });
 });
 
-describe("off, or Slow Doors' own on: stands aside", () => {
-  const getSetting = game.settings.get;
-  const liveWallConfig = value => { game.settings.get = (id, key) => id === "slow-doors" && key === "liveWallConfig" ? value : getSetting(id, key); };
-  afterAll(() => {
-    game.settings.get = getSetting; mods.delete("slow-doors");
-  });
+describe("off, or a provider that saves wall changes itself: stands aside", () => {
+  let saves = false;
+  afterAll(() => P.registerProvider(CLIENT, {}));
   it("setting off: not watching", () => {
     settings.applyImmediately = false;
     w = windowFor(doc);
     expect(W.watchChanges(w.app, w.root)).toBe(false);
   });
-  it("Slow Doors' Apply Wall Changes Immediately on: stands aside", () => {
+  it("a provider saving every change itself: stands aside", () => {
     settings.applyImmediately = true;
-    mods.set("slow-doors", { active: true });
-    liveWallConfig(true);
+    P.registerProvider(CLIENT, { appliesWallChanges: () => saves });
+    saves = true;
     w = windowFor(doc);
     expect(W.watchChanges(w.app, w.root)).toBe(false);
   });
-  it("Slow Doors' off: this one works", () => {
-    liveWallConfig(false);
+  it("the provider's own off: this one works", () => {
+    saves = false;
     w = windowFor(doc);
     expect(W.watchChanges(w.app, w.root)).toBe(true);
   });

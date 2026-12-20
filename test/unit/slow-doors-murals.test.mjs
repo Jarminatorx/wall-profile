@@ -1,16 +1,15 @@
-// 0.5.2: Slow Doors doors that Wall Murals shadows for a viewer: no strips or
+// 0.5.2: registered door pieces that Wall Murals shadows for a viewer: no strips or
 // token hiding from Wall Profile for that viewer; floorAt on the API.
 import { describe, it, expect } from "vitest";
 import { createRequire } from "node:module";
-import { Token, wallEdge, mods } from "./stubs.mjs";
+import { Token, wallEdge, ownedEdge, mods } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const S = await import("../../shadow-strips.js");
-const SD = await import("../../compat/slow-doors.js");
 const { floorAt, levelOfSource } = await import("../../height-model/floor.js");
 
 const DOOR = "AbCdEfGhIjKlMnOp";
 const o = { x: 0, y: 0 };
-const piece = (name) => Object.assign(wallEdge(null, -50, 200, 50, 200, { id: `slow-doors-${DOOR}-${name}` }), { slowDoorsPieceBounds: { bottom: 0, top: 8 } });
+const piece = (name) => ownedEdge(wallEdge(null, -50, 200, 50, 200, { id: `slow-doors-${DOOR}-${name}` }), { bottom: 0, top: 8, role: "piece", wallId: DOOR });
 const edges = [piece("leafA")];
 function source(tokenId) {
   const los = { origin: { ...o }, getBounds: () => ({ x: -2000, y: -2000, width: 4000, height: 4000 }), level: { id: "L1", elevation: { base: 0 } }, edges: new Set(), config: {} };
@@ -18,19 +17,6 @@ function source(tokenId) {
   const t = new Token(18, 0); t.id = tokenId;
   return { object: t, los, shape: { points: [] }, light: { points: [] }, hasActiveLayer: true };
 }
-
-describe("doorWallId", () => {
-  it("door wall id from a piece or lintel id", () => {
-    expect(SD.doorWallId({ id: `slow-doors-${DOOR}-leafA` })).toBe(DOOR);
-    expect(SD.doorWallId({ id: `slow-doors-${DOOR}-lintel1` })).toBe(DOOR);
-  });
-  it("or from slowDoorsPieceBounds.wallId", () => {
-    expect(SD.doorWallId({ id: "x", slowDoorsPieceBounds: { wallId: "W" } })).toBe("W");
-  });
-  it("not a piece: none", () => {
-    expect(SD.doorWallId({ id: "wall.abc" })).toBeNull();
-  });
-});
 
 describe("Wall Murals shadowing", () => {
   let covers = () => false;

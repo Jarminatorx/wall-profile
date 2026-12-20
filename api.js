@@ -87,8 +87,6 @@ export function makeApi() {
     unregisterEdge,
     // A module's answers about walls: { seesUnder(wallId), shadowsDoor(wallId, visionSource), countsForLean(wallId) }.
     registerProvider,
-    debug,
-    // The names the diagnostics had before 0.8.0, kept for one release.
-    ...debug
+    debug
   };
 }
