@@ -87,13 +87,11 @@ export async function save() {
 export function onWheel(event) {
   if (!event || !(event.shiftKey || event.altKey) || event.ctrlKey || event.metaKey) return false;
   if (!setting("scrollHeights")) return false;
-  const cv = globalThis.canvas;
-  if (!cv?.ready || !cv.walls?.active) return false;
-  const view = cv.app?.view ?? cv.app?.canvas;
-  if (event.target !== view && event.target?.id !== "board") return false;
-  const hover = cv.walls.hover;
+  if (!canvas.ready || !canvas.walls.active) return false;
+  if (event.target !== canvas.app.view && event.target?.id !== "board") return false;
+  const hover = canvas.walls.hover;
   if (!hover?.document) return false;
-  const walls = (hover.controlled ? cv.walls.controlled : [hover])
+  const walls = (hover.controlled ? canvas.walls.controlled : [hover])
     .filter(w => w?.document?.canUserModify?.(game.user, "update"));
   if (!walls.length) return false;
   event.preventDefault();
@@ -121,6 +119,6 @@ export function onWheel(event) {
 }
 
 export function installWallScroll() {
-  globalThis.window?.addEventListener?.("wheel", onWheel, { capture: true, passive: false });
+  window.addEventListener("wheel", onWheel, { capture: true, passive: false });
   Hooks.on("canvasTearDown", () => { if (pending.size) save(); carry = 0; });
 }

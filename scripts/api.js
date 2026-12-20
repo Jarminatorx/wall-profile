@@ -18,8 +18,8 @@ import { vantage, leanShare, leanSettings } from "./height-model/lean.js";
 import { wallConfigSection } from "./ui/height-config.js";
 
 function controlledWalls() {
-  const controlled = globalThis.canvas?.walls?.controlled ?? [];
-  return controlled.length ? controlled : globalThis.canvas?.walls?.placeables ?? [];
+  const { controlled, placeables } = canvas.walls;
+  return controlled.length ? controlled : placeables;
 }
 
 // Saves { bottom, top } on walls (Wall placeables or documents of the viewed

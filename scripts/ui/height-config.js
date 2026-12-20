@@ -30,7 +30,7 @@ function anchor(root, name, container) {
 }
 
 function unitsOf(scene) {
-  return scene?.grid?.units || globalThis.game?.system?.grid?.units || t("Distance");
+  return scene?.grid?.units || game.system.grid.units || t("Distance");
 }
 
 function finiteText(v) {
@@ -129,7 +129,7 @@ export function renderTokenConfig(app, html) {
     hints.push(hint(game.i18n.format(`${KEY}.TokenHeightHint`, { height, eye: round2(eye) })));
   }
   const input = numberInput(name, value, t("Automatic"));
-  after.insertAdjacentHTML("afterend", formGroup(t("TokenHeight"), input, { units: unitsOf(globalThis.canvas?.scene), hints }));
+  after.insertAdjacentHTML("afterend", formGroup(t("TokenHeight"), input, { units: unitsOf(canvas.scene), hints }));
   return fitted(app, true);
 }
 

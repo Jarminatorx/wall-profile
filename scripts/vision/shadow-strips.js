@@ -148,7 +148,7 @@ function piecesFor(shape, info) {
   const cached = cutByShape.get(shape);
   if (cached && cached.info === info && cached.quality === q.key) return cached.pieces;
   let pieces = null;
-  try { pieces = cutPolygon(simplify(shape?.points ?? [], q.tolerance), quadsOf(info), info.o, globalThis.ClipperLib); }
+  try { pieces = cutPolygon(simplify(shape?.points ?? [], q.tolerance), quadsOf(info), info.o, ClipperLib); }
   catch (err) { errorOnce("strips.cut", "strips: cutting a vision shape failed; it is drawn without its strips", err); }
   cutByShape.set(shape, { info, quality: q.key, pieces });
   return pieces;
@@ -211,15 +211,14 @@ export function clearSilhouettes() {
 
 function silhouette(token) {
   const mesh = token.mesh;
-  const P = globalThis.PIXI;
-  if (!mesh?.texture || !P?.Sprite || !P?.Filter) return null;
-  alphaFilter ??= new P.Filter(undefined, ALPHA_TO_RED);
+  if (!mesh?.texture) return null;
+  alphaFilter ??= new PIXI.Filter(undefined, ALPHA_TO_RED);
   // The art with its small enclosed holes filled (token-reveal.js), so a
   // face's eyes don't turn into dark holes once Foundry blurs the mask.
   const art = revealTexture(mesh.texture);
-  const s = new P.Sprite(art.texture);
+  const s = new PIXI.Sprite(art.texture);
   if (mesh.anchor) s.anchor.set(mesh.anchor.x, mesh.anchor.y);
-  if (mesh.localTransform && (!mesh.parent || mesh.parent === globalThis.canvas?.primary)) s.transform.setFromMatrix(mesh.localTransform);
+  if (mesh.localTransform && (!mesh.parent || mesh.parent === canvas.primary)) s.transform.setFromMatrix(mesh.localTransform);
   else { s.position.set(mesh.x ?? token.center.x, mesh.y ?? token.center.y); s.scale.set(mesh.scale?.x ?? 1, mesh.scale?.y ?? 1); s.rotation = mesh.rotation ?? 0; }
   if (art.sx !== 1 || art.sy !== 1) s.scale.set(s.scale.x * art.sx, s.scale.y * art.sy);
   s.filters = [alphaFilter];
@@ -231,7 +230,7 @@ export function revealSeenTokens(vision, infos) {
   const targets = [vision.sight.preview, vision.light.mask.preview];
   if (!targets.length || !infos.length) return 0;
   let n = 0;
-  for (const token of globalThis.canvas?.tokens?.placeables ?? []) {
+  for (const token of canvas.tokens.placeables) {
     if (!token?.document || token.isPreview) continue;
     const c = token.center;
     if (!c || !infos.some(info => inShadow(info, c))) continue;
@@ -255,7 +254,7 @@ export function refreshVisibilityWrapper(wrapped, ...args) {
   const vision = this?.vision;
   clearSilhouettes();
   let plan = null, infos = [];
-  try { if (vision) ({ plan, infos } = planFor(globalThis.canvas?.effects?.visionSources?.values?.() ?? globalThis.canvas?.effects?.visionSources)); }
+  try { if (vision) ({ plan, infos } = planFor(canvas.effects.visionSources.values())); }
   catch (err) { errorOnce("strips.plan", "strips: planning failed; vision keeps the plain height band", err); }
   if (!plan?.size) return wrapped(...args);
   const restore = [];
@@ -314,7 +313,7 @@ export function measureStrips(visionSource, level = quality().key) {
   let pieces = 0;
   for (const shape of new Set([visionSource.shape, visionSource.light])) {
     if (!shape?.points) continue;
-    pieces += cutPolygon(simplify(shape.points, tolerance), quads, info.o, globalThis.ClipperLib)?.length ?? 0;
+    pieces += cutPolygon(simplify(shape.points, tolerance), quads, info.o, ClipperLib)?.length ?? 0;
   }
   const ms = performance.now() - t0;
   if (los) viewByLos.delete(los);

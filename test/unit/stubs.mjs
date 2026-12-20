@@ -92,16 +92,36 @@ globalThis.CONST = {
 globalThis.CONFIG = { Wall: { sheetClasses: { base: {} } } };
 globalThis.HTMLElement = class {};
 globalThis.foundry = {
-  canvas: { placeables: { Token } },
+  canvas: { placeables: { Token, regions: { RegionMesh: class {} } } },
   applications: { sheets: {} },
   utils: { escapeHTML: s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") }
 };
 globalThis.game = {
   modules: { get: id => mods.get(id) },
   settings: { get: (_, k) => (k in settings ? settings[k] : SETTINGS[k].default), register() {} },
-  user: { isGM: true }, i18n: { localize: k => k, format: k => k }
+  user: { isGM: true }, i18n: { localize: k => k, format: k => k },
+  system: { grid: { units: "ft" } }
 };
-globalThis.canvas = { ready: true, scene: { flags: {} } };
+globalThis.window = { addEventListener() {} };
+globalThis.HTMLVideoElement = class {};
+
+// A drawn canvas with nothing on it: every layer the module reads, as V14 14.367 has them once a scene is viewed.
+export function drawnCanvas(more = {}) {
+  return {
+    ready: true,
+    scene: { flags: {}, dimensions: { distance: 5 } },
+    dimensions: { size: 100, distance: 5 },
+    walls: { placeables: [], controlled: [], active: false },
+    tokens: { placeables: [] },
+    lighting: { placeables: [] },
+    effects: { visionSources: new Map(), illumination: { darknessLevelMeshes: { children: [] }, invalidateDarknessLevelContainer() {} } },
+    visibility: { vision: { light: { global: { meshes: { children: [] } } } } },
+    stage: { scale: { x: 1 } },
+    app: { view: {} },
+    ...more
+  };
+}
+globalThis.canvas = drawnCanvas();
 
 // A Wall placeable with heights (null / undefined = no limit).
 export function wall(id, bottom, top) {

@@ -51,7 +51,7 @@ export function advancedLighting(source) {
 }
 
 // The scene's Advanced Vision: heights apply unless it is switched off.
-export function heightsOn(scene = globalThis.canvas?.scene) {
+export function heightsOn(scene = canvas.scene) {
   return own(scene).advancedVision ?? true;
 }
 

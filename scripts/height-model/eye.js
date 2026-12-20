@@ -39,7 +39,7 @@ export function eye(token) {
     multiplier: setting("tokenHeightMultiplier"),
     defaultHeight: setting("defaultTokenHeight"),
     fromDepth: setting("eyeFromDepth"),
-    distance: Number(globalThis.canvas?.scene?.dimensions?.distance) || 5,
+    distance: Number(canvas.scene?.dimensions.distance) || 5,
     ducking: moduleActive("levelsautocover")
   });
 }

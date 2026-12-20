@@ -30,8 +30,8 @@ export function outlineMode() {
 }
 
 function graphics() {
-  const parent = globalThis.canvas?.interface;
-  if (!parent || !globalThis.PIXI?.Graphics) return null;
+  const parent = canvas.interface;
+  if (!parent) return null;
   if (!gfx || gfx.destroyed || gfx.parent !== parent) {
     gfx = new PIXI.Graphics();
     gfx.eventMode = "none";
@@ -61,8 +61,7 @@ function privateSourceFor(token) {
   if (held?.key === key) return held.source;
   held?.source.destroy();
   privateSources.delete(token.id);
-  const Cls = globalThis.CONFIG?.Canvas?.visionSourceClass;
-  if (typeof Cls !== "function" || typeof token._getVisionSourceData !== "function") return null;
+  const Cls = CONFIG.Canvas.visionSourceClass;
   try {
     const source = new Cls({ sourceId: `${token.sourceId ?? token.id}.wp-outline`, object: token });
     source.initialize(token._getVisionSourceData());   // never add()ed: not part of anyone's vision
@@ -74,15 +73,14 @@ function privateSourceFor(token) {
 // [source, own] for each token to outline.
 function sourcesToOutline(mode) {
   const out = [], seen = new Set();
-  const active = canvas.effects?.visionSources;
-  for (const source of active?.values?.() ?? active ?? []) {
-    const token = source?.object;
+  for (const source of canvas.effects.visionSources.values()) {
+    const token = source.object;
     if (!token?.controlled) continue;
     out.push([source, true]); seen.add(token.id);
   }
   if (mode !== "all") return out;
   const keep = new Set();
-  for (const token of canvas.tokens?.placeables ?? []) {
+  for (const token of canvas.tokens.placeables) {
     if (seen.has(token.id) || !token.document?.sight?.enabled || token.visible === false) continue;
     const live = token.vision?.los ? token.vision : null;
     const source = live ?? privateSourceFor(token);
@@ -100,7 +98,7 @@ export function drawOverlay() {
   const g = graphics();
   if (!g) return;
   g.clear();
-  const width = 2 / (canvas.stage?.scale?.x || 1);   // about 2 screen px at any zoom
+  const width = 2 / (canvas.stage.scale.x || 1);   // about 2 screen px at any zoom
   for (const [source, own] of sourcesToOutline(mode)) {
     const alpha = own ? 1 : 0.5;
     const info = sourceInfo(source);

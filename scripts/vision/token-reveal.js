@@ -66,9 +66,8 @@ export function revealTexture(texture) {
 
 function makeCopy(texture) {
   const src = texture.baseTexture?.resource?.source;
-  const P = globalThis.PIXI;
-  if (!src || !P?.Texture || typeof document === "undefined") return null;
-  if (globalThis.HTMLVideoElement && src instanceof HTMLVideoElement) return null;   // video: as it is
+  if (!src) return null;
+  if (src instanceof HTMLVideoElement) return null;   // video: as it is
   const f = texture.frame ?? { x: 0, y: 0, width: texture.width, height: texture.height };
   if (!(f.width > 0 && f.height > 0)) return null;
   const k = Math.min(1, MAX_SIDE / Math.max(f.width, f.height));
@@ -83,5 +82,5 @@ function makeCopy(texture) {
   if (!fillHoles(alpha, w, h)) return null;      // nothing to fill: the original
   for (let i = 0; i < alpha.length; i++) px[i * 4 + 3] = alpha[i];
   ctx.putImageData(img, 0, 0);
-  return { texture: P.Texture.from(c), sx: texture.width / w, sy: texture.height / h };
+  return { texture: PIXI.Texture.from(c), sx: texture.width / w, sy: texture.height / h };
 }

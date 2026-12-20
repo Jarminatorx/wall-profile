@@ -6,6 +6,7 @@ import { MODULE_ID } from "./host/const.js";
 import { startSettingsCache, registerSettings } from "./host/settings.js";
 import { log, errorOnce } from "./host/log.js";
 import { wrap } from "./host/lib-wrapper.js";
+import { missingSurface } from "./host/surface.js";
 import * as atv from "./vision/tokenvisibility.js";
 import { identifyEdgesWrapper } from "./vision/see-under.js";
 import { refreshVisibilityWrapper, testLOSWrapper, clearSilhouettes } from "./vision/shadow-strips.js";
@@ -43,6 +44,8 @@ function wrapWallPreview() {
 Hooks.once("init", () => {
   // Always shown (not only with Debug Logging), to check which build is loaded.
   console.log(`${MODULE_ID} | v${game.modules.get(MODULE_ID)?.version ?? "?"} loaded`);
+  const missing = missingSurface();
+  if (missing.length) console.error(`${MODULE_ID} | this Foundry lacks ${missing.join(", ")}; sight and outlines will fail where they use it`);
   registerSettings(REFRESHERS);
   startSettingsCache();
   if (installHeights()) installHeightConfig();

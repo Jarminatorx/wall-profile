@@ -25,7 +25,7 @@ function leanRange() {
 }
 
 function pxPerUnit() {
-  const d = globalThis.canvas?.dimensions;
+  const d = canvas.dimensions;
   return d?.size && d?.distance ? d.size / d.distance : 0;
 }
 

@@ -235,6 +235,21 @@ describe("the settings cache: kept while running, cleared by any setting's onCha
   });
 });
 
+describe("the Foundry surface checked at init", () => {
+  it("names each object the module reads unguarded that this Foundry lacks", async () => {
+    const { missingSurface } = await import("../../scripts/host/surface.js");
+    const had = globalThis.ClipperLib;
+    globalThis.ClipperLib = {};
+    try {
+      expect(missingSurface()).not.toContain("ClipperLib");
+      delete globalThis.ClipperLib;
+      expect(missingSurface()).toContain("ClipperLib");
+    } finally {
+      globalThis.ClipperLib = had;
+    }
+  });
+});
+
 describe("errorOnce: a failure reported once per key, debug or not", () => {
   it("errorOnce: once per key, with the error", async () => {
     const C = await import("../../scripts/host/log.js");

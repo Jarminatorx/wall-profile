@@ -1,6 +1,6 @@
 // 0.5.0: wall heights from the canvas wheel; outlines for every token.
 import { describe, it, expect, beforeAll } from "vitest";
-import { settings } from "./stubs.mjs";
+import { settings, drawnCanvas } from "./stubs.mjs";
 const hooks = {}; globalThis.Hooks ??= { on: (n, f) => (hooks[n] ??= []).push(f) };
 const WS = await import("../../scripts/ui/wall-scroll.js");
 const { recordPushed } = await import("../../scripts/height-model/sweeps.js");
@@ -52,7 +52,7 @@ function wallFor(id, bottom, top, { controlled = false, canEdit = true } = {}) {
 }
 const view = { id: "board" };
 const a = wallFor("a", 8, 20, { controlled: true }), b = wallFor("b", null, 30, { controlled: true }), c = wallFor("c", 0, 10);
-globalThis.canvas = { ready: true, scene: { flags: {} }, level: { elevation: { base: 0 } }, app: { view }, walls: { active: true, hover: a, controlled: [a, b] } };
+globalThis.canvas = drawnCanvas({ level: { elevation: { base: 0 } }, app: { view }, walls: { active: true, hover: a, controlled: [a, b], placeables: [] } });
 let stopped = 0;
 const wheel = (o) => ({ target: view, deltaX: 0, deltaY: 0, deltaMode: 0, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, preventDefault() {}, stopImmediatePropagation() { stopped++; }, ...o });
 const O = await import("../../scripts/ui/overlay.js");

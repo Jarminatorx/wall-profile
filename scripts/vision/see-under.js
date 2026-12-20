@@ -38,7 +38,7 @@ import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "../
 // sight (movement, light, sound) or heights don't apply here.
 export function sweepEye(poly) {
   if (poly?.config?.type !== "sight") return null;
-  if (!heightsOn(poly.scene ?? globalThis.canvas?.scene)) return null;
+  if (!heightsOn(poly.scene ?? canvas.scene)) return null;
   if (!isToken(sweepObject(poly.origin, poly.config))) return null;
   const span = recordedSpan(poly);
   if (!span || !Number.isFinite(span.b) || Math.abs(span.t - span.b) > EPS) return null;

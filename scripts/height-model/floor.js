@@ -4,7 +4,7 @@
 // level.elevation.base, the same value Foundry uses for a point with no
 // elevation of its own); 0 when there's no level.
 
-const viewedLevel = () => globalThis.canvas?.level;
+const viewedLevel = () => canvas.level;
 
 // The level a sweep runs on, and the level a vision source's sight is on.
 export const levelOfSweep = poly => poly?.level ?? viewedLevel();

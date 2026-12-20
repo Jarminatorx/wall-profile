@@ -21,21 +21,16 @@ function withinRange(value, bottom, top) {
 
 function refreshDarknessRegions() {
   const viewer = currentTokenElevation();
-  const RegionMesh = globalThis.foundry?.canvas?.placeables?.regions?.RegionMesh;
-  const lists = [
-    globalThis.canvas?.effects?.illumination?.darknessLevelMeshes?.children,
-    globalThis.canvas?.visibility?.vision?.light?.global?.meshes?.children
-  ];
-  if (RegionMesh) {
-    for (const list of lists) {
-      for (const mesh of list ?? []) {
-        if (!(mesh instanceof RegionMesh)) continue;
-        const elevation = mesh.region?.document?.elevation;
-        mesh.visible = viewer === null || withinRange(viewer, elevation?.bottom, elevation?.top);
-      }
+  const { RegionMesh } = foundry.canvas.placeables.regions;
+  const { illumination } = canvas.effects;
+  for (const list of [illumination.darknessLevelMeshes.children, canvas.visibility.vision.light.global.meshes.children]) {
+    for (const mesh of list) {
+      if (!(mesh instanceof RegionMesh)) continue;
+      const elevation = mesh.region?.document?.elevation;
+      mesh.visible = viewer === null || withinRange(viewer, elevation?.bottom, elevation?.top);
     }
   }
-  globalThis.canvas?.effects?.illumination?.invalidateDarknessLevelContainer?.(true);
+  illumination.invalidateDarknessLevelContainer(true);
 }
 
 let lightTimer = null;
@@ -43,9 +38,9 @@ function reinitializeLightsSoon() {
   clearTimeout(lightTimer);
   lightTimer = setTimeout(() => {
     lightTimer = null;
-    if (!globalThis.canvas?.ready) return;
-    for (const p of [...(canvas.lighting?.placeables ?? []), ...(canvas.tokens?.placeables ?? [])]) {
-      try { p.initializeLightSource?.(); } catch (err) { errorOnce("sight.lightSource", "a light source failed to initialise after a height change; it keeps its old shape", err); }
+    if (!canvas.ready) return;
+    for (const p of [...canvas.lighting.placeables, ...canvas.tokens.placeables]) {
+      try { p.initializeLightSource(); } catch (err) { errorOnce("sight.lightSource", "a light source failed to initialise after a height change; it keeps its old shape", err); }
     }
     refreshDarknessRegions();
   }, 16);
@@ -57,7 +52,7 @@ function reinitializeLightsSoon() {
 //   "sources": every light, sound and vision source worked out again
 //   "all":     the same, and every light's and token's light source rebuilt
 export function refreshPerception(level) {
-  if (!globalThis.canvas?.ready) return;
+  if (!canvas.ready) return;
   if (level === "redraw") return canvas.perception.update({ refreshVision: true });
   if (level === "sight") return canvas.perception.update({ initializeVision: true, refreshVision: true });
   canvas.perception.update({
@@ -73,7 +68,7 @@ export function refreshPerception(level) {
 }
 
 export function updateCurrentTokenElevation() {
-  if (!globalThis.canvas?.ready || !updateViewer()) return;
+  if (!canvas.ready || !updateViewer()) return;
   refreshDarknessRegions();
   refreshPerception("all");
 }
@@ -145,7 +140,8 @@ export function wallRefresh(wrapped, ...args) {
 }
 
 export function refreshWalls() {
-  for (const wall of globalThis.canvas?.walls?.placeables ?? []) {
+  if (!canvas.ready) return;
+  for (const wall of canvas.walls.placeables) {
     try { wall.refresh(); } catch (err) { errorOnce("sight.wallRefresh", "a wall failed to redraw; its height label may be stale", err); }
   }
 }
@@ -170,7 +166,7 @@ export function installHeights() {
   }
   Hooks.on("canvasInit", resetViewer);
   Hooks.on("updateScene", (scene, changes) => {
-    if (scene === globalThis.canvas?.scene && heightsChanged(changes)) refreshWalls();
+    if (scene === canvas.scene && heightsChanged(changes)) refreshWalls();
   });
   Hooks.on("updateWall", (doc, changes) => {
     if (!heightsChanged(changes)) return;
