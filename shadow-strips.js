@@ -110,12 +110,10 @@ export function sourceInfo(visionSource) {
   return info;
 }
 
-// api.sourceInfo: a copy with the cache's keys, so a caller cannot alter what is cached.
+// api.debug.sourceInfo: a copy, so a caller cannot alter what is cached.
 export function sourceInfoCopy(visionSource) {
   const info = sourceInfo(visionSource);
-  if (!info) return null;
-  const { epoch, doorIds, covered } = viewByLos.get(visionSource.los);
-  return { ...structuredClone(info), doors: epoch, doorIds: [...doorIds], covered };
+  return info && structuredClone(info);
 }
 
 // The eye's one lean point for a vision source (api.leanPoint with no wall):

@@ -108,7 +108,7 @@ describe("the API with no wall", () => {
   });
 });
 
-describe("the viewer's model and the copy the API hands out", () => {
+describe("the viewer's model and the copy api.debug hands out", () => {
   const vs = source([wallEdge(wall("one", null, 3), -500, 60, 500, 60)]);
   it("the model is frozen all the way down", () => {
     const info = S.sourceInfo(vs);
@@ -120,6 +120,6 @@ describe("the viewer's model and the copy the API hands out", () => {
     expect(copy.walls[0].vantage).toEqual(S.sourceInfo(vs).walls[0].vantage);
     copy.walls.length = 0;
     expect(S.sourceInfo(vs).walls).toHaveLength(1);
-    expect(copy).toMatchObject({ doors: expect.any(Number), doorIds: [], covered: "" });
+    expect(Object.keys(copy).sort()).toEqual(Object.keys(S.sourceInfo(vs)).sort());
   });
 });

@@ -81,6 +81,10 @@ describe("the API", () => {
     hooks["slowDoors.edgesChanged"].forEach(f => f({}));
     expect(R.edgeEpoch()).toBe(before + 1);
   });
+  it("diagnostics under api.debug, each also under its old name", () => {
+    expect(Object.keys(api.debug).sort()).toEqual(["measureStrips", "seeUnder", "setBypass", "sourceInfo", "sweepEye", "tokenHidden"]);
+    for (const [name, fn] of Object.entries(api.debug)) expect(api[name]).toBe(fn);
+  });
   it("floorAt on the API", () => {
     expect(api?.floorAt).toBeTypeOf("function");
     expect(api.floorAt({ level: { elevation: { base: 7 } } })).toBe(7);

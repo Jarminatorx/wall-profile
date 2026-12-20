@@ -17,25 +17,25 @@
   const rows = [];
   try {
     // 1. sight sweep
-    api.setBypass(true); const sweepOff = avg(sweep);
-    api.setBypass(false); const sweepOn = avg(sweep);
+    api.debug.setBypass(true); const sweepOff = avg(sweep);
+    api.debug.setBypass(false); const sweepOn = avg(sweep);
     rows.push(["Sight sweep", `${sweepOn.toFixed(2)} ms`, `${sweepOff.toFixed(2)} ms without (+${(sweepOn - sweepOff).toFixed(2)})`]);
     // 2. strips, fresh
     for (const q of ["high", "medium", "low"]) {
-      let r; const ms = avg(() => { r = api.measureStrips(source, q); });
+      let r; const ms = avg(() => { r = api.debug.measureStrips(source, q); });
       rows.push([`Strips (${q})`, `${ms.toFixed(2)} ms`, r ? `${r.strips} strips from ${r.walls} low walls, ${r.overhead} raised` : "none here"]);
     }
     // 3. token visibility
     const tokens = canvas.tokens.placeables.filter(t => t !== token);
     const vis = () => { for (const t of tokens) void t.isVisible; };
-    api.setBypass(true); const visOff = avg(vis);
-    api.setBypass(false); const visOn = avg(vis);
+    api.debug.setBypass(true); const visOff = avg(vis);
+    api.debug.setBypass(false); const visOn = avg(vis);
     rows.push([`Visibility, ${tokens.length} tokens`, `${visOn.toFixed(2)} ms`, `${visOff.toFixed(2)} ms without`]);
     // 4. redraw (cached)
     const redraw = avg(() => canvas.visibility.refreshVisibility());
     rows.push(["Vision redraw", `${redraw.toFixed(2)} ms`, "strips cached"]);
   } finally {
-    api.setBypass(false);
+    api.debug.setBypass(false);
     canvas.perception.update({ refreshVision: true });   // leave the vision as it was
   }
   const walls = canvas.walls.placeables.length;

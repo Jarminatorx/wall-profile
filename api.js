@@ -35,6 +35,10 @@ function levelIn(context) {
   return context?.level ?? context?.poly?.level ?? levelOfSource(context?.source);
 }
 
+// Diagnostics, and the two calls macros/benchmark.js times with: this module
+// off on this client for a moment, and a source's strips worked out fresh at a quality.
+const debug = Object.freeze({ sweepEye, seeUnder, sourceInfo: sourceInfoCopy, tokenHidden, setBypass, measureStrips });
+
 export function makeApi() {
   return {
     // Heights
@@ -78,14 +82,8 @@ export function makeApi() {
     unregisterEdge,
     // A module's answers about walls: { seesUnder(wallId), shadowsDoor(wallId, visionSource), countsForLean(wallId) }.
     registerProvider,
-    // Diagnostics
-    sweepEye,
-    seeUnder,
-    sourceInfo: sourceInfoCopy,
-    tokenHidden,
-    // Benchmarks only (macros/benchmark.js): this module off on this client
-    // for a moment, and a source's strips worked out fresh at a quality.
-    setBypass,
-    measureStrips
+    debug,
+    // The names the diagnostics had before 0.8.0, kept for one release.
+    ...debug
   };
 }
