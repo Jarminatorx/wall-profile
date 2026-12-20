@@ -3,86 +3,24 @@
 // the wall's band, tokens see from their eye, and doors follow the
 // controlled token's eye.
 
-import { errorOnce, moduleActive } from "./const.js";
-import { settingOr } from "./settings.js";
+import { errorOnce } from "./const.js";
 import { wrap } from "./compat/lib-wrapper.js";
-import { wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn, heightsChanged } from "./height-flags.js";
+import { wallBounds, heightsOn, heightsChanged } from "./height-flags.js";
 import { drawLabel } from "./wall-label.js";
-import { effectiveWallBounds } from "./floor.js";
+import { eye } from "./model/eye.js";
+import { effectiveWallBounds } from "./model/heights.js";
+import { levelOfSweep } from "./model/floor.js";
+import { spanOf, setSpan, sweepSpan, sweepObject } from "./model/sweeps.js";
+import { currentTokenElevation, resetViewer, updateViewer } from "./model/viewer.js";
 
 let installed = false;
-
-// A token's Z size in grid spaces, or null when it has none.
-export function depthOf(doc) {
-  const z = Number(doc?.depth);
-  return Number.isFinite(z) && z > 0 ? z : null;
-}
-
-// The eye height of a token document. A Token Height of its own wins;
-// otherwise multiplier × grid distance × size × scale (automatic) or the
-// default height × Z. Size is the Z size with Eye Height From Token Depth on,
-// else the larger of X and Y.
-export function eyeHeight(doc, { auto, multiplier, defaultHeight, fromDepth, distance, ducking }) {
-  let height = tokenHeight(doc);
-  if (height === null) {
-    const z = fromDepth ? depthOf(doc) : null;
-    if (auto) {
-      const size = z ?? Math.max(Number(doc.width ?? 1), Number(doc.height ?? 1));
-      const scale = (Math.abs(doc.texture?.scaleX ?? 1) + Math.abs(doc.texture?.scaleY ?? 1)) / 2;
-      height = multiplier * distance * size * scale;
-    } else height = defaultHeight * (z ?? 1);
-  }
-  if (ducking && doc.flags?.levelsautocover?.ducking) height /= 3;
-  return Number(doc.elevation ?? 0) + height;
-}
-
-// A token's eye (a Token placeable or TokenDocument), at the current settings.
-export function eye(token) {
-  return eyeHeight(token?.document ?? token ?? {}, {
-    auto: settingOr("autoTokenHeight"),
-    multiplier: settingOr("tokenHeightMultiplier"),
-    defaultHeight: settingOr("defaultTokenHeight"),
-    fromDepth: settingOr("eyeFromDepth"),
-    distance: Number(globalThis.canvas?.scene?.dimensions?.distance) || 5,
-    ducking: moduleActive("levelsautocover")
-  });
-}
-
-// { bottom, top } of a light, sound or token: where its sweep starts and ends.
-export function sourceBounds(docOrObject) {
-  const d = docOrObject?.document ?? docOrObject ?? {};
-  if (d.documentName === "Token") return { bottom: Number(d.elevation ?? 0), top: eye(d) };
-  return { bottom: d.elevation ?? -Infinity, top: lightRangeTop(d) ?? d.elevation ?? Infinity };
-}
-
-// Each sweep's height span { b, t }, set when it is initialised.
-const spans = new WeakMap();
-
-export function spanOf(poly) {
-  return spans.get(poly) ?? null;
-}
-
-export function setSpan(poly, span) {
-  spans.set(poly, span);
-}
-
-let currentElevation = null;
-let lastHeightsOn = null;
-
-export function currentTokenElevation() {
-  return currentElevation;
-}
-
-function resetViewer() {
-  currentElevation = null;
-  lastHeightsOn = null;
-}
 
 function withinRange(value, bottom, top) {
   return value >= (bottom ?? -Infinity) && value <= (top ?? Infinity);
 }
 
 function refreshDarknessRegions() {
+  const viewer = currentTokenElevation();
   const RegionMesh = globalThis.foundry?.canvas?.placeables?.regions?.RegionMesh;
   const lists = [
     globalThis.canvas?.effects?.illumination?.darknessLevelMeshes?.children,
@@ -93,7 +31,7 @@ function refreshDarknessRegions() {
       for (const mesh of list ?? []) {
         if (!(mesh instanceof RegionMesh)) continue;
         const elevation = mesh.region?.document?.elevation;
-        mesh.visible = currentElevation === null || withinRange(currentElevation, elevation?.bottom, elevation?.top);
+        mesh.visible = viewer === null || withinRange(viewer, elevation?.bottom, elevation?.top);
       }
     }
   }
@@ -135,16 +73,7 @@ export function refreshPerception(level) {
 }
 
 export function updateCurrentTokenElevation() {
-  if (!globalThis.canvas?.ready) return;
-  const controlled = canvas.tokens?.controlled ?? [];
-  const token = controlled.find(t => t.document?.sight?.enabled) ?? controlled[0] ?? null;
-  if (!token && !game.user?.isGM) return;
-  const elevation = token ? eye(token) : null;
-  const on = heightsOn();
-  const changed = (elevation !== currentElevation && on) || on !== lastHeightsOn;
-  currentElevation = elevation;
-  lastHeightsOn = on;
-  if (!changed) return;
+  if (!globalThis.canvas?.ready || !updateViewer()) return;
   refreshDarknessRegions();
   refreshPerception("all");
 }
@@ -153,40 +82,16 @@ export function testEdgeInclusion(wrapped, edge, ...rest) {
   const result = wrapped(edge, ...rest);
   const wall = edge?.object;
   if (!result || !wall || !heightsOn()) return result;
-  const span = spans.get(this);
+  const span = spanOf(this);
   if (!span) return result;
-  const { bottom, top } = effectiveWallBounds(wall, { poly: this });
+  const { bottom, top } = effectiveWallBounds(wall, levelOfSweep(this));
   return span.b >= bottom && span.t <= top;
-}
-
-function isInstance(object, cls) {
-  return typeof cls === "function" && object instanceof cls;
-}
-
-// The height span a sweep tests walls against: a token's eye (its feet to
-// its eye when it moves), a light's or sound's own range, or the controlled
-// token's eye for a light with Advanced Lighting off.
-export function sweepSpan(object, type) {
-  const P = foundry.canvas.placeables;
-  if (isInstance(object, P.Token)) {
-    const e = eye(object);
-    return { b: type === "move" ? Number(object.document?.elevation ?? 0) : e, t: e };
-  }
-  if (isInstance(object, P.AmbientLight) || isInstance(object, P.AmbientSound)) {
-    const doc = object.document ?? {};
-    if (settingOr("advancedLighting") || advancedLighting(doc) || currentElevation === null) {
-      const { bottom, top } = sourceBounds(doc);
-      return { b: bottom, t: top };
-    }
-    return { b: currentElevation, t: currentElevation };
-  }
-  return { b: -Infinity, t: Infinity };
 }
 
 export function sweepInitialize(wrapped, ...args) {
   const [origin, config = {}] = args;
-  const object = config?.source?.object ?? origin?.object;
-  if (object) spans.set(this, sweepSpan(object, config?.type));
+  const object = sweepObject(origin, config);
+  if (object) setSpan(this, sweepSpan(object, config?.type));
   return wrapped(...args);
 }
 
@@ -216,9 +121,10 @@ export function doorVisible(wrapped, ...args) {
   const wall = this.wall;
   if (!wall) return result;
   let inRange = true;
-  if (currentElevation !== null && heightsOn(wall.scene)) {
+  const viewer = currentTokenElevation();
+  if (viewer !== null && heightsOn(wall.scene)) {
     const { bottom, top } = effectiveWallBounds(wall);
-    inRange = withinRange(currentElevation, bottom, top);
+    inRange = withinRange(viewer, bottom, top);
   }
   for (const mesh of wall.doorMeshes ?? []) {
     if (!inRange) { mesh.visible = false; hiddenMeshes.add(mesh); }

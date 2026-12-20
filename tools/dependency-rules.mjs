@@ -26,7 +26,6 @@ export const PLANNED = {
   "const.js": "host",
   "height-flags.js": "host",
   "settings.js": "host",
-  "floor.js": "model",
   "lean.js": "model",
   "quality.js": "vision",
   "see-under.js": "vision",

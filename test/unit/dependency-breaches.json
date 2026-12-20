@@ -3,10 +3,8 @@
     "sight-wrappers.js -> wall-label.js (vision -> ui)"
   ],
   "parts": [
-    "see-under.js -> sight-wrappers.js",
     "shadow-strips.js -> quality.js",
     "shadow-strips.js -> see-under.js",
-    "shadow-strips.js -> sight-wrappers.js",
     "shadow-strips.js -> token-reveal.js"
   ],
   "coreGlobals": [],

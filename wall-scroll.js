@@ -22,7 +22,7 @@ import { MODULE_ID, log } from "./const.js";
 import { settingOr } from "./settings.js";
 import { wallBounds, wallBoundsUpdate } from "./height-flags.js";
 import { findLabel, labelText } from "./wall-label.js";
-import { floorAt } from "./floor.js";
+import { floorAt } from "./model/floor.js";
 import { EPS } from "./core/geometry.js";
 
 export const STEP = 1;
@@ -105,7 +105,7 @@ export function onWheel(event) {
   if (!notches) return true;
   carry -= -notches * NOTCH;
   const end = event.altKey ? "bottom" : "top";
-  const floor = floorAt({});
+  const floor = floorAt();
   for (const wall of walls) {
     const doc = wall.document;
     const from = pending.get(doc.id)?.bounds ?? wallBounds(doc);

@@ -25,12 +25,13 @@
 // polygon does). The set holds clones, so the shared edges' crossings are
 // never touched.
 
-import { isEnabled, errorOnce } from "./const.js";
-import { spanOf } from "./sight-wrappers.js";
+import { sightEffectsOn, errorOnce } from "./const.js";
+import { spanOf, sweepObject } from "./model/sweeps.js";
+import { isToken } from "./model/eye.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import * as penumbra from "./compat/penumbra.js";
 import { wallBounds, heightsOn } from "./height-flags.js";
-import { floorAt } from "./floor.js";
+import { floorAt, levelOfSweep } from "./model/floor.js";
 import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "./core/geometry.js";
 
 // Sight senses that block like a solid wall where they apply: Normal, and
@@ -70,8 +71,7 @@ export function isPlainWall(edge, origin = null, externalRadius = 0) {
 export function sweepEye(poly) {
   if (poly?.config?.type !== "sight") return null;
   if (!heightsOn(poly.scene ?? globalThis.canvas?.scene)) return null;
-  const object = poly.config?.source?.object ?? poly.origin?.object;
-  if (!(object instanceof foundry.canvas.placeables.Token)) return null;
+  if (!isToken(sweepObject(poly.origin, poly.config))) return null;
   const span = spanOf(poly);
   if (!span || !Number.isFinite(span.b) || Math.abs(span.t - span.b) > EPS) return null;
   return span.b;
@@ -80,7 +80,7 @@ export function sweepEye(poly) {
 // Apply the see-under push to one sweep's edge set. Returns how many edges
 // were moved or dropped.
 export function seeUnder(poly) {
-  if (!isEnabled()) return 0;
+  if (!sightEffectsOn()) return 0;
   const o = poly?.origin, edges = poly?.edges;
   if (!o || !(edges instanceof Set) || !edges.size) return 0;
   const eye = sweepEye(poly);
@@ -91,6 +91,7 @@ export function seeUnder(poly) {
   poly.wpEye = eye;
   const box = poly.config?.boundingBox;
   const reach = box ? farthestCorner(o, box) : Infinity;
+  const floor = floorAt(levelOfSweep(poly));
   let changed = 0, EdgeCls = null;
   const movedIds = new Set();
   for (const e of [...edges]) {
@@ -98,7 +99,6 @@ export function seeUnder(poly) {
     if (slowDoors.managesWall(e)) continue;                          // Slow Doors looks under its own door walls
     const { bottom } = wallBounds(e.object);
     if (!Number.isFinite(bottom)) continue;
-    const floor = floorAt({ wall: e.object, edge: e, origin: o, poly });
     // Only here when it blocks this eye (the height test kept it): eye within
     // [bottom, top]. Eye exactly at the bottom: the wall blocks.
     const k = pushFactor(eye, floor, bottom);

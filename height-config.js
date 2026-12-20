@@ -4,7 +4,7 @@
 import { errorOnce } from "./const.js";
 import { settingOr } from "./settings.js";
 import { field, wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn } from "./height-flags.js";
-import { eye as eyeOf } from "./sight-wrappers.js";
+import { eye as eyeOf } from "./model/eye.js";
 
 const KEY = "WALLPROFILE.Heights";
 

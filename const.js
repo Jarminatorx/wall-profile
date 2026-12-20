@@ -11,7 +11,7 @@ export function moduleActive(id) {
 }
 
 // The world switch (on by default).
-export function isEnabled() {
+export function sightEffectsOn() {
   return !bypass && setting("enabled");
 }
 

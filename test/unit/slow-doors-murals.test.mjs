@@ -6,7 +6,7 @@ import { Token, wallEdge, mods } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const S = await import("../../shadow-strips.js");
 const SD = await import("../../compat/slow-doors.js");
-const { floorAt } = await import("../../floor.js");
+const { floorAt, levelOfSource } = await import("../../model/floor.js");
 
 const DOOR = "AbCdEfGhIjKlMnOp";
 const o = { x: 0, y: 0 };
@@ -70,10 +70,10 @@ describe("Wall Murals shadowing", () => {
 });
 
 describe("floorAt", () => {
-  it("floorAt({ source }): the level the sight is on", () => {
-    expect(floorAt({ source: { los: { level: { elevation: { base: 12 } } } } })).toBe(12);
+  it("a vision source: the level its sight is on", () => {
+    expect(floorAt(levelOfSource({ los: { level: { elevation: { base: 12 } } } }))).toBe(12);
   });
-  it("floorAt({ level }): base, else bottom", () => {
-    expect(floorAt({ level: { elevation: { bottom: 5 } } })).toBe(5);
+  it("a level: base, else bottom", () => {
+    expect(floorAt({ elevation: { bottom: 5 } })).toBe(5);
   });
 });

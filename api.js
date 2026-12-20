@@ -3,11 +3,13 @@
 
 import { setBypass } from "./const.js";
 import { wallBoundsUpdate, tokenHeightUpdate, heightsOn } from "./height-flags.js";
-import { eye, sourceBounds, spanOf } from "./sight-wrappers.js";
+import { eye, sourceBounds } from "./model/eye.js";
+import { spanOf } from "./model/sweeps.js";
 import { sweepEye, seeUnder } from "./see-under.js";
 import { sourceInfo, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
 import { pushFactor } from "./core/geometry.js";
-import { floorAt, effectiveWallBounds } from "./floor.js";
+import { floorAt, levelOfSource } from "./model/floor.js";
+import { effectiveWallBounds } from "./model/heights.js";
 import { settingOr } from "./settings.js";
 import { vantage, leanShare, leanSettings } from "./lean.js";
 
@@ -24,13 +26,18 @@ async function setWallBounds(bottom, top, walls = controlledWalls()) {
   if (updates.length) await canvas.scene.updateEmbeddedDocuments("Wall", updates);
 }
 
+// The level a caller's context names: { level }, { poly } or { source }; the viewed level without one.
+function levelIn(context) {
+  return context?.level ?? context?.poly?.level ?? levelOfSource(context?.source);
+}
+
 export function makeApi() {
   return {
     // Heights
     heightsApply: (scene) => heightsOn(scene),
     // context: { level } or { poly }, the floor a wall with no bottom counts
     // Default Wall Height from; the viewed level without it.
-    getWallBounds: (wall, context) => effectiveWallBounds(wall, context),
+    getWallBounds: (wall, context) => effectiveWallBounds(wall, levelIn(context)),
     defaultWallHeight: () => settingOr("defaultWallHeight"),
     wallBoundsUpdate,
     setWallBounds,
@@ -43,7 +50,7 @@ export function makeApi() {
     // The ground height behind a wall for a line of sight: floorAt({ source })
     // for a vision source (the level its sight is on), floorAt({ level }) for
     // a level, floorAt() for the viewed level.
-    floorAt: (context = {}) => floorAt(context ?? {}),
+    floorAt: context => floorAt(levelIn(context)),
     // Lean: where a vision source looks over a low wall's segment a-b from
     // ({x, y}; its centre when Lean is off). With no wall, the eye's one lean
     // point this frame, from which every wall is seen.

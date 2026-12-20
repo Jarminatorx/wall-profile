@@ -4,7 +4,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { Token, settings, wall, wallEdge, sweep, reach, near } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
-const { floorAt } = await import("../../floor.js");
+const { floorAt, levelOfSource } = await import("../../model/floor.js");
 const g = await import("../../core/geometry.js");
 const { seeUnder } = await import("../../see-under.js");
 const S = await import("../../shadow-strips.js");
@@ -29,14 +29,14 @@ const stone = wallEdge(wall("stone", null, 3), -500, 200, 500, 200);
 
 describe("floors at the level's base", () => {
   it("floor: the level's base", () => {
-    expect(floorAt({ level: { elevation: { base: 10 } } })).toBe(10);
+    expect(floorAt({ elevation: { base: 10 } })).toBe(10);
   });
   it("no level: 0", () => {
-    expect(floorAt({})).toBe(0);
-    expect(floorAt({ level: { elevation: {} } })).toBe(0);
+    expect(floorAt()).toBe(0);
+    expect(floorAt({ elevation: {} })).toBe(0);
   });
   it("from a vision source's line of sight", () => {
-    expect(floorAt({ source: { los: { level: { elevation: { base: 30 } } } } })).toBe(30);
+    expect(floorAt(levelOfSource({ los: { level: { elevation: { base: 30 } } } }))).toBe(30);
   });
   it("see-under on a level based at 10: the floor there, not 0", () => {
     // floor 10, partition 20..30, eye 26: k = 16 / 6

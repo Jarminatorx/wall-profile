@@ -14,6 +14,7 @@
 import { settingOr, DEFAULT_RANGE } from "./settings.js";
 import { segmentDistance } from "./core/geometry.js";
 import { leanFade, leanToward } from "./core/lean.js";
+import { sourceOrigin } from "./model/sweeps.js";
 
 // Lean Range (world, scene units): the lean fades out with the distance to
 // the wall, full at the wall, none at this distance (smoothly at both ends).
@@ -44,8 +45,7 @@ export function leanOf(token) {
 
 // Where a vision source looks over segment a-b from.
 export function vantage(visionSource, a, b) {
-  const los = visionSource?.los;
-  const o = los?.origin ?? { x: visionSource?.x, y: visionSource?.y };
+  const o = sourceOrigin(visionSource);
   const { reach, rangePx } = leanOf(visionSource?.object);
   return leanToward(o, a, b, reach, rangePx);
 }
@@ -56,7 +56,7 @@ export function vantage(visionSource, a, b) {
 // exactly as Wall Profile's lean does.
 export function leanShare(visionSource, a, b) {
   if (!settingOr("lean")) return 0;
-  const o = visionSource?.los?.origin ?? { x: visionSource?.x, y: visionSource?.y };
+  const o = sourceOrigin(visionSource);
   if (!Number.isFinite(o.x) || !Number.isFinite(o.y) || !a || !b) return 0;
   return leanFade(segmentDistance(o, a, b), leanRange() * pxPerUnit());
 }
