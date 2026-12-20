@@ -1,8 +1,7 @@
 // Foundry stubbed just enough for Wall Profile's modules.
 // Import this first, then the module files.
-import { recordSpan, objectSpan } from "../../scripts/height-model/sweeps.js";
-import { wallBounds, heightsOn } from "../../scripts/host/height-flags.js";
 import { registerEdge } from "../../scripts/height-model/registry.js";
+import { sweepInitialize, testEdgeInclusion } from "../../scripts/vision/sight-wrappers.js";
 import { SETTINGS } from "../../scripts/host/settings.js";
 
 export const mods = new Map([["wall-profile", {}]]);
@@ -133,20 +132,12 @@ export function wallEdge(w, ax, ay, bx, by, extra = {}) {
   return new Edge({ x: ax, y: ay }, { x: bx, y: by }, { id: w?.id ?? extra.id, object: w, sight: 20, light: 20, move: 20, sound: 20, ...extra });
 }
 
-// A sight sweep as V14 leaves it after core _identifyEdges plus the height
-// inclusion test (sight-wrappers.js): clones of the edges kept for this span.
+// A sight sweep as V14 leaves it after core initialize and _identifyEdges, each run through the module's own wrapper: clones of the edges kept.
 export function sweep(origin, object, sharedEdges, { type = "sight", box = new Rectangle(-2000, -2000, 4000, 4000), level = "L1" } = {}) {
-  const poly = { origin: { ...origin }, config: { type, source: { object }, boundingBox: box }, edges: new Set(), level: { id: level }, scene: canvas.scene };
-  const span = object ? objectSpan(object, type) : null;
-  if (span) recordSpan(poly, span);
-  const advanced = heightsOn(canvas.scene);
-  for (const e of sharedEdges) {
-    if (advanced && e.object && span) {
-      const { bottom, top } = wallBounds(e.object);
-      if (!(span.b >= bottom && span.t <= top)) continue;
-    }
-    poly.edges.add(e.clone());
-  }
+  const poly = { edges: new Set(), level: { id: level }, scene: canvas.scene };
+  const coreInitialize = (o, config) => { poly.origin = { ...o }; poly.config = config; };
+  sweepInitialize.call(poly, coreInitialize, origin, { type, source: { object }, boundingBox: box });
+  for (const e of sharedEdges) if (testEdgeInclusion.call(poly, () => true, e)) poly.edges.add(e.clone());
   return poly;
 }
 
