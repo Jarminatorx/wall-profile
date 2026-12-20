@@ -79,7 +79,7 @@ Heights:
 - `tokenHeightUpdate(height)`: update data for `TokenDocument#update` that sets a token's own height (0 or null: automatic).
 - `sourceBounds(doc)`: `{ bottom, top }` of a token (feet to eye), light or sound (elevation to Range top).
 - `sweepSpan(polygon)`: `{ b, t }`, the height span a sweep tests walls against: the span recorded when the sweep was initialised, else the span worked out from its source. Null for a sweep with no source object.
-- `blocks(span, bounds)`: whether an edge with these bounds stops a sweep with this span. It does when the span lies within the bounds.
+- `blocks(span, bounds)`: whether an edge with these bounds stops a sweep with this span. It does when the span lies within the bounds; a span that is no number is stopped by every edge.
 
 Hooks:
 - `wallProfile.defaultWallHeightChanged` (value): Default Wall Height changed. Modules that cache wall heights rebuild them.

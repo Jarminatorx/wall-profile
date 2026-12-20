@@ -75,6 +75,9 @@ describe("line of sight: a wall blocks a sweep whose span lies within its band",
   it("no span: core's answer", () => {
     expect(H.testEdgeInclusion.call(sweep(null), yes, edge(0, 10))).toBe(true);
   });
+  it("a span that is no number: core's answer", () => {
+    expect(H.testEdgeInclusion.call(sweep({ b: NaN, t: NaN }), yes, edge(0, 10))).toBe(true);
+  });
   it("Advanced Vision off: core's answer", () => {
     canvas.scene.flags["wall-profile"] = { advancedVision: false };
     try {

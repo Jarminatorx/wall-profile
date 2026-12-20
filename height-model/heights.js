@@ -24,7 +24,8 @@ export function sweepBounds(wall, level) {
   return heightsOn(scene) ? effectiveWallBounds(wall, level) : FULL_HEIGHT;
 }
 
-// Whether an edge with these bounds stops a sweep with this span { b, t }: the span lies within them.
+// Whether an edge with these bounds stops a sweep with this span { b, t }: no part of the span lies outside them.
+// A span that is no number lies outside nothing, so every edge stops it, as in core.
 export function blocks(span, bounds) {
-  return span.b >= bounds.bottom && span.t <= bounds.top;
+  return !(span.b < bounds.bottom || span.t > bounds.top);
 }

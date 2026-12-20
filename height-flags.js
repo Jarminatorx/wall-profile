@@ -5,6 +5,7 @@
 //   Scene:               advancedVision (unset: on)
 
 import { MODULE_ID } from "./const.js";
+import { finiteOr } from "./core/numbers.js";
 
 export const SCOPE = MODULE_ID;
 
@@ -17,7 +18,6 @@ function own(docOrObject) {
   return (docOrObject?.document ?? docOrObject)?.flags?.[SCOPE] ?? {};
 }
 
-const finiteOr = (v, none) => (Number.isFinite(v) ? v : none);
 const finiteOrNull = v => finiteOr(v, null);
 
 // A Wall placeable or WallDocument: { bottom, top }, ±Infinity for no limit.

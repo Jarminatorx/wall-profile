@@ -5,10 +5,10 @@
 
 import { errorOnce } from "./const.js";
 import { wrap } from "./compat/lib-wrapper.js";
-import { wallBounds, heightsOn, heightsChanged } from "./height-flags.js";
+import { wallBounds, heightsChanged } from "./height-flags.js";
 import { drawLabel } from "./wall-label.js";
 import { eye } from "./height-model/eye.js";
-import { effectiveWallBounds, blocks } from "./height-model/heights.js";
+import { sweepBounds, blocks } from "./height-model/heights.js";
 import { levelOfSweep } from "./height-model/floor.js";
 import { recordedSpan, recordSpan, objectSpan, sweepObject } from "./height-model/sweeps.js";
 import { currentTokenElevation, resetViewer, updateViewer } from "./height-model/viewer.js";
@@ -81,10 +81,10 @@ export function updateCurrentTokenElevation() {
 export function testEdgeInclusion(wrapped, edge, ...rest) {
   const result = wrapped(edge, ...rest);
   const wall = edge?.object;
-  if (!result || !wall || !heightsOn()) return result;
+  if (!result || !wall) return result;
   const span = recordedSpan(this);
   if (!span) return result;
-  return blocks(span, effectiveWallBounds(wall, levelOfSweep(this)));
+  return blocks(span, sweepBounds(wall, levelOfSweep(this)));
 }
 
 export function sweepInitialize(wrapped, ...args) {
@@ -119,12 +119,8 @@ export function doorVisible(wrapped, ...args) {
   const result = wrapped(...args);
   const wall = this.wall;
   if (!wall) return result;
-  let inRange = true;
   const viewer = currentTokenElevation();
-  if (viewer !== null && heightsOn(wall.scene)) {
-    const { bottom, top } = effectiveWallBounds(wall);
-    inRange = withinRange(viewer, bottom, top);
-  }
+  const inRange = viewer === null || blocks({ b: viewer, t: viewer }, sweepBounds(wall));
   for (const mesh of wall.doorMeshes ?? []) {
     if (!inRange) { mesh.visible = false; hiddenMeshes.add(mesh); }
     else if (hiddenMeshes.delete(mesh)) mesh.visible = true;
