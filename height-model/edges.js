@@ -5,6 +5,7 @@ import * as slowDoors from "../compat/slow-doors.js";
 import * as penumbra from "../compat/penumbra.js";
 import * as murals from "../compat/murals.js";
 import { effectiveWallBounds } from "./heights.js";
+import { registeredEdge } from "./registry.js";
 
 // Sight senses that block like a solid wall where they apply: Normal, and
 // Proximity / Reverse Proximity (once Foundry says their threshold
@@ -26,13 +27,17 @@ function blocksSightFrom(edge, origin, externalRadius = 0) {
   return blockingSenses().has(edge?.sight) && !thresholdLetsThrough(edge, origin, externalRadius);
 }
 
+function ownedByAnotherModule(edge) {
+  return registeredEdge(edge.id) !== null || slowDoors.ownsEdge(edge) || penumbra.ownsEdge(edge);
+}
+
 // Whether an edge is a plain wall this module may move or strip: a real wall
 // (not a boundary or another module's edge) whose sight blocks like a solid
 // wall. With an origin, a Proximity wall that lets that viewer through is not.
 export function isPlainWall(edge, origin = null, externalRadius = 0) {
   if (!edge?.object || !edge.a || !edge.b) return false;          // boundaries, other modules' edges
   if ((edge.type ?? "wall") !== "wall") return false;
-  if (slowDoors.ownsEdge(edge) || penumbra.ownsEdge(edge)) return false;
+  if (ownedByAnotherModule(edge)) return false;
   if (!blockingSenses().has(edge.sight)) return false;             // limited walls: the plain height band
   if (origin && thresholdLetsThrough(edge, origin, externalRadius)) return false;   // proximity: not for this viewer
   return true;
@@ -66,22 +71,30 @@ export function coveredKey(doorIds, visionSource) {
 
 const point = p => ({ x: p.x, y: p.y });
 
+// A piece or lintel another module owns: { bottom, top, lintel, wallId }, or
+// null. The registry answers first; an edge it lacks may carry Slow Doors' markers.
+function pieceOf(e) {
+  const entry = registeredEdge(e.id);
+  if (entry) return entry.role === "light" ? null : { bottom: entry.bottom, top: entry.top, lintel: entry.role === "lintel", wallId: entry.wallId };
+  const marked = slowDoors.pieceBounds(e);
+  return marked && { ...marked, wallId: slowDoors.doorWallId(e) };
+}
+
 // The bounds of one edge for this viewer, as a strip's segment:
-// { id, a, b, bottom, top }, or null when it hides nothing from it. A Slow
-// Doors piece or lintel carries its bounds on the edge; a plain wall in its
+// { id, a, b, bottom, top }, or null when it hides nothing from it. A
+// piece or lintel has its bounds in the registry; a plain wall in its
 // flags. See-under and inclusion in the sweep stay Slow Doors' own for its
 // edges (an eye inside its bounds: Slow Doors blocks it).
 // view: { o, eye, visionSource, level, mode, radius, lean, leanWalls, doorIds };
 // doors seen are noted in doorIds, mural walls the lean counts in leanWalls.
 export function edgeBounds(e, view) {
   const { o, mode, radius, visionSource } = view;
-  const piece = slowDoors.pieceBounds(e);
+  const piece = pieceOf(e);
   if (piece) {
     // A door Wall Murals shadows for this viewer: hidden by murals, not twice.
-    const doorId = slowDoors.doorWallId(e);
-    if (doorId) {
-      view.doorIds.add(doorId);
-      if (murals.coversDoorSight(doorId, visionSource)) return null;
+    if (piece.wallId) {
+      view.doorIds.add(piece.wallId);
+      if (murals.coversDoorSight(piece.wallId, visionSource)) return null;
     }
     if (!blocksSightFrom(e, o, radius) || facesAway(e, o, mode)) return null;
     return { id: e.id, a: point(e.a), b: point(e.b), bottom: piece.bottom, top: piece.top, piece: true, lintel: piece.lintel };

@@ -5,6 +5,7 @@ const hooks = {}; globalThis.Hooks = { on: (n, f) => (hooks[n] ??= []).push(f), 
 const registered = [], wrappers = [], warned = [];
 game.settings.register = (id, key, cfg) => registered.push({ id, key, cfg });
 globalThis.libWrapper = { register: (id, target, fn, type, opts) => wrappers.push({ id, target, fn, type, opts }) };
+canvas.perception = { update() {} };
 globalThis.ui = { notifications: { warn: m => warned.push(m) } };
 const origWarn = console.warn; console.warn = () => {};
 mods.set("tokenvisibility", { active: false });
@@ -63,6 +64,22 @@ describe("the API", () => {
     expect(api?.pushFactor).toBeTypeOf("function");
     expect(api.pushFactor(16, 0, 10)).toBe(16 / 6);
     expect(api.seeUnder).toBeTypeOf("function");
+  });
+  it("registerEdge and unregisterEdge reach the registry; a canvas teardown empties it", async () => {
+    const R = await import("../../height-model/registry.js");
+    api.registerEdge("leaf", { top: 8, role: "piece" });
+    api.registerEdge("copy", { top: 8, role: "light" });
+    api.unregisterEdge("copy");
+    expect(R.registeredEdge("leaf")?.top).toBe(8);
+    expect(R.registeredEdge("copy")).toBeNull();
+    hooks.canvasTearDown.forEach(f => f());
+    expect(R.registeredEdge("leaf")).toBeNull();
+  });
+  it("Slow Doors' edgesChanged hook advances the edge epoch", async () => {
+    const R = await import("../../height-model/registry.js");
+    const before = R.edgeEpoch();
+    hooks["slowDoors.edgesChanged"].forEach(f => f({}));
+    expect(R.edgeEpoch()).toBe(before + 1);
   });
   it("floorAt on the API", () => {
     expect(api?.floorAt).toBeTypeOf("function");

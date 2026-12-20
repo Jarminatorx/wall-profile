@@ -18,6 +18,7 @@ import { sourceInfo } from "./shadow-strips.js";
 import { stripQuads } from "./core/strips.js";
 import { eye } from "./height-model/eye.js";
 import { pushedEdges } from "./height-model/sweeps.js";
+import { edgeEpoch } from "./height-model/registry.js";
 
 const COLORS = { strip: 0xff9a2e, pushed: 0x31d8ff };
 let gfx = null;
@@ -55,7 +56,7 @@ export function dropPrivateSources() {
 
 function privateSourceFor(token) {
   const c = token.center ?? { x: token.x, y: token.y };
-  const key = `${c.x},${c.y},${eye(token)},${token.document?.elevation},${token.document?.rotation},${wallGeneration}`;
+  const key = `${c.x},${c.y},${eye(token)},${token.document?.elevation},${token.document?.rotation},${wallGeneration},${edgeEpoch()}`;
   const held = privateSources.get(token.id);
   if (held?.key === key) return held.source;
   held?.source.destroy();
@@ -118,6 +119,6 @@ export function drawOverlay() {
 export function installOverlay() {
   Hooks.on("sightRefresh", drawOverlay);
   Hooks.on("canvasPan", () => { if (outlineMode() !== "off") drawOverlay(); });   // keep line width steady while zooming
-  for (const hook of ["createWall", "updateWall", "deleteWall", "slowDoors.edgesChanged", "updateScene"]) Hooks.on(hook, wallsChanged);
+  for (const hook of ["createWall", "updateWall", "deleteWall", "updateScene"]) Hooks.on(hook, wallsChanged);
   Hooks.on("canvasTearDown", () => { dropPrivateSources(); gfx = null; });
 }

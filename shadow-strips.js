@@ -28,6 +28,7 @@ import { eye as eyeOf, isToken } from "./height-model/eye.js";
 import { floorAt, levelOfSource } from "./height-model/floor.js";
 import { sourceOrigin, sweptEye, pushedEdges } from "./height-model/sweeps.js";
 import { edgeBounds, coveredKey } from "./height-model/edges.js";
+import { edgeEpoch } from "./height-model/registry.js";
 import { leanOf } from "./lean.js";
 import { revealTexture } from "./token-reveal.js";
 import { quality, simplify, QUALITY } from "./quality.js";
@@ -37,18 +38,12 @@ import { stripQuads, insideFlat } from "./core/strips.js";
 import { cutPolygon } from "./core/cut.js";
 import { deepFreeze } from "./core/freeze.js";
 
-// A source's los polygon -> { info, doors, doorIds, covered }: its low walls
-// (recomputed with the los) and what they were worked out against.
+// A source's los polygon -> { info, epoch, doorIds, covered }: its low walls
+// (recomputed with the los) and what they were worked out against. Door
+// pieces move without the walls changing: the edge epoch tells.
 const viewByLos = new WeakMap();
 const quadsByInfo = new WeakMap();     // an info -> { key, quads }: its strips at one quality
 const cutByShape = new WeakMap();      // a drawn shape -> { info, quality, pieces } (pieces null: draw as is)
-
-// Slow Doors' pieces move without the walls changing: every
-// "slowDoors.edgesChanged" makes the strips worked out before it stale.
-let doorGeneration = 0;
-export function doorsMoved() {
-  doorGeneration++;
-}
 
 function tokenOf(visionSource) {
   const object = visionSource?.object;
@@ -68,7 +63,7 @@ export function sourceInfo(visionSource) {
   // when the sweep didn't record one.
   const eye = sweptEye(los) ?? eyeOf(token);
   const cached = viewByLos.get(los);
-  if (cached && cached.info.eye === eye && cached.doors === doorGeneration
+  if (cached && cached.info.eye === eye && cached.epoch === edgeEpoch()
       && cached.covered === coveredKey(cached.doorIds, visionSource)) return cached.info;
   const o = sourceOrigin(visionSource);
   const bounds = los.getBounds();
@@ -104,7 +99,7 @@ export function sourceInfo(visionSource) {
   const walls = low.map(w => ({ ...w, vantage: vantageFor(o, leanAt, w.a, w.b) }));
   const info = deepFreeze({ o: { x: o.x, y: o.y }, eye, walls, overhead, lean: leanAt, reach: bounds ? farthestCorner(o, bounds) : Infinity });
   const doorIds = [...view.doorIds];
-  viewByLos.set(los, { info, doors: doorGeneration, doorIds, covered: coveredKey(doorIds, visionSource) });
+  viewByLos.set(los, { info, epoch: edgeEpoch(), doorIds, covered: coveredKey(doorIds, visionSource) });
   if (debugOn() && token.controlled) {
     // One line per change: the walls see-under pushed in this line of sight,
     // and the strips worked out for it (only what changed since the last line).
@@ -119,8 +114,8 @@ export function sourceInfo(visionSource) {
 export function sourceInfoCopy(visionSource) {
   const info = sourceInfo(visionSource);
   if (!info) return null;
-  const { doors, doorIds, covered } = viewByLos.get(visionSource.los);
-  return { ...structuredClone(info), doors, doorIds: [...doorIds], covered };
+  const { epoch, doorIds, covered } = viewByLos.get(visionSource.los);
+  return { ...structuredClone(info), doors: epoch, doorIds: [...doorIds], covered };
 }
 
 // The eye's one lean point for a vision source (api.leanPoint with no wall):

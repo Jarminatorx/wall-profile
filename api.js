@@ -10,6 +10,7 @@ import { sourceInfoCopy, eyeLean, tokenHidden, measureStrips } from "./shadow-st
 import { pushFactor } from "./core/geometry.js";
 import { floorAt, levelOfSource } from "./height-model/floor.js";
 import { effectiveWallBounds } from "./height-model/heights.js";
+import { registerEdge, unregisterEdge } from "./height-model/registry.js";
 import { settingOr } from "./settings.js";
 import { vantage, leanShare, leanSettings } from "./lean.js";
 
@@ -59,6 +60,9 @@ export function makeApi() {
     // Range or with Lean off), and its settings { on, inset, range } in scene units.
     leanFade: (visionSource, a, b) => leanShare(visionSource, a, b),
     leanSettings: () => leanSettings(),
+    // Edges another module makes (door pieces, lintels, light copies), by edge id.
+    registerEdge,
+    unregisterEdge,
     // Diagnostics
     sweepEye,
     seeUnder,

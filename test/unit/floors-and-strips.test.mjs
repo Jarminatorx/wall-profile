@@ -9,6 +9,7 @@ const { sweptEye, recordEye, recordPushed } = await import("../../height-model/s
 const g = await import("../../core/geometry.js");
 const { seeUnder } = await import("../../see-under.js");
 const S = await import("../../shadow-strips.js");
+const R = await import("../../height-model/registry.js");
 const { K } = await import("./cutting.mjs");
 const Q = await import("../../quality.js");
 
@@ -251,7 +252,7 @@ describe("0.4: Slow Doors' door pieces throw strips like walls", () => {
     const noBand = Object.assign(wallEdge(null, -50, 200, 50, 200, { id: "slow-doors-W1-x" }), { heightBounds: { bottom: 0, top: 8 } });
     expect(strips(noBand)).toHaveLength(0);
   });
-  // Pieces move every frame: "slowDoors.edgesChanged" makes cached strips stale.
+  // Pieces move every frame: each change of the edge epoch makes cached strips stale.
   it("same line of sight, no door news: cached", () => {
     edges = [leaf()];
     vs = source(10, []); vs.los.level.edges = { getEdges: () => new Set(edges) };
@@ -259,8 +260,8 @@ describe("0.4: Slow Doors' door pieces throw strips like walls", () => {
     edges[0] = Object.assign(wallEdge(null, -50, 300, 50, 300, { id: "slow-doors-W1-leaf0" }), { slowDoorsPieceBounds: { bottom: null, top: 8 } });
     expect(S.sourceInfo(vs)).toBe(before);
   });
-  it("after slowDoors.edgesChanged: worked out again with the leaf where it is now", () => {
-    S.doorsMoved();
+  it("after the edges changed: worked out again with the leaf where it is now", () => {
+    R.edgesChanged();
     const after = S.sourceInfo(vs);
     expect(after).not.toBe(before);
     expect(after.walls[0].a.y).toBe(300);

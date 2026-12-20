@@ -8,7 +8,8 @@ import { registerSettings } from "./settings.js";
 import * as atv from "./compat/tokenvisibility.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import { identifyEdgesWrapper } from "./see-under.js";
-import { refreshVisibilityWrapper, testLOSWrapper, clearSilhouettes, doorsMoved } from "./shadow-strips.js";
+import { refreshVisibilityWrapper, testLOSWrapper, clearSilhouettes } from "./shadow-strips.js";
+import { onEdgesChanged, edgesChanged, clearEdges } from "./height-model/registry.js";
 import { installOverlay, drawOverlay } from "./overlay.js";
 import { createPreviewWrapper, labelPreview, watchChanges } from "./wall-config.js";
 import { installWallScroll } from "./wall-scroll.js";
@@ -56,7 +57,10 @@ Hooks.once("init", () => {
   log(`init complete, see-under ${seeUnder ? "on" : "off"}, strips ${strips ? "on" : "off"}, live wall points ${livePoints ? "on" : "off"}, token hiding ${tokenHiding ? "on" : atv.isActive() ? "left to Alternative Token Visibility" : "off"}`);
 });
 
-Hooks.on("canvasTearDown", () => clearSilhouettes());
+Hooks.on("canvasTearDown", () => {
+  clearSilhouettes();
+  clearEdges();
+});
 
 // Apply Wall Changes Immediately (wall-config.js).
 Hooks.on("renderWallConfig", (app, html) => {
@@ -68,11 +72,9 @@ Hooks.on("refreshWall", wall => {
   try { labelPreview(wall); } catch (err) { errorOnce("wall-label.preview", "the wall window's preview label failed; the preview shows no heights", err); }
 });
 
-// A Slow Doors door moved (once per door per frame while it swings, once
-// when it stops): its piece edges are new, so every viewer's strips are
-// worked out again. refreshVision redraws the vision with them; it is
-// coalesced with the refresh Slow Doors itself asks for that frame.
-slowDoors.onEdgesChanged(() => {
-  doorsMoved();
-  refreshPerception("redraw");
-});
+// A registered edge changed (once per door piece per frame while a door
+// swings): every viewer's strips are worked out again. refreshVision redraws
+// the vision with them; it is coalesced with the refresh the edge's owner asks
+// for that frame. A Slow Doors that registers nothing reports its moves by hook.
+onEdgesChanged(() => refreshPerception("redraw"));
+slowDoors.onEdgesChanged(edgesChanged);
