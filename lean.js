@@ -14,7 +14,7 @@
 import { settingOr, DEFAULT_RANGE } from "./settings.js";
 import { segmentDistance } from "./core/geometry.js";
 import { leanFade, leanToward } from "./core/lean.js";
-import { sourceOrigin } from "./model/sweeps.js";
+import { sourceOrigin } from "./height-model/sweeps.js";
 
 // Lean Range (world, scene units): the lean fades out with the distance to
 // the wall, full at the wall, none at this distance (smoothly at both ends).

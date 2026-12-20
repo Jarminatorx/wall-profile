@@ -3,13 +3,13 @@
 
 import { setBypass } from "./const.js";
 import { wallBoundsUpdate, tokenHeightUpdate, heightsOn } from "./height-flags.js";
-import { eye, sourceBounds } from "./model/eye.js";
-import { spanOf } from "./model/sweeps.js";
+import { eye, sourceBounds } from "./height-model/eye.js";
+import { spanOf } from "./height-model/sweeps.js";
 import { sweepEye, seeUnder } from "./see-under.js";
 import { sourceInfoCopy, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
 import { pushFactor } from "./core/geometry.js";
-import { floorAt, levelOfSource } from "./model/floor.js";
-import { effectiveWallBounds } from "./model/heights.js";
+import { floorAt, levelOfSource } from "./height-model/floor.js";
+import { effectiveWallBounds } from "./height-model/heights.js";
 import { settingOr } from "./settings.js";
 import { vantage, leanShare, leanSettings } from "./lean.js";
 

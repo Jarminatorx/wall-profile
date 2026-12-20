@@ -1,4 +1,4 @@
-// model/heights.js — the wall bounds sight, movement and light sweeps test against.
+// height-model/heights.js — the wall bounds sight, movement and light sweeps test against.
 
 import { wallBounds } from "../height-flags.js";
 import { settingOr } from "../settings.js";

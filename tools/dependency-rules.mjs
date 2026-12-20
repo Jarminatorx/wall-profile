@@ -4,16 +4,16 @@ import { fileURLToPath } from "node:url";
 import { parse } from "acorn";
 import { analyze } from "eslint-scope";
 
-const LAYERS = ["core", "host", "compat", "model", "vision", "ui", "root"];
+const LAYERS = ["core", "foundry-host", "compat", "height-model", "vision", "ui", "root"];
 const ROOT_FILES = new Set(["wall-profile.js", "api.js"]);
 
 // The one file each of rules 4, 5 and 6 exempts.
-const SOLE_HOME = { compat: "model/edges.js", rawFlags: "height-flags.js", wraps: "compat/lib-wrapper.js" };
+const SOLE_HOME = { compat: "height-model/edges.js", rawFlags: "height-flags.js", wraps: "compat/lib-wrapper.js" };
 
 export const RULES = {
   layers: "1. A file imports only from its own layer or a lower one.",
   parts: "2. vision/ parts never import each other.",
-  coreGlobals: "3. core/ references no host global.",
+  coreGlobals: "3. core/ references no Foundry global.",
   compat: `4. compat/ is imported only by ${SOLE_HOME.compat}.`,
   rawFlags: `5. Raw flags[MODULE_ID] access appears only in ${SOLE_HOME.rawFlags}.`,
   wraps: `6. libWrapper and direct prototype assignment appear only in ${SOLE_HOME.wraps}.`,
@@ -22,11 +22,11 @@ export const RULES = {
 
 // The layer the architecture review gives each file that still sits outside the layer directories. An entry leaves when its file moves.
 export const PLANNED = {
-  "compat/lib-wrapper.js": "host",
-  "const.js": "host",
-  "height-flags.js": "host",
-  "settings.js": "host",
-  "lean.js": "model",
+  "compat/lib-wrapper.js": "foundry-host",
+  "const.js": "foundry-host",
+  "height-flags.js": "foundry-host",
+  "settings.js": "foundry-host",
+  "lean.js": "height-model",
   "quality.js": "vision",
   "see-under.js": "vision",
   "shadow-strips.js": "vision",

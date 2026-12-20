@@ -6,14 +6,15 @@ Written 2026-12-20 against `c9c24ff`. Finding ids refer to `docs/audits/2026-12-
 - Wall Profile goes first. Penumbra pauses before its step 3 (`host/heights.js`) until phase 2 here ships.
 - The new contract is additive. Old edge markers keep working until phase 5.
 - Penumbra's steps 0 to 2 (layers, `core/` moves, flags) may continue; they touch no heights.
+- Layer names (2026-12-20): the review's `model/` is `height-model/` here and its `host/` is `foundry-host/`. `vision/`, `ui/` and `core/` keep their names. `compat/` goes in phase 5, once clients register through the API.
 
 ## Phase 1: Wall Profile internals (no behaviour or API change)
 - Record the Code Health baseline; add the import-rule test with today's breaches.
 - Move pure code into `core/`: strip geometry, cutting, lean math. Merge geometry duplicates (M4, m4, m5).
-- Extract `model/` from `sight-wrappers.js` and `floor.js`: eye, heights, sweeps, viewer (M3, m3).
+- Extract `height-model/` from `sight-wrappers.js` and `floor.js`: eye, heights, sweeps, viewer (M3, m3).
 - Two renames only (m2): `isEnabled` becomes `sightEffectsOn()`; `w.v` becomes `w.vantage`. Every other name stays, including `wallBounds`, `effectiveWallBounds`, `heightsOn`, `eyeHeight`, `seg` and `sourceInfo`.
 - One sweep record and an immutable per-viewer model replace `wpEye`, `wpPushed`, `w.v`, `info.quads` (M5).
-- `model/edges.js` answers "the bounds of this edge for this viewer" (M6).
+- `height-model/edges.js` answers "the bounds of this edge for this viewer" (M6).
 
 ## Phase 2: Contract additions in Wall Profile (release 0.8.0)
 - Edge-bounds contract: producers register the bounds of an edge, "I see under this wall", "I shadow this door for this source" (M1).
@@ -39,7 +40,7 @@ Written 2026-12-20 against `c9c24ff`. Finding ids refer to `docs/audits/2026-12-
 
 ## Phase 6: Wall Profile cleanup (any time after phase 1)
 - Complete the stubs from the `SETTINGS` table; check the Foundry surface at `init`; delete guards and `settingOr` (M7, m8).
-- `host/` services: one edge epoch, one teardown registry, part declarations in the entry file (m6, m7, m9).
+- `foundry-host/` services: one edge epoch, one teardown registry, part declarations in the entry file (m6, m7, m9).
 
 ## Gates
 - Each phase leaves every module releasable with its tests passing.

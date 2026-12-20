@@ -16,8 +16,8 @@ import { errorOnce } from "./const.js";
 import { settingOr } from "./settings.js";
 import { sourceInfo } from "./shadow-strips.js";
 import { stripQuads } from "./core/strips.js";
-import { eye } from "./model/eye.js";
-import { pushedEdges } from "./model/sweeps.js";
+import { eye } from "./height-model/eye.js";
+import { pushedEdges } from "./height-model/sweeps.js";
 
 const COLORS = { strip: 0xff9a2e, pushed: 0x31d8ff };
 let gfx = null;

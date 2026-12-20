@@ -1,4 +1,4 @@
-// model/floor.js — the ground height on the far side of a wall (elevation units).
+// height-model/floor.js — the ground height on the far side of a wall (elevation units).
 //
 // The base elevation of the scene level the sight is in (V14 Levels:
 // level.elevation.base, the same value Foundry uses for a point with no

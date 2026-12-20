@@ -1,4 +1,4 @@
-// model/eye.js — a token's eye, and the heights a source's sweep starts and ends at.
+// height-model/eye.js — a token's eye, and the heights a source's sweep starts and ends at.
 
 import { moduleActive } from "../const.js";
 import { settingOr } from "../settings.js";

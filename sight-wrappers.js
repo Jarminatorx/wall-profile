@@ -7,11 +7,11 @@ import { errorOnce } from "./const.js";
 import { wrap } from "./compat/lib-wrapper.js";
 import { wallBounds, heightsOn, heightsChanged } from "./height-flags.js";
 import { drawLabel } from "./wall-label.js";
-import { eye } from "./model/eye.js";
-import { effectiveWallBounds } from "./model/heights.js";
-import { levelOfSweep } from "./model/floor.js";
-import { spanOf, setSpan, sweepSpan, sweepObject } from "./model/sweeps.js";
-import { currentTokenElevation, resetViewer, updateViewer } from "./model/viewer.js";
+import { eye } from "./height-model/eye.js";
+import { effectiveWallBounds } from "./height-model/heights.js";
+import { levelOfSweep } from "./height-model/floor.js";
+import { spanOf, setSpan, sweepSpan, sweepObject } from "./height-model/sweeps.js";
+import { currentTokenElevation, resetViewer, updateViewer } from "./height-model/viewer.js";
 
 let installed = false;
 

@@ -13,40 +13,40 @@ describe("the runtime files and the dependency rules of the architecture review"
 
 describe("the rule checker", () => {
   const clean = { layers: [], parts: [], coreGlobals: [], compat: [], rawFlags: {}, wraps: {}, cycles: [] };
-  const breaches = sources => findBreaches({ "core/maths.js": "", "host/log.js": "", "model/eye.js": "", ...sources });
+  const breaches = sources => findBreaches({ "core/maths.js": "", "foundry-host/log.js": "", "height-model/eye.js": "", ...sources });
 
   it("accepts imports that run downward", () => {
     expect(breaches({
       "wall-profile.js": 'import "./api.js"; import "./ui/sheet.js"; import "./vision/strips.js";',
-      "api.js": 'import "./model/eye.js";',
-      "ui/sheet.js": 'import "../vision/strips.js"; import "../model/eye.js";',
-      "vision/strips.js": 'import "../model/edges.js"; export * from "../core/maths.js"; import "clipper-lib";',
-      "model/edges.js": 'import "./eye.js"; import "../compat/doors.js"; const load = () => import("../host/log.js");',
-      "compat/doors.js": 'import "../host/log.js";'
+      "api.js": 'import "./height-model/eye.js";',
+      "ui/sheet.js": 'import "../vision/strips.js"; import "../height-model/eye.js";',
+      "vision/strips.js": 'import "../height-model/edges.js"; export * from "../core/maths.js"; import "clipper-lib";',
+      "height-model/edges.js": 'import "./eye.js"; import "../compat/doors.js"; const load = () => import("../foundry-host/log.js");',
+      "compat/doors.js": 'import "../foundry-host/log.js";'
     })).toEqual(clean);
   });
 
   it("rule 1: an import from a higher layer", () => {
-    expect(breaches({ "host/gpu.js": 'import "../model/eye.js";' }).layers).toEqual(["host/gpu.js -> model/eye.js (host -> model)"]);
+    expect(breaches({ "foundry-host/gpu.js": 'import "../height-model/eye.js";' }).layers).toEqual(["foundry-host/gpu.js -> height-model/eye.js (foundry-host -> height-model)"]);
   });
 
   it("rule 2: a vision part imports a vision part", () => {
     expect(breaches({
-      "vision/strips.js": 'import "./see-under.js"; import "../model/eye.js";',
+      "vision/strips.js": 'import "./see-under.js"; import "../height-model/eye.js";',
       "vision/see-under.js": ""
     }).parts).toEqual(["vision/strips.js -> vision/see-under.js"]);
   });
 
-  it("rule 3: a host global in core/, and none where a local binding carries the name", () => {
+  it("rule 3: a Foundry global in core/, and none where a local binding carries the name", () => {
     expect(breaches({
       "core/cut.js": "export const cut = (canvas, n) => canvas.width + Math.max(n, PIXI.VERSION) + game.x + globalThis.y; setTimeout(cut, 1);"
     }).coreGlobals).toEqual(["core/cut.js uses PIXI", "core/cut.js uses game", "core/cut.js uses globalThis"]);
   });
 
-  it("rule 4: compat/ imported by any file but model/edges.js", () => {
+  it("rule 4: compat/ imported by any file but height-model/edges.js", () => {
     expect(breaches({
       "compat/doors.js": "",
-      "model/edges.js": 'import "../compat/doors.js";',
+      "height-model/edges.js": 'import "../compat/doors.js";',
       "vision/strips.js": 'import "../compat/doors.js";'
     }).compat).toEqual(["vision/strips.js -> compat/doors.js"]);
   });
@@ -73,16 +73,16 @@ describe("the rule checker", () => {
 
   it("rule 7: a cycle, however long", () => {
     expect(breaches({
-      "host/a.js": 'import "./b.js";',
-      "host/b.js": 'import "./c.js";',
-      "host/c.js": 'import "./a.js"; import "./d.js";',
-      "host/d.js": ""
-    }).cycles).toEqual(["host/a.js <-> host/b.js <-> host/c.js"]);
+      "foundry-host/a.js": 'import "./b.js";',
+      "foundry-host/b.js": 'import "./c.js";',
+      "foundry-host/c.js": 'import "./a.js"; import "./d.js";',
+      "foundry-host/d.js": ""
+    }).cycles).toEqual(["foundry-host/a.js <-> foundry-host/b.js <-> foundry-host/c.js"]);
   });
 
   it("refuses a file with no layer and an import of no file", () => {
     expect(() => breaches({ "stray.js": "" })).toThrow(/no layer/);
-    expect(() => breaches({ "host/a.js": 'import "./gone.js";' })).toThrow(/no runtime file/);
+    expect(() => breaches({ "foundry-host/a.js": 'import "./gone.js";' })).toThrow(/no runtime file/);
   });
 
   it("growth reports new entries and larger counts only", () => {

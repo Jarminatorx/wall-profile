@@ -1,4 +1,4 @@
-// model/edges.js — the bounds of an edge for a viewer, and whose edge it is.
+// height-model/edges.js — the bounds of an edge for a viewer, and whose edge it is.
 // The only file that asks the other modules' adapters in compat/.
 
 import * as slowDoors from "../compat/slow-doors.js";

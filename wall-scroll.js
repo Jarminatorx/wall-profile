@@ -22,7 +22,7 @@ import { MODULE_ID, log } from "./const.js";
 import { settingOr } from "./settings.js";
 import { wallBounds, wallBoundsUpdate } from "./height-flags.js";
 import { findLabel, labelText } from "./wall-label.js";
-import { floorAt } from "./model/floor.js";
+import { floorAt } from "./height-model/floor.js";
 import { EPS } from "./core/geometry.js";
 
 export const STEP = 1;

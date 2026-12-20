@@ -1,4 +1,4 @@
-// model/sweeps.js — what is known of each sweep polygon.
+// height-model/sweeps.js — what is known of each sweep polygon.
 
 import { settingOr } from "../settings.js";
 import { advancedLighting } from "../height-flags.js";

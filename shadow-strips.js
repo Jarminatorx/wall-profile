@@ -24,10 +24,10 @@
 
 import { sightEffectsOn, log, debugOn, traceChanges, errorOnce } from "./const.js";
 import { heightsOn } from "./height-flags.js";
-import { eye as eyeOf, isToken } from "./model/eye.js";
-import { floorAt, levelOfSource } from "./model/floor.js";
-import { sourceOrigin, sweptEye, pushedEdges } from "./model/sweeps.js";
-import { edgeBounds, coveredKey } from "./model/edges.js";
+import { eye as eyeOf, isToken } from "./height-model/eye.js";
+import { floorAt, levelOfSource } from "./height-model/floor.js";
+import { sourceOrigin, sweptEye, pushedEdges } from "./height-model/sweeps.js";
+import { edgeBounds, coveredKey } from "./height-model/edges.js";
 import { leanOf } from "./lean.js";
 import { revealTexture } from "./token-reveal.js";
 import { quality, simplify, QUALITY } from "./quality.js";

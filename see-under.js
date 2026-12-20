@@ -8,7 +8,7 @@
 // This changes Foundry's real line of sight (and so what tokens are seen).
 // Slow Doors 1.44.10 does this for the wall above an open doorway; this is
 // the general version. Walls Slow Doors reports it manages
-// (model/edges.js ownerSeesUnder) are left to it.
+// (height-model/edges.js ownerSeesUnder) are left to it.
 //
 // Hook: a libWrapper WRAPPER on ClockwiseSweepPolygon#_identifyEdges (V14
 // 14.367: called by #_compute and #_testCollision; it fills this.edges with
@@ -26,11 +26,11 @@
 // never touched.
 
 import { sightEffectsOn, errorOnce } from "./const.js";
-import { spanOf, sweepObject, recordEye, recordPushed, forgetPushed } from "./model/sweeps.js";
-import { isToken } from "./model/eye.js";
-import { isPlainWall, ownerSeesUnder } from "./model/edges.js";
+import { spanOf, sweepObject, recordEye, recordPushed, forgetPushed } from "./height-model/sweeps.js";
+import { isToken } from "./height-model/eye.js";
+import { isPlainWall, ownerSeesUnder } from "./height-model/edges.js";
 import { wallBounds, heightsOn } from "./height-flags.js";
-import { floorAt, levelOfSweep } from "./model/floor.js";
+import { floorAt, levelOfSweep } from "./height-model/floor.js";
 import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "./core/geometry.js";
 
 // The viewer's eye for this sweep, or null when this sweep isn't a token's

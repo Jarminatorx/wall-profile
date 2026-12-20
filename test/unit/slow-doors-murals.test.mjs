@@ -6,7 +6,7 @@ import { Token, wallEdge, mods } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const S = await import("../../shadow-strips.js");
 const SD = await import("../../compat/slow-doors.js");
-const { floorAt, levelOfSource } = await import("../../model/floor.js");
+const { floorAt, levelOfSource } = await import("../../height-model/floor.js");
 
 const DOOR = "AbCdEfGhIjKlMnOp";
 const o = { x: 0, y: 0 };

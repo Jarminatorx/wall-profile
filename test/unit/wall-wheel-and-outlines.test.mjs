@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { settings } from "./stubs.mjs";
 const hooks = {}; globalThis.Hooks ??= { on: (n, f) => (hooks[n] ??= []).push(f) };
 const WS = await import("../../wall-scroll.js");
-const { recordPushed } = await import("../../model/sweeps.js");
+const { recordPushed } = await import("../../height-model/sweeps.js");
 const { stepBounds } = WS;
 
 describe("stepping", () => {
