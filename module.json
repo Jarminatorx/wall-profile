@@ -2,7 +2,7 @@
   "id": "wall-profile",
   "title": "Wall Profile",
   "description": "Wall and token heights for Foundry V14, with vision that respects them the way real walls do: a token sees the floor beyond under a raised wall, and the floor just behind a wall lower than its eye is hidden.",
-  "version": "0.7.0",
+  "version": "0.9.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
