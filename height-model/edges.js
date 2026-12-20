@@ -4,7 +4,7 @@
 import * as slowDoors from "../compat/slow-doors.js";
 import * as penumbra from "../compat/penumbra.js";
 import * as murals from "../compat/murals.js";
-import { effectiveWallBounds } from "./heights.js";
+import { effectiveWallBounds, sweepBounds, FULL_HEIGHT } from "./heights.js";
 import { registeredEdge } from "./registry.js";
 import { seesUnder, shadowsDoor, countsForLean } from "./providers.js";
 
@@ -79,6 +79,15 @@ export function coveredKey(doorIds, visionSource) {
   let key = "";
   for (const id of doorIds ?? []) if (doorShadowed(id, visionSource)) key += `${id};`;
   return key;
+}
+
+// api.edgeBounds: { bottom, top } of any edge, for a sweep on `level`. A
+// registered edge has its own; one that still carries a marker has the
+// marker's; a wall's edge has the wall's as sweeps use them; any other is full height.
+export function boundsOf(edge, level) {
+  const own = registeredEdge(edge.id) ?? slowDoors.pieceBounds(edge) ?? penumbra.markedBounds(edge);
+  if (own) return { bottom: own.bottom, top: own.top };
+  return edge.object ? sweepBounds(edge.object, level) : FULL_HEIGHT;
 }
 
 const point = p => ({ x: p.x, y: p.y });

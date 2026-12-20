@@ -9,7 +9,8 @@ import { sweepEye, seeUnder } from "./see-under.js";
 import { sourceInfoCopy, eyeLean, tokenHidden, measureStrips } from "./shadow-strips.js";
 import { pushFactor } from "./core/geometry.js";
 import { floorAt, levelOfSource } from "./height-model/floor.js";
-import { effectiveWallBounds } from "./height-model/heights.js";
+import { effectiveWallBounds, blocks } from "./height-model/heights.js";
+import { boundsOf } from "./height-model/edges.js";
 import { registerEdge, unregisterEdge } from "./height-model/registry.js";
 import { registerProvider } from "./height-model/providers.js";
 import { settingOr } from "./settings.js";
@@ -41,6 +42,12 @@ export function makeApi() {
     // Default Wall Height from; the viewed level without it.
     getWallBounds: (wall, context) => effectiveWallBounds(wall, levelIn(context)),
     defaultWallHeight: () => settingOr("defaultWallHeight"),
+    // { bottom, top } of any edge as sweeps use them: a registered edge's own,
+    // else its wall's (full height with the scene's Advanced Vision off), else
+    // full height. context as for getWallBounds.
+    edgeBounds: (edge, context) => boundsOf(edge, levelIn(context)),
+    // Whether an edge with these bounds stops a sweep with this span { b, t }.
+    blocks,
     wallBoundsUpdate,
     setWallBounds,
     eye: token => eye(token),

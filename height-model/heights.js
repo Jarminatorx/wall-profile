@@ -1,6 +1,6 @@
 // height-model/heights.js — the wall bounds sight, movement and light sweeps test against.
 
-import { wallBounds } from "../height-flags.js";
+import { wallBounds, heightsOn } from "../height-flags.js";
 import { settingOr } from "../settings.js";
 import { floorAt } from "./floor.js";
 
@@ -13,4 +13,17 @@ export function effectiveWallBounds(wall, level) {
   if (Number.isFinite(bounds.top) || height <= 0) return bounds;
   const base = Number.isFinite(bounds.bottom) ? bounds.bottom : floorAt(level);
   return { bottom: bounds.bottom, top: base + height };
+}
+
+export const FULL_HEIGHT = Object.freeze({ bottom: -Infinity, top: Infinity });
+
+// The bounds a sweep tests a wall against in a scene (the viewed one by
+// default): full height where its Advanced Vision is off.
+export function sweepBounds(wall, level, scene) {
+  return heightsOn(scene) ? effectiveWallBounds(wall, level) : FULL_HEIGHT;
+}
+
+// Whether an edge with these bounds stops a sweep with this span { b, t }: the span lies within them.
+export function blocks(span, bounds) {
+  return span.b >= bounds.bottom && span.t <= bounds.top;
 }
