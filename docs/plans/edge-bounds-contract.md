@@ -30,7 +30,7 @@ Read at Wall Profile `a1a2654`, Penumbra 0.55.0 (`main`, clean) and Slow Doors 1
 
 ## Carried over from phase 1
 - Branch `restructure-phase-1` holds phase 1 (seven commits, unmerged, unpushed, 472 tests passing). Step 1 branches from it.
-- Layer names: `core/`, `foundry-host/`, `height-model/`, `vision/`, `ui/`. Only `core/` and `height-model/` exist as directories.
+- Layer names: `core/`, `host/`, `height-model/`, `vision/`, `ui/`. Only `core/` and `height-model/` exist as directories. All of them move under `scripts/` (shared layout, `wall-profile-restructuring.md`, Decisions).
 - Naming rules still hold: no "band" in a new public name, say "bounds"; propose any rename before making it.
 - The perception refresh still sits in `sight-wrappers.js`.
 - `api.sourceInfo` returns a copy that still carries the cache keys `doors`, `doorIds`, `covered`; they go when diagnostics move under `api.debug`.
