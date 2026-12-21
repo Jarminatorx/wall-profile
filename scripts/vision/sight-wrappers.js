@@ -10,7 +10,7 @@ import { drawLabel } from "../ui/wall-label.js";
 import { eye } from "../height-model/eye.js";
 import { sweepBounds, blocks } from "../height-model/heights.js";
 import { levelOfSweep } from "../height-model/floor.js";
-import { recordedSpan, recordSpan, objectSpan, sweepObject } from "../height-model/sweeps.js";
+import { followsViewer, recordedSpan, recordSpan, objectSpan, sweepObject } from "../height-model/sweeps.js";
 import { currentTokenElevation, resetViewer, updateViewer } from "../height-model/viewer.js";
 
 function withinRange(value, bottom, top) {
@@ -32,29 +32,43 @@ function refreshDarknessRegions() {
 }
 
 let lightTimer = null;
-function reinitializeLightsSoon() {
+const lightsDue = new Set();
+// Selecting another token releases the first: the wait makes one rebuild of the two changes.
+function rebuildLightsSoon(placeables) {
+  for (const p of placeables) lightsDue.add(p);
   clearTimeout(lightTimer);
   lightTimer = setTimeout(() => {
+    const due = [...lightsDue];
+    lightsDue.clear();
     lightTimer = null;
     if (!canvas.ready) return;
-    for (const p of [...canvas.lighting.placeables, ...canvas.tokens.placeables]) {
+    for (const p of due) {
+      if (p.destroyed) continue;
       try { p.initializeLightSource(); } catch (err) { errorOnce("sight.lightSource", "a light source failed to initialise after a height change; it keeps its old shape", err); }
     }
     refreshDarknessRegions();
   }, 16);
 }
 
+const lightsFor = {
+  viewer: () => canvas.lighting.placeables.filter(light => followsViewer(light.document)),
+  all: () => [...canvas.lighting.placeables, ...canvas.tokens.placeables]
+};
+
 // What a change needs redrawn:
 //   "redraw":  the vision mask (strips are cut as it is drawn)
 //   "sight":   every vision source swept again, then redrawn
 //   "sources": every light, sound and vision source worked out again
-//   "all":     the same, and every light's and token's light source rebuilt
+//   "viewer":  every sound and vision source, and the lights that follow the controlled token's eye
+//   "all":     every sound and vision source, and every light's and token's light source built from fresh data
 export function refreshPerception(level) {
   if (!canvas.ready) return;
   if (level === "redraw") return canvas.perception.update({ refreshVision: true });
   if (level === "sight") return canvas.perception.update({ initializeVision: true, refreshVision: true });
+  const rebuilt = lightsFor[level];
   canvas.perception.update({
-    initializeLightSources: true,
+    // rebuildLightsSoon builds these levels' lights; with this flag Foundry would build every light as well.
+    ...(!rebuilt && { initializeLightSources: true }),
     initializeSounds: true,
     initializeVision: true,
     refreshLighting: true,
@@ -62,13 +76,15 @@ export function refreshPerception(level) {
     refreshOcclusion: true,
     refreshVision: true
   });
-  if (level === "all") reinitializeLightsSoon();
+  if (rebuilt) rebuildLightsSoon(rebuilt());
 }
 
 export function updateCurrentTokenElevation() {
-  if (!canvas.ready || !updateViewer()) return;
+  if (!canvas.ready) return;
+  const change = updateViewer();
+  if (!change) return;
   refreshDarknessRegions();
-  refreshPerception("all");
+  refreshPerception(change);
 }
 
 export function testEdgeInclusion(wrapped, edge, ...rest) {
@@ -94,12 +110,15 @@ export function sourceDataAtEye(wrapped, ...args) {
 }
 
 // A token update that moves its eye (a Token Height or Z size change) redraws
-// what every source sees.
+// what every source sees. Of the lights, only the token's own sits at that eye.
 const lastEye = new WeakMap();
 export function tokenOnUpdate(wrapped, ...args) {
   const result = wrapped(...args);
   const e = eye(this);
-  if (lastEye.has(this) && lastEye.get(this) !== e) refreshPerception("all");
+  if (lastEye.has(this) && lastEye.get(this) !== e) {
+    refreshPerception("viewer");
+    rebuildLightsSoon([this]);
+  }
   lastEye.set(this, e);
   return result;
 }

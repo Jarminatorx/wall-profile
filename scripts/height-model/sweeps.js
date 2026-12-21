@@ -63,6 +63,12 @@ function isInstance(object, cls) {
   return typeof cls === "function" && object instanceof cls;
 }
 
+// Whether a light's or sound's sweep runs at the controlled token's eye: Advanced
+// Lighting is off for the world and for the document.
+export function followsViewer(doc) {
+  return !setting("advancedLighting") && !advancedLighting(doc);
+}
+
 // The height span a sweep tests walls against: a token's eye (its feet to
 // its eye when it moves), a light's or sound's own range, or the controlled
 // token's eye for a light with Advanced Lighting off.
@@ -75,7 +81,7 @@ export function objectSpan(object, type) {
   if (isInstance(object, P.AmbientLight) || isInstance(object, P.AmbientSound)) {
     const doc = object.document ?? {};
     const viewer = currentTokenElevation();
-    if (setting("advancedLighting") || advancedLighting(doc) || viewer === null) {
+    if (!followsViewer(doc) || viewer === null) {
       const { bottom, top } = sourceBounds(doc);
       return { b: bottom, t: top };
     }

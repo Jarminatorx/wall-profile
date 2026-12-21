@@ -108,7 +108,7 @@ describe("doors", () => {
   it("a door with no top: hidden from an eye above the default", () => {
     const viewer = new Token(12, 0);
     viewer.document.sight = { enabled: true };
-    canvas.tokens = { controlled: [viewer] };
+    canvas.tokens = { controlled: [viewer], placeables: [] };
     try {
       H.updateCurrentTokenElevation();
       expect(H.doorVisible.call({ wall: { document: wall("d", 0, null).document, doorMeshes: [] } }, yes)).toBe(false);

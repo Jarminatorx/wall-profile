@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Selecting a token no longer rebuilds every light.** A change of the controlled token's eye rebuilt each light twice. It now rebuilds, once, only the lights that follow that eye: those with Advanced Lighting off for the world and for themselves. A token whose own height changes rebuilds its own light. The scene's Advanced Vision switch and the world settings still rebuild every light, once.
+
 ## 0.9.0
 - **Source under `scripts/`.** Every runtime file sits under `scripts/` in the layout Slow Doors and Penumbra share: `core/`, `host/`, `height-model/`, `vision/`, `ui/`, with `wall-profile.js` and `api.js` at the top. `compat/` holds `murals.js` alone until Wall Murals registers as a provider. `client/wall-profile-adapter.js` stays where it is. No behaviour or API change.
 - **Edge markers are no longer read.** An edge's bounds and role come from the registry alone: `edge.slowDoorsPieceBounds`, `edge.heightBounds`, the `slow-doors-` id prefix, the `slowDoors.edgesChanged` hook and Slow Doors' `api.managesWall` are ignored. Slow Doors and Penumbra need the releases that register edges and read them through the API; with an older Slow Doors its door pieces count as plain walls.

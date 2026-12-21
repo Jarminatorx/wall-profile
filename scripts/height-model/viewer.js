@@ -16,16 +16,17 @@ export function resetViewer() {
   lastHeightsOn = null;
 }
 
-// Reads the controlled token's eye and the scene's switch. Returns whether
-// what the canvas shows for them changed.
+// Reads the controlled token's eye and the scene's switch. Returns what that
+// changes: "all" for the switch, "viewer" for the eye alone, null for neither.
 export function updateViewer() {
   const controlled = canvas.tokens.controlled;
   const token = controlled.find(t => t.document.sight.enabled) ?? controlled[0] ?? null;
-  if (!token && !game.user.isGM) return false;
+  if (!token && !game.user.isGM) return null;
   const elevation = token ? eye(token) : null;
   const on = heightsOn();
-  const changed = (elevation !== currentElevation && on) || on !== lastHeightsOn;
+  const switched = on !== lastHeightsOn, moved = on && elevation !== currentElevation;
   currentElevation = elevation;
   lastHeightsOn = on;
-  return changed;
+  if (switched) return "all";
+  return moved ? "viewer" : null;
 }
