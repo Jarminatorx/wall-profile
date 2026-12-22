@@ -1,24 +1,39 @@
-name: Release
+name: Release Pipeline
+run-name: Release ${{ github.ref_name }}
 
 on:
   push:
     tags:
-      - "v*"
+      - "[0-9]+.[0-9]+.[0-9]+"
 
 permissions:
   contents: write
 
 jobs:
   release:
+    name: Test, build and publish
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+
+      # Foundry compares module.json's version, so a tag that disagrees with it is a forgotten bump.
+      - name: Check the tag against the version in the files
+        run: |
+          for file in module.json package.json; do
+            version=$(jq -r '.version // empty' "$file")
+            if [ "$file" = package.json ] && [ -z "$version" ]; then continue; fi
+            if [ "$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error file=$file::$file has version '$version' and the tag is '$GITHUB_REF_NAME'"
+              exit 1
+            fi
+          done
 
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
 
+      # npm fetches github: dependencies over SSH and the runner has no key; the repos are public, so https works.
       - name: Fetch git dependencies over https
         run: |
           for from in "ssh://git@github.com/" "git@github.com:"; do
@@ -28,24 +43,27 @@ jobs:
       - run: npm ci
       - run: npm test
 
-      - name: Extract version from tag
-        id: version
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-
-      # The download URL names this tag, so each release's manifest installs its own zip.
-      - name: Stamp version and download in module.json
+      # The URLs name the repository that ran the release, so a fork's manifest installs and updates from the fork.
+      - name: Stamp URLs in module.json
         run: |
-          jq --arg v "${{ steps.version.outputs.version }}" --arg tag "$GITHUB_REF_NAME" \
-            '.version = $v | .download = "https://github.com/rune-goblin/wall-profile/releases/download/\($tag)/wall-profile.zip"' \
-            module.json > module.tmp && mv module.tmp module.json
+          jq --arg v "$GITHUB_REF_NAME" --arg repo "https://github.com/$GITHUB_REPOSITORY" \
+            '.manifest = "\($repo)/releases/latest/download/module.json"
+              | .download = "\($repo)/releases/download/\($v)/wall-profile.zip"' \
+            module.json > module.tmp
+          mv module.tmp module.json
 
       - name: Build zip
         run: zip -r wall-profile.zip module.json LICENSE README.md CHANGELOG.md lang scripts client
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          files: |
-            wall-profile.zip
-            module.json
-          generate_release_notes: true
+      - name: Release notes from the changelog
+        run: |
+          section() { awk -v h="## $1" '$0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md; }
+          section "$GITHUB_REF_NAME" > notes.md
+          [ -s notes.md ] || section Unreleased > notes.md
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" wall-profile.zip module.json \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
