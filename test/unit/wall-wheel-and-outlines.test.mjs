@@ -1,7 +1,7 @@
 // 0.5.0: wall heights from the canvas wheel; outlines for every token.
 import { describe, it, expect, beforeAll } from "vitest";
 import { settings, drawnCanvas } from "./stubs.mjs";
-const hooks = {}; globalThis.Hooks ??= { on: (n, f) => (hooks[n] ??= []).push(f) };
+const hooks = {}; globalThis.Hooks = { on: (n, f) => (hooks[n] ??= []).push(f), callAll() {} };
 const WS = await import("../../scripts/ui/wall-scroll.js");
 const { recordPushed } = await import("../../scripts/height-model/sweeps.js");
 const { stepBounds } = WS;

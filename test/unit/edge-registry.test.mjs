@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { createRequire } from "node:module";
 import { Token, wall, wallEdge } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
@@ -69,6 +69,20 @@ describe("the edge epoch", () => {
     R.registerEdge("a", { top: 8, role: "piece" });
     R.edgesChanged();
     expect(told).toBe(2);
+  });
+  it("fires wallProfile.edgesChanged once a tick, however many edges changed", async () => {
+    await Promise.resolve();
+    const callAll = vi.spyOn(Hooks, "callAll");
+    R.registerEdge("a", { top: 8, role: "piece" });
+    R.registerEdge("b", { top: 8, role: "light" });
+    R.edgesChanged();
+    expect(callAll).not.toHaveBeenCalled();
+    await Promise.resolve();
+    expect(callAll.mock.calls).toEqual([["wallProfile.edgesChanged"]]);
+    R.unregisterEdge("a");
+    await Promise.resolve();
+    expect(callAll).toHaveBeenCalledTimes(2);
+    callAll.mockRestore();
   });
 });
 

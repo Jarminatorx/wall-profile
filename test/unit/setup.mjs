@@ -1,5 +1,7 @@
 import { expect } from "vitest";
 
+globalThis.Hooks = { on() {}, once() {}, callAll() {} };
+
 // Relative tolerance, as the old near(): |a - b| <= eps * max(1, |b|).
 expect.extend({
   toBeNear(received, expected, eps = 1e-6) {

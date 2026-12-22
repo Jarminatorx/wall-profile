@@ -5,10 +5,13 @@
 - **A raised or lowered token's new height counts as soon as it arrives.** Doors and the lights that follow the controlled token's eye kept its old height until the next change, because the eye was read as the slide began.
 
 ## 0.9.0
-- **Source under `scripts/`.** Every runtime file sits under `scripts/` in the layout Slow Doors and Penumbra share: `core/`, `host/`, `height-model/`, `vision/`, `ui/`, with `wall-profile.js` and `api.js` at the top. `compat/` holds `murals.js` alone until Wall Murals registers as a provider. `client/wall-profile-adapter.js` stays where it is. No behaviour or API change.
+- **Source under `scripts/`.** Every runtime file sits under `scripts/` in the layout Slow Doors and Penumbra share: `core/`, `host/`, `height-model/`, `vision/`, `ui/`, with `wall-profile.js` and `api.js` at the top. `compat/` holds `murals.js` alone until Wall Murals registers as a provider. No behaviour change.
 - **Edge markers are no longer read.** An edge's bounds and role come from the registry alone: `edge.slowDoorsPieceBounds`, `edge.heightBounds`, the `slow-doors-` id prefix, the `slowDoors.edgesChanged` hook and Slow Doors' `api.managesWall` are ignored. Slow Doors and Penumbra need the releases that register edges and read them through the API; with an older Slow Doors its door pieces count as plain walls.
 - Apply Wall Changes Immediately asks registered providers whether one saves wall changes itself and which fields are its own; it no longer reads Slow Doors' setting or CSS classes.
 - `compat/slow-doors.js` and `compat/penumbra.js` are gone. Wall Murals is still asked through `compat/murals.js`.
+- **Edge changes are announced.** The `wallProfile.edgesChanged` hook fires once a tick after a registered edge is added, moved or removed. `api.edgesChanged()` is for a module that changes an edge in place. Penumbra listens to it, and Slow Doors' `slowDoors.edgesChanged` hook is gone.
+- `registerProvider` takes `readsLightEdges()`, and `api.lightEdgesRead()` gives the answer: Slow Doors places its light-only door edges while a module reads them, and no longer asks whether Penumbra is active.
+- `client/wall-profile-adapter.js` is gone, with its place in the release zip. Slow Doors and Penumbra call the API directly.
 - The diagnostics (`sweepEye`, `seeUnder`, `sourceInfo`, `tokenHidden`, `setBypass`, `measureStrips`) are under `api.debug` alone; the old names on the API are gone.
 
 ## 0.8.0

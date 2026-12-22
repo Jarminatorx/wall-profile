@@ -3,11 +3,11 @@
 
 import { errorOnce } from "../host/log.js";
 
-const QUESTIONS = ["seesUnder", "shadowsDoor", "countsForLean", "appliesWallChanges", "ownsConfigField"];
+const QUESTIONS = ["seesUnder", "shadowsDoor", "countsForLean", "appliesWallChanges", "ownsConfigField", "readsLightEdges"];
 const providers = new Map();
 
 // answers: any of { seesUnder(wallId), shadowsDoor(wallId, visionSource), countsForLean(wallId),
-// appliesWallChanges(), ownsConfigField(element) }.
+// appliesWallChanges(), ownsConfigField(element), readsLightEdges() }.
 // A module that registers again replaces its earlier answers.
 export function registerProvider(moduleId, answers) {
   if (typeof moduleId !== "string" || !moduleId) throw new TypeError("registerProvider: moduleId must be the module's id");
@@ -47,3 +47,6 @@ export const appliesWallChanges = () => anySays("appliesWallChanges");
 
 // Whether a field of a wall's window is one a module saves itself.
 export const ownsConfigField = element => anySays("ownsConfigField", element);
+
+// Whether a module draws light from edges registered as "light": their maker places them only then.
+export const lightEdgesRead = () => anySays("readsLightEdges");

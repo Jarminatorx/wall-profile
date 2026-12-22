@@ -28,6 +28,11 @@ describe("registerProvider", () => {
     expect(() => P.registerProvider("", {})).toThrow(TypeError);
     expect(() => P.registerProvider(CLIENT, { seesUnder: true })).toThrow(TypeError);
   });
+  it("light edges are read once a provider says it reads them", () => {
+    expect(P.lightEdgesRead()).toBe(false);
+    P.registerProvider(CLIENT, { readsLightEdges: () => true });
+    expect(P.lightEdgesRead()).toBe(true);
+  });
   it("a module that registers again replaces its answers", () => {
     P.registerProvider(CLIENT, { seesUnder: () => true });
     P.registerProvider(CLIENT, { countsForLean: () => true });

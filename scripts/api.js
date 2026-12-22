@@ -1,6 +1,5 @@
 // api.js — game.modules.get("wall-profile").api, the contract Penumbra, Slow
 // Doors, Wall Murals and macros read heights through (README: API).
-// client/wall-profile-adapter.js names these functions: a rename here is a rename there.
 
 import { setBypass, setting } from "./host/settings.js";
 import { wallBoundsUpdate, tokenHeightUpdate, heightsOn, heightsChanged } from "./host/height-flags.js";
@@ -12,8 +11,8 @@ import { pushFactor } from "./core/geometry.js";
 import { floorAt, levelOfSource } from "./height-model/floor.js";
 import { effectiveWallBounds, sweepBounds, blocks } from "./height-model/heights.js";
 import { edgeBounds, edgeRole } from "./height-model/edges.js";
-import { registerEdge, unregisterEdge } from "./height-model/registry.js";
-import { registerProvider } from "./height-model/providers.js";
+import { registerEdge, unregisterEdge, edgesChanged } from "./height-model/registry.js";
+import { registerProvider, lightEdgesRead } from "./height-model/providers.js";
 import { vantage, leanShare, leanSettings } from "./height-model/lean.js";
 import { wallConfigSection } from "./ui/height-config.js";
 
@@ -84,8 +83,12 @@ export function makeApi() {
     // Edges another module makes (door pieces, lintels, light copies), by edge id.
     registerEdge,
     unregisterEdge,
+    // An edge changed in place with no registerEdge call: strips are worked out again and wallProfile.edgesChanged fires.
+    edgesChanged,
     // A module's answers about walls: { seesUnder(wallId), shadowsDoor(wallId, visionSource), countsForLean(wallId) }.
     registerProvider,
+    // Whether any module answered readsLightEdges with true.
+    lightEdgesRead,
     debug
   };
 }

@@ -1,7 +1,7 @@
 // The module's init: settings, the wrappers, the API.
 import { describe, it, expect, beforeAll } from "vitest";
 import { mods, settings, Token } from "./stubs.mjs";
-const hooks = {}; globalThis.Hooks = { on: (n, f) => (hooks[n] ??= []).push(f), once: (n, f) => (hooks[n] ??= []).push(f) };
+const hooks = {}; globalThis.Hooks = { on: (n, f) => (hooks[n] ??= []).push(f), once: (n, f) => (hooks[n] ??= []).push(f), callAll() {} };
 const registered = [], wrappers = [], warned = [];
 game.settings.register = (id, key, cfg) => registered.push({ id, key, cfg });
 globalThis.libWrapper = { register: (id, target, fn, type, opts) => wrappers.push({ id, target, fn, type, opts }) };

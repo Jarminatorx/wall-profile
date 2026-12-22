@@ -84,6 +84,7 @@ Heights:
 
 Hooks:
 - `wallProfile.defaultWallHeightChanged` (value): Default Wall Height changed. Modules that cache wall heights rebuild them.
+- `wallProfile.edgesChanged`: a registered edge was added, moved or removed, or a module called `edgesChanged()`. It fires once a tick, however many edges changed in it. Modules that draw from edges work them out again.
 
 Vision:
 - `pushFactor(eye, floor, h)`: k = (eye − floor) / (eye − h), or null.
@@ -94,10 +95,10 @@ Vision:
 Edges and walls another module owns:
 - `registerEdge(id, { bottom, top, role, wallId? })`: the bounds of an edge the caller makes, kept by edge id (sweeps copy edges; the id survives). `role` is `piece` or `lintel` (both throw shadow strips like walls), `light` (left to its owner) or `other` (an edge its owner handles whole: it throws no strip, `bottom` and `top` are ignored, and `edgeBounds` gives its wall's bounds). `wallId` names the door wall a piece or lintel belongs to. A missing or null `bottom` or `top` is no limit. Registering an id again replaces its bounds; call it again whenever the edge moves.
 - `unregisterEdge(id)`: forgets the edge. Wall Profile also forgets every registered edge when the canvas is torn down, so a module registers its edges again for each scene it draws.
-- `registerProvider(moduleId, { seesUnder?, shadowsDoor?, countsForLean?, appliesWallChanges?, ownsConfigField? })`: the caller's answers about its walls. `seesUnder(wallId)`: the caller looks under this wall itself, so see-under leaves it alone. `shadowsDoor(wallId, visionSource)`: the caller hides this door for this vision source itself, so its pieces and lintels throw no strip for that source. `countsForLean(wallId)`: a wall with no strip of Wall Profile's still pulls the eye's lean point. `appliesWallChanges()`: the caller saves each change in a wall's window itself, so Apply Wall Changes Immediately stands aside. `ownsConfigField(element)`: the caller saves this field of a wall's window itself. Each answer is `true` or `false`, asked in hot loops, so it must be cheap. A provider that throws is reported once and counts as answering no. Registering again replaces the caller's earlier answers.
-- Every `registerEdge`, `unregisterEdge` and canvas teardown advances one edge epoch. Each viewer's strips and the outline view are worked out again after it, and the vision is redrawn.
-
-Client adapter: `client/wall-profile-adapter.js` holds every call a client makes into Wall Profile, for Wall Profile 0.8.0 and later. A module that requires Wall Profile vendors the file unchanged and reads heights through it alone; a unit test in its repository compares the copy with the published file. The release zip carries it.
+- `registerProvider(moduleId, { seesUnder?, shadowsDoor?, countsForLean?, appliesWallChanges?, ownsConfigField?, readsLightEdges? })`: the caller's answers about its walls. `seesUnder(wallId)`: the caller looks under this wall itself, so see-under leaves it alone. `shadowsDoor(wallId, visionSource)`: the caller hides this door for this vision source itself, so its pieces and lintels throw no strip for that source. `countsForLean(wallId)`: a wall with no strip of Wall Profile's still pulls the eye's lean point. `appliesWallChanges()`: the caller saves each change in a wall's window itself, so Apply Wall Changes Immediately stands aside. `ownsConfigField(element)`: the caller saves this field of a wall's window itself. Each answer is `true` or `false`, asked in hot loops, so it must be cheap. A provider that throws is reported once and counts as answering no. Registering again replaces the caller's earlier answers.
+- `edgesChanged()`: the caller changed an edge in place with no `registerEdge` call (Slow Doors holds a door's own Edge open while its pieces block). It counts as a registered edge changing.
+- `lightEdgesRead()`: whether any provider answers `readsLightEdges()` with true. A module that makes `light` edges asks before it places them; a module that draws light from them (Penumbra) registers the answer.
+- Every `registerEdge`, `unregisterEdge`, `edgesChanged` and canvas teardown advances one edge epoch. Each viewer's strips and the outline view are worked out again after it, and the vision is redrawn.
 
 Diagnostics, under `api.debug`:
 - `sweepEye(polygon)`, `seeUnder(polygon)`: on a sight polygon.

@@ -8,3 +8,15 @@ export function edgeEpoch() {
 export function advanceEdgeEpoch() {
   epoch++;
 }
+
+let announced = false;
+
+// wallProfile.edgesChanged fires once a tick, however many edges changed in it.
+export function announceEdges() {
+  if (announced) return;
+  announced = true;
+  queueMicrotask(() => {
+    announced = false;
+    Hooks.callAll("wallProfile.edgesChanged");
+  });
+}
