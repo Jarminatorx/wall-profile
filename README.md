@@ -123,7 +123,7 @@ Strips: a WRAPPER on `CanvasVisibility#refreshVisibility`. While it runs, `visio
 
 ## Releasing
 
-Push a tag `vX.Y.Z` to `rune-goblin/wall-profile`. The release workflow runs the tests, writes the version and that tag's download URL into `module.json`, and publishes `wall-profile.zip` and `module.json` as a GitHub release. CI runs the tests on every push to `main` and on pull requests.
+A build pipeline releases each new version: ask Claude to tag and release one. A version tag such as `2.0.1` starts the release workflow, which checks the tag against `module.json`, runs the tests, writes the version and that tag's download URL into `module.json`, and publishes `wall-profile.zip` and `module.json` as a GitHub release. CI runs the tests on every push to `main` and on pull requests.
 
 ## Installing
 
