@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
+- **Penumbra, Wall Profile and Slow Doors release together as 2.0.0.** Penumbra and Slow Doors read every height and edge change through Wall Profile's new API, so both need Wall Profile 2.0.0, and Slow Doors works with Penumbra from 2.0.0. Update all three together.
 - **Selecting a token no longer rebuilds every light.** A change of the controlled token's eye rebuilt each light twice. It now rebuilds, once, only the lights that follow that eye: those with Advanced Lighting off for the world and for themselves. A token whose own height changes rebuilds its own light. The scene's Advanced Vision switch and the world settings still rebuild every light, once.
 - **A raised or lowered token's new height counts as soon as it arrives.** Doors and the lights that follow the controlled token's eye kept its old height until the next change, because the eye was read as the slide began.
 
