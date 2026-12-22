@@ -130,7 +130,7 @@ A build pipeline releases each new version: ask Claude to tag and release one. A
 In Foundry VTT (v14), go to **Add-on Modules → Install Module**, paste this into **Manifest URL** and click **Install**:
 
 ```
-https://github.com/rune-goblin/wall-profile/releases/latest/download/module.json
+https://github.com/Jarminatorx/wall-profile/releases/latest/download/module.json
 ```
 
 Wall Profile was called Enhanced Wall Height up to 0.7. Foundry treats it as a new module: install it from the URL above, enable it, and uninstall Enhanced Wall Height. Its settings start from their defaults.
