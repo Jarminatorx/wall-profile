@@ -9,6 +9,37 @@ test.afterEach(async ({ gmPage }) => {
   }, SCENE);
 });
 
+test('doors follow a token raised to a new elevation, also when a second move interrupts the first', async ({ gmPage }) => {
+  const shown = await gmPage.evaluate(async (name) => {
+    const scene = await Scene.create({
+      name, width: 1400, height: 1000, padding: 0, tokenVision: false,
+      tokens: [{ name: 'viewer', x: 500, y: 600, sight: { enabled: true, range: 100 } }],
+      walls: [{ c: [500, 500, 700, 500], door: 1, flags: { 'wall-profile': { bottom: 0, top: 10 } } }],
+    });
+    await scene.view();
+    const token = canvas.tokens.placeables[0], door = canvas.walls.placeables[0];
+    const arrived = async () => { await token.movementAnimationPromise; await new Promise((r) => setTimeout(r, 100)); };
+    const visible = () => door.doorControl.isVisible;
+    canvas.tokens.activate();
+    token.control();
+    const out = { level: visible() };
+    await token.document.update({ elevation: 20 });
+    out.sliding = token.document.elevation < 20;
+    await arrived();
+    out.raised = visible();
+    await token.document.update({ elevation: 40 });
+    await token.document.update({ elevation: 0 });
+    await arrived();
+    out.lowered = visible();
+    await token.document.update({ elevation: 20 }, { animate: false });
+    await arrived();
+    out.jumped = visible();
+    return out;
+  }, SCENE);
+
+  expect(shown).toEqual({ level: true, sliding: true, raised: false, lowered: true, jumped: false });
+});
+
 test('a wall keeps its height and its window shows it', async ({ gmPage, moduleId }) => {
   const { sheetId, bounds } = await gmPage.evaluate(async ({ name, id }) => {
     const scene = await Scene.create({ name, width: 1400, height: 1000, padding: 0 });

@@ -87,6 +87,12 @@ export function updateCurrentTokenElevation() {
   refreshPerception(change);
 }
 
+// Foundry slides a token to its new elevation: when updateToken fires, the token is still at the old one.
+export async function readEyeAfterMove(doc) {
+  await doc.object?.movementAnimationPromise;
+  updateCurrentTokenElevation();
+}
+
 export function testEdgeInclusion(wrapped, edge, ...rest) {
   const result = wrapped(edge, ...rest);
   const wall = edge.object;
@@ -177,6 +183,7 @@ export const heights = {
   ],
   hooks: [
     ...["updateToken", "controlToken", "updateScene", "canvasReady"].map(hook => [hook, () => updateCurrentTokenElevation()]),
+    ["moveToken", readEyeAfterMove],
     ["canvasInit", resetViewer],
     ["updateScene", (scene, changes) => {
       if (scene === canvas.scene && heightsChanged(changes)) refreshWalls();

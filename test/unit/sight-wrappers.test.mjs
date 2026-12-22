@@ -210,6 +210,28 @@ describe("doors and lights follow the controlled token's eye", () => {
   });
 });
 
+describe("a token that slides to a new elevation", () => {
+  it("the viewer's eye is read again when the slide ends", async () => {
+    let arrive;
+    const slider = placed(tokenDoc({ elevation: 0, sight: { enabled: true } }));
+    slider.movementAnimationPromise = new Promise(resolve => { arrive = resolve; });
+    slider.document.object = slider;
+    canvas.tokens.controlled = [slider];
+    try {
+      H.updateCurrentTokenElevation();
+      const moved = hooks.moveToken[0](slider.document);
+      expect(H.currentTokenElevation()).toBeNear(0.89 * 5);
+      slider.document.elevation = 20;
+      arrive();
+      await moved;
+      expect(H.currentTokenElevation()).toBeNear(20 + 0.89 * 5);
+    } finally {
+      canvas.tokens.controlled = [];
+      H.updateCurrentTokenElevation();
+    }
+  });
+});
+
 describe("a token update that moves its eye redraws the sources", () => {
   it("same eye: nothing redrawn", () => {
     H.tokenOnUpdate.call(mover, () => {});
