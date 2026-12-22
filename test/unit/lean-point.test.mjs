@@ -62,7 +62,7 @@ describe("Murals", () => {
   it("a mural wall: no strip from Wall Profile, but the eye leans toward it", () => {
     mods.set("penumbra-wall-murals", { active: true, api: { castsEyeShadow: id => id === "M" } });
     try {
-      const mural = wallEdge(wall("M", 1, 11), -500, 60, 500, 60, { sight: 0 });
+      const mural = wallEdge(wall("M", 1, 11), -500, 60, 500, 60, { sight: 0, move: 0 });
       const info = S.sourceInfo(source([mural]));
       expect(info.walls).toHaveLength(0);
       expect(info.lean.y).toBeGreaterThan(30);
@@ -75,8 +75,8 @@ describe("Murals", () => {
     const errors = [], error = console.error;
     console.error = (...a) => errors.push(a);
     try {
-      const info = S.sourceInfo(source([wallEdge(wall("M2", 1, 11), -500, 60, 500, 60, { sight: 0 })]));
-      S.sourceInfo(source([wallEdge(wall("M3", 1, 11), -500, 60, 500, 60, { sight: 0 })]));
+      const info = S.sourceInfo(source([wallEdge(wall("M2", 1, 11), -500, 60, 500, 60, { sight: 0, move: 0 })]));
+      S.sourceInfo(source([wallEdge(wall("M3", 1, 11), -500, 60, 500, 60, { sight: 0, move: 0 })]));
       console.error = error;
       expect(info.walls).toHaveLength(0);
       expect(errors).toHaveLength(1);

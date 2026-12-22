@@ -59,6 +59,15 @@ function wallCountsForLean(wallId) {
   return countsForLean(wallId) || murals.castsEyeShadow(wallId);
 }
 
+// A wall that throws no strip of ours (glass, a one-way wall seen from
+// behind, a mural whose sight Murals draws) still has a token lean over it:
+// left out, it leaves a gap in a run of walls and the lean wavers there.
+function leansOver(e) {
+  if (!e?.object || !e.a || !e.b || (e.type ?? "wall") !== "wall") return false;
+  if (!ownedByAnotherModule(e) && (e.move > 0 || e.sight > 0)) return true;
+  return wallCountsForLean(e.object.id);
+}
+
 // Whether a one-way wall lets this eye's sight through (core's
 // _testEdgeInclusion rule, V14 14.367): then it hides nothing from it, low
 // or raised. Collinear with the eye: nothing either.
@@ -109,7 +118,7 @@ function pieceOf(e) {
 // flags. See-under and inclusion in the sweep stay Slow Doors' own for its
 // edges (an eye inside its bounds: Slow Doors blocks it).
 // view: { o, eye, visionSource, level, mode, radius, lean, leanWalls, doorIds };
-// doors seen are noted in doorIds, mural walls the lean counts in leanWalls.
+// doors seen are noted in doorIds, stripless walls the lean counts in leanWalls.
 export function stripSegment(e, view) {
   const { o, mode, radius, visionSource } = view;
   const piece = pieceOf(e);
@@ -123,9 +132,7 @@ export function stripSegment(e, view) {
     return { id: e.id, a: point(e.a), b: point(e.b), bottom: piece.bottom, top: piece.top, piece: true, lintel: piece.lintel };
   }
   if (!isPlainWall(e, o, radius) || facesAway(e, o, mode)) {
-    // A mural wall below the eye: no strip of Wall Profile's, but it counts for the lean.
-    const wallId = e.object?.id;
-    if (wallId && view.lean > 0 && wallCountsForLean(wallId)) {
+    if (view.lean > 0 && leansOver(e)) {
       const { top } = effectiveWallBounds(e.object, view.level);
       if (Number.isFinite(top) && top < view.eye) view.leanWalls.push({ a: point(e.a), b: point(e.b) });
     }

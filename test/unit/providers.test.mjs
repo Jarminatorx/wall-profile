@@ -122,7 +122,7 @@ describe("shadowsDoor", () => {
 });
 
 describe("countsForLean", () => {
-  const mural = () => wallEdge(wall("M", 1, 11), -500, 60, 500, 60, { sight: 0 });
+  const mural = () => wallEdge(wall("M", 1, 11), -500, 60, 500, 60, { sight: 0, move: 0 });
 
   it("a wall its provider counts pulls the eye's lean point and throws no strip", () => {
     P.registerProvider(CLIENT, { countsForLean: id => id === "M" });
@@ -130,7 +130,7 @@ describe("countsForLean", () => {
     expect(info.walls).toHaveLength(0);
     expect(info.lean.y).toBeGreaterThan(30);
   });
-  it("with no provider the eye stays at the centre", () => {
+  it("with no provider a wall that stops nothing leaves the eye at the centre", () => {
     expect(S.sourceInfo(source([mural()])).lean.y).toBe(0);
   });
 });
