@@ -121,9 +121,11 @@ Strips: a WRAPPER on `CanvasVisibility#refreshVisibility`. While it runs, `visio
 
 `npm run test:e2e` runs `test/e2e` against a headless Foundry v14 through `foundry-test`. It needs a licensed Foundry and the shared test world, built once per machine with `npx foundry-test create-world`. Set `TEST_WORLD` to use another world. CI runs the unit tests only. In Foundry: `macros/test-scene.js` builds a small test scene, `macros/stress-scene.js` one with thousands of walls, and `macros/benchmark.js` times the module on the selected token (read-only).
 
+**Guided test.** Wall Profile ships a test for a GM to walk through, Wall Profile – Heights: **Open test library** in the module's settings lists it. `checks/README.md` says how it is built.
+
 ## Releasing
 
-A build pipeline releases each new version: ask Claude to tag and release one. A version tag such as `2.0.1` starts the release workflow, which checks the tag against `module.json`, runs the tests, writes the version and that tag's download URL into `module.json`, and publishes `wall-profile.zip` and `module.json` as a GitHub release. CI runs the tests on every push to `main` and on pull requests.
+Raise the version in `module.json` and push `main`, then press **Run workflow** on the repository's Release Pipeline page. A version tag such as `2.0.1` starts it too. The workflow checks the version against `module.json`, runs the tests, writes the version and that tag's download URL into `module.json`, and publishes `wall-profile.zip` and `module.json` as a GitHub release. CI runs the tests on every push to `main` and on pull requests.
 
 ## Installing
 

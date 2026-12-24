@@ -18,13 +18,26 @@
     }
   ],
   "esmodules": [
-    "scripts/wall-profile.js"
+    "scripts/wall-profile.js",
+    "checks/index.js"
   ],
   "languages": [
     {
       "lang": "en",
       "name": "English",
       "path": "lang/en.json"
+    }
+  ],
+  "packs": [
+    {
+      "name": "check-scenes",
+      "label": "Wall Profile Test Scenes",
+      "path": "packs/check-scenes",
+      "type": "Scene",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
     }
   ],
   "relationships": {

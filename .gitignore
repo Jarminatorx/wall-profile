@@ -3,3 +3,4 @@ test/foundry-data/
 test/e2e-report/
 test/e2e-results/
 .vitest/
+packs/

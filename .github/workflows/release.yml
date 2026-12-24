@@ -81,7 +81,9 @@ jobs:
           mv module.tmp module.json
 
       - name: Build zip
-        run: zip -r wall-profile.zip module.json LICENSE README.md CHANGELOG.md lang scripts
+        run: |
+          npm run checks
+          zip -r wall-profile.zip module.json LICENSE README.md CHANGELOG.md lang scripts checks/index.js checks/panel packs/check-scenes
 
       - name: Release notes from the changelog
         run: |

@@ -1,0 +1,475 @@
+{
+  "navigation": false,
+  "width": 1400,
+  "height": 1200,
+  "padding": 0,
+  "grid": {
+    "size": 100,
+    "distance": 5,
+    "units": "ft",
+    "type": 1,
+    "style": "solidLines",
+    "thickness": 1,
+    "color": "#000000",
+    "alpha": 0.2
+  },
+  "tokenVision": true,
+  "fog": {
+    "mode": 0,
+    "colors": {
+      "explored": null,
+      "unexplored": null
+    }
+  },
+  "environment": {
+    "darknessLevel": 0,
+    "globalLight": {
+      "enabled": true,
+      "alpha": 0.5,
+      "bright": false,
+      "color": null,
+      "coloration": 1,
+      "luminosity": 0,
+      "saturation": 0,
+      "contrast": 0,
+      "shadows": 0,
+      "darkness": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    "darknessLock": false,
+    "cycle": true,
+    "base": {
+      "hue": 0,
+      "intensity": 0,
+      "luminosity": 0,
+      "saturation": 0,
+      "shadows": 0
+    },
+    "dark": {
+      "hue": 0.7138888888888889,
+      "intensity": 0,
+      "luminosity": -0.25,
+      "saturation": 0,
+      "shadows": 0
+    }
+  },
+  "name": "Heights on the walls layer",
+  "folder": "d5FLX1UFbL1bIeNe",
+  "sort": 300000,
+  "_id": "KQg2t11RQWXt51Gr",
+  "active": false,
+  "navOrder": 0,
+  "thumb": null,
+  "shiftX": 0,
+  "shiftY": 0,
+  "initial": {
+    "x": null,
+    "y": null,
+    "scale": null
+  },
+  "initialLevel": "defaultLevel0000",
+  "transition": {
+    "type": null,
+    "duration": 1500,
+    "activeOnly": false
+  },
+  "drawings": [],
+  "tokens": [
+    {
+      "name": "Player POV",
+      "x": 900,
+      "y": 1000,
+      "width": 1,
+      "height": 1,
+      "displayName": 50,
+      "texture": {
+        "src": "icons/svg/eye.svg",
+        "tint": "#ff6a3d",
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fit": "contain",
+        "scaleX": 1,
+        "scaleY": 1,
+        "alphaThreshold": 0.75
+      },
+      "sight": {
+        "enabled": true,
+        "range": 0,
+        "angle": 360,
+        "visionMode": "basic",
+        "color": null,
+        "attenuation": 0.1,
+        "brightness": 0,
+        "saturation": 0,
+        "contrast": 0
+      },
+      "flags": {
+        "wall-profile": {
+          "tokenHeight": null
+        },
+        "guided-test": {
+          "id": "viewer"
+        }
+      },
+      "shape": 4,
+      "level": "defaultLevel0000",
+      "_id": "bT2ijCpKjtpLriTd",
+      "actorId": null,
+      "actorLink": false,
+      "delta": null,
+      "elevation": 0,
+      "depth": 1,
+      "sort": 0,
+      "locked": false,
+      "lockRotation": false,
+      "rotation": 0,
+      "alpha": 1,
+      "hidden": false,
+      "disposition": -1,
+      "displayBars": 0,
+      "bar1": {
+        "attribute": "health"
+      },
+      "bar2": {
+        "attribute": "power"
+      },
+      "light": {
+        "negative": false,
+        "priority": 0,
+        "alpha": 0.5,
+        "angle": 360,
+        "bright": 0,
+        "color": null,
+        "coloration": 1,
+        "dim": 0,
+        "attenuation": 0.5,
+        "luminosity": 0.5,
+        "saturation": 0,
+        "contrast": 0,
+        "shadows": 0,
+        "animation": {
+          "type": null,
+          "speed": 5,
+          "intensity": 5,
+          "reverse": false
+        },
+        "darkness": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "detectionModes": {},
+      "occludable": {
+        "radius": 0
+      },
+      "ring": {
+        "enabled": false,
+        "colors": {
+          "ring": null,
+          "background": null
+        },
+        "effects": 1,
+        "subject": {
+          "scale": 1,
+          "texture": null
+        }
+      },
+      "turnMarker": {
+        "mode": 1,
+        "animation": null,
+        "src": null,
+        "disposition": false
+      },
+      "movementAction": null,
+      "_movementHistory": [],
+      "_regions": [],
+      "_key": "!scenes.tokens!KQg2t11RQWXt51Gr.bT2ijCpKjtpLriTd"
+    }
+  ],
+  "levels": [
+    {
+      "_id": "defaultLevel0000",
+      "name": "Level",
+      "elevation": {
+        "top": 20,
+        "bottom": 0
+      },
+      "background": {
+        "color": "#999999",
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "foreground": {
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "fog": {
+        "src": null
+      },
+      "textures": {
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fit": "fill",
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0
+      },
+      "visibility": {
+        "levels": []
+      },
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "coreVersion": "14.371"
+      },
+      "_key": "!scenes.levels!KQg2t11RQWXt51Gr.defaultLevel0000"
+    }
+  ],
+  "lights": [],
+  "notes": [],
+  "sounds": [],
+  "regions": [],
+  "tiles": [],
+  "walls": [
+    {
+      "c": [
+        400,
+        500,
+        1100,
+        500
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "1LpVHMnZCm0vbGyt",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {
+        "wall-profile": {
+          "bottom": 3,
+          "top": 8
+        },
+        "guided-test": {
+          "id": "wall"
+        }
+      },
+      "_key": "!scenes.walls!KQg2t11RQWXt51Gr.1LpVHMnZCm0vbGyt"
+    },
+    {
+      "c": [
+        400,
+        800,
+        1100,
+        800
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "SDN5BZUuGOi7yYPC",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {
+        "wall-profile": {
+          "bottom": null,
+          "top": null
+        },
+        "guided-test": {
+          "id": "plain"
+        }
+      },
+      "_key": "!scenes.walls!KQg2t11RQWXt51Gr.SDN5BZUuGOi7yYPC"
+    }
+  ],
+  "playlist": null,
+  "playlistSound": null,
+  "journal": null,
+  "journalEntryPage": null,
+  "weather": "",
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "guided-test": {
+      "checks": {
+        "test": "Wall Profile – Heights",
+        "key": "numbers",
+        "order": 2,
+        "baseline": [
+          {
+            "do": "setting",
+            "key": "wall-profile.enabled",
+            "value": true
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.lean",
+            "value": true
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.leanInset",
+            "value": 0.5
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.leanRange",
+            "value": 20
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.eyeFromDepth",
+            "value": true
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.defaultWallHeight",
+            "value": 0
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.autoTokenHeight",
+            "value": true
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.tokenHeightMultiplier",
+            "value": 0.89
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.wallLabels",
+            "value": true
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.scrollHeights",
+            "value": true
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "wall",
+            "changes": {
+              "flags": {
+                "wall-profile": {
+                  "bottom": 3,
+                  "top": 8
+                }
+              }
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "plain",
+            "changes": {
+              "flags": {
+                "wall-profile": {
+                  "bottom": null,
+                  "top": null
+                }
+              }
+            }
+          },
+          {
+            "do": "gm"
+          }
+        ],
+        "steps": [
+          {
+            "title": "A wall's heights are written on it",
+            "conditions": "The upper wall runs from 3 to 8 ft, and the lower wall has no heights of its own.",
+            "you": "Press Show the walls layer.",
+            "expect": "“8 / 3” is written along the middle of the upper wall, top first.",
+            "pass": "The upper wall says 8 / 3 and the lower one says nothing.",
+            "fail": "There are no numbers, or they are others.",
+            "setup": [
+              {
+                "do": "pan",
+                "x": 375,
+                "y": 600,
+                "scale": 0.85
+              }
+            ],
+            "run": [
+              {
+                "label": "Show the walls layer",
+                "js": "canvas.walls.activate();\nreturn \"The walls layer is active.\";"
+              }
+            ]
+          },
+          {
+            "title": "The mouse wheel changes a wall's heights",
+            "conditions": "The upper wall runs from 3 to 8 ft.",
+            "you": "Press Show the walls layer and point at the upper wall. Hold Shift and turn the wheel up one notch, then hold Alt (Option on a Mac) and turn it down one notch.",
+            "expect": "The numbers go from 8 / 3 to 9 / 3, then to 9 / 2, and stay so.",
+            "pass": "Shift changes the first number and Alt the second, at once.",
+            "fail": "The view zooms instead, the wrong number changes, or a number jumps back.",
+            "setup": [
+              {
+                "do": "pan",
+                "x": 375,
+                "y": 600,
+                "scale": 0.85
+              }
+            ],
+            "run": [
+              {
+                "label": "Show the walls layer",
+                "js": "canvas.walls.activate();\nreturn \"The walls layer is active.\";"
+              }
+            ]
+          }
+        ],
+        "report": {
+          "modules": [
+            "wall-profile",
+            "lib-wrapper",
+            "penumbra",
+            "slow-doors"
+          ],
+          "settings": [
+            "wall-profile.enabled",
+            "wall-profile.lean",
+            "wall-profile.leanInset",
+            "wall-profile.leanRange",
+            "wall-profile.eyeFromDepth",
+            "wall-profile.defaultWallHeight",
+            "wall-profile.autoTokenHeight",
+            "wall-profile.tokenHeightMultiplier"
+          ]
+        }
+      }
+    }
+  },
+  "_stats": {
+    "coreVersion": "14.371"
+  },
+  "_key": "!scenes!KQg2t11RQWXt51Gr"
+}

@@ -1,0 +1,765 @@
+{
+  "navigation": false,
+  "width": 1400,
+  "height": 1200,
+  "padding": 0,
+  "grid": {
+    "size": 100,
+    "distance": 5,
+    "units": "ft",
+    "type": 1,
+    "style": "solidLines",
+    "thickness": 1,
+    "color": "#000000",
+    "alpha": 0.2
+  },
+  "tokenVision": true,
+  "fog": {
+    "mode": 0,
+    "colors": {
+      "explored": null,
+      "unexplored": null
+    }
+  },
+  "environment": {
+    "darknessLevel": 0,
+    "globalLight": {
+      "enabled": true,
+      "alpha": 0.5,
+      "bright": false,
+      "color": null,
+      "coloration": 1,
+      "luminosity": 0,
+      "saturation": 0,
+      "contrast": 0,
+      "shadows": 0,
+      "darkness": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    "darknessLock": false,
+    "cycle": true,
+    "base": {
+      "hue": 0,
+      "intensity": 0,
+      "luminosity": 0,
+      "saturation": 0,
+      "shadows": 0
+    },
+    "dark": {
+      "hue": 0.7138888888888889,
+      "intensity": 0,
+      "luminosity": -0.25,
+      "saturation": 0,
+      "shadows": 0
+    }
+  },
+  "name": "A raised wall",
+  "folder": "d5FLX1UFbL1bIeNe",
+  "sort": 100000,
+  "_id": "PsEIfj8Akm8hgetK",
+  "active": false,
+  "navOrder": 0,
+  "thumb": null,
+  "shiftX": 0,
+  "shiftY": 0,
+  "initial": {
+    "x": null,
+    "y": null,
+    "scale": null
+  },
+  "initialLevel": "defaultLevel0000",
+  "transition": {
+    "type": null,
+    "duration": 1500,
+    "activeOnly": false
+  },
+  "drawings": [
+    {
+      "x": 0,
+      "y": 596,
+      "shape": {
+        "type": "r",
+        "width": 1400,
+        "height": 8,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 1,
+      "text": "",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "SSHxticrLlLoZ1qF",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#ffb84d",
+      "fillAlpha": 1,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!PsEIfj8Akm8hgetK.SSHxticrLlLoZ1qF"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "A",
+      "x": 900,
+      "y": 400,
+      "width": 1,
+      "height": 1,
+      "displayName": 50,
+      "texture": {
+        "src": "icons/svg/mystery-man.svg",
+        "tint": "#ff6a3d",
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fit": "contain",
+        "scaleX": 1,
+        "scaleY": 1,
+        "alphaThreshold": 0.75
+      },
+      "sight": {
+        "enabled": false,
+        "range": 0,
+        "angle": 360,
+        "visionMode": "basic",
+        "color": null,
+        "attenuation": 0.1,
+        "brightness": 0,
+        "saturation": 0,
+        "contrast": 0
+      },
+      "flags": {
+        "wall-profile": {
+          "tokenHeight": null
+        },
+        "guided-test": {
+          "id": "a"
+        }
+      },
+      "shape": 4,
+      "level": "defaultLevel0000",
+      "_id": "csJIjjBCxKXRixbZ",
+      "actorId": null,
+      "actorLink": false,
+      "delta": null,
+      "elevation": 0,
+      "depth": 1,
+      "sort": 0,
+      "locked": false,
+      "lockRotation": false,
+      "rotation": 0,
+      "alpha": 1,
+      "hidden": false,
+      "disposition": -1,
+      "displayBars": 0,
+      "bar1": {
+        "attribute": "health"
+      },
+      "bar2": {
+        "attribute": "power"
+      },
+      "light": {
+        "negative": false,
+        "priority": 0,
+        "alpha": 0.5,
+        "angle": 360,
+        "bright": 0,
+        "color": null,
+        "coloration": 1,
+        "dim": 0,
+        "attenuation": 0.5,
+        "luminosity": 0.5,
+        "saturation": 0,
+        "contrast": 0,
+        "shadows": 0,
+        "animation": {
+          "type": null,
+          "speed": 5,
+          "intensity": 5,
+          "reverse": false
+        },
+        "darkness": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "detectionModes": {},
+      "occludable": {
+        "radius": 0
+      },
+      "ring": {
+        "enabled": false,
+        "colors": {
+          "ring": null,
+          "background": null
+        },
+        "effects": 1,
+        "subject": {
+          "scale": 1,
+          "texture": null
+        }
+      },
+      "turnMarker": {
+        "mode": 1,
+        "animation": null,
+        "src": null,
+        "disposition": false
+      },
+      "movementAction": null,
+      "_movementHistory": [],
+      "_regions": [],
+      "_key": "!scenes.tokens!PsEIfj8Akm8hgetK.csJIjjBCxKXRixbZ"
+    },
+    {
+      "name": "B",
+      "x": 700,
+      "y": 100,
+      "width": 1,
+      "height": 1,
+      "displayName": 50,
+      "texture": {
+        "src": "icons/svg/mystery-man.svg",
+        "tint": "#ff6a3d",
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fit": "contain",
+        "scaleX": 1,
+        "scaleY": 1,
+        "alphaThreshold": 0.75
+      },
+      "sight": {
+        "enabled": false,
+        "range": 0,
+        "angle": 360,
+        "visionMode": "basic",
+        "color": null,
+        "attenuation": 0.1,
+        "brightness": 0,
+        "saturation": 0,
+        "contrast": 0
+      },
+      "flags": {
+        "wall-profile": {
+          "tokenHeight": null
+        },
+        "guided-test": {
+          "id": "b"
+        }
+      },
+      "shape": 4,
+      "level": "defaultLevel0000",
+      "_id": "YyM1BjwFadGDszCk",
+      "actorId": null,
+      "actorLink": false,
+      "delta": null,
+      "elevation": 0,
+      "depth": 1,
+      "sort": 0,
+      "locked": false,
+      "lockRotation": false,
+      "rotation": 0,
+      "alpha": 1,
+      "hidden": false,
+      "disposition": -1,
+      "displayBars": 0,
+      "bar1": {
+        "attribute": "health"
+      },
+      "bar2": {
+        "attribute": "power"
+      },
+      "light": {
+        "negative": false,
+        "priority": 0,
+        "alpha": 0.5,
+        "angle": 360,
+        "bright": 0,
+        "color": null,
+        "coloration": 1,
+        "dim": 0,
+        "attenuation": 0.5,
+        "luminosity": 0.5,
+        "saturation": 0,
+        "contrast": 0,
+        "shadows": 0,
+        "animation": {
+          "type": null,
+          "speed": 5,
+          "intensity": 5,
+          "reverse": false
+        },
+        "darkness": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "detectionModes": {},
+      "occludable": {
+        "radius": 0
+      },
+      "ring": {
+        "enabled": false,
+        "colors": {
+          "ring": null,
+          "background": null
+        },
+        "effects": 1,
+        "subject": {
+          "scale": 1,
+          "texture": null
+        }
+      },
+      "turnMarker": {
+        "mode": 1,
+        "animation": null,
+        "src": null,
+        "disposition": false
+      },
+      "movementAction": null,
+      "_movementHistory": [],
+      "_regions": [],
+      "_key": "!scenes.tokens!PsEIfj8Akm8hgetK.YyM1BjwFadGDszCk"
+    },
+    {
+      "name": "Player POV",
+      "x": 900,
+      "y": 900,
+      "width": 1,
+      "height": 1,
+      "displayName": 50,
+      "texture": {
+        "src": "icons/svg/eye.svg",
+        "tint": "#ff6a3d",
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fit": "contain",
+        "scaleX": 1,
+        "scaleY": 1,
+        "alphaThreshold": 0.75
+      },
+      "sight": {
+        "enabled": true,
+        "range": 0,
+        "angle": 360,
+        "visionMode": "basic",
+        "color": null,
+        "attenuation": 0.1,
+        "brightness": 0,
+        "saturation": 0,
+        "contrast": 0
+      },
+      "flags": {
+        "wall-profile": {
+          "tokenHeight": null
+        },
+        "guided-test": {
+          "id": "viewer"
+        }
+      },
+      "shape": 4,
+      "level": "defaultLevel0000",
+      "_id": "EM8bM67PmkkV21rj",
+      "actorId": null,
+      "actorLink": false,
+      "delta": null,
+      "elevation": 0,
+      "depth": 1,
+      "sort": 0,
+      "locked": false,
+      "lockRotation": false,
+      "rotation": 0,
+      "alpha": 1,
+      "hidden": false,
+      "disposition": -1,
+      "displayBars": 0,
+      "bar1": {
+        "attribute": "health"
+      },
+      "bar2": {
+        "attribute": "power"
+      },
+      "light": {
+        "negative": false,
+        "priority": 0,
+        "alpha": 0.5,
+        "angle": 360,
+        "bright": 0,
+        "color": null,
+        "coloration": 1,
+        "dim": 0,
+        "attenuation": 0.5,
+        "luminosity": 0.5,
+        "saturation": 0,
+        "contrast": 0,
+        "shadows": 0,
+        "animation": {
+          "type": null,
+          "speed": 5,
+          "intensity": 5,
+          "reverse": false
+        },
+        "darkness": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "detectionModes": {},
+      "occludable": {
+        "radius": 0
+      },
+      "ring": {
+        "enabled": false,
+        "colors": {
+          "ring": null,
+          "background": null
+        },
+        "effects": 1,
+        "subject": {
+          "scale": 1,
+          "texture": null
+        }
+      },
+      "turnMarker": {
+        "mode": 1,
+        "animation": null,
+        "src": null,
+        "disposition": false
+      },
+      "movementAction": null,
+      "_movementHistory": [],
+      "_regions": [],
+      "_key": "!scenes.tokens!PsEIfj8Akm8hgetK.EM8bM67PmkkV21rj"
+    }
+  ],
+  "levels": [
+    {
+      "_id": "defaultLevel0000",
+      "name": "Level",
+      "elevation": {
+        "top": 20,
+        "bottom": 0
+      },
+      "background": {
+        "color": "#999999",
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "foreground": {
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "fog": {
+        "src": null
+      },
+      "textures": {
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fit": "fill",
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0
+      },
+      "visibility": {
+        "levels": []
+      },
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "coreVersion": "14.371"
+      },
+      "_key": "!scenes.levels!PsEIfj8Akm8hgetK.defaultLevel0000"
+    }
+  ],
+  "lights": [],
+  "notes": [],
+  "sounds": [],
+  "regions": [],
+  "tiles": [],
+  "walls": [
+    {
+      "c": [
+        0,
+        600,
+        1400,
+        600
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "tX0N2MskYKFOhuwE",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {
+        "wall-profile": {
+          "bottom": 2,
+          "top": 20
+        },
+        "guided-test": {
+          "id": "wall"
+        }
+      },
+      "_key": "!scenes.walls!PsEIfj8Akm8hgetK.tX0N2MskYKFOhuwE"
+    }
+  ],
+  "playlist": null,
+  "playlistSound": null,
+  "journal": null,
+  "journalEntryPage": null,
+  "weather": "",
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "guided-test": {
+      "checks": {
+        "test": "Wall Profile – Heights",
+        "key": "raised",
+        "order": 0,
+        "baseline": [
+          {
+            "do": "setting",
+            "key": "wall-profile.enabled",
+            "value": true
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.lean",
+            "value": true
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.leanInset",
+            "value": 0.5
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.leanRange",
+            "value": 20
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.eyeFromDepth",
+            "value": true
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.defaultWallHeight",
+            "value": 0
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.autoTokenHeight",
+            "value": true
+          },
+          {
+            "do": "setting",
+            "key": "wall-profile.tokenHeightMultiplier",
+            "value": 0.89
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "wall",
+            "changes": {
+              "flags": {
+                "wall-profile": {
+                  "bottom": 2,
+                  "top": 20
+                }
+              }
+            }
+          },
+          {
+            "do": "update",
+            "type": "Token",
+            "id": "viewer",
+            "changes": {
+              "elevation": 0
+            }
+          },
+          {
+            "do": "viewer",
+            "id": "viewer",
+            "x": 900,
+            "y": 900
+          }
+        ],
+        "steps": [
+          {
+            "title": "A token sees the floor under a raised wall",
+            "conditions": "The wall starts 2 ft above the floor and is 20 ft tall. You see through the Player POV token, south of the wall. An orange line marks the wall.",
+            "you": "Look, then press Lower the wall to the floor to compare.",
+            "expect": "The floor beyond the wall shows for almost three squares, with token A on it. Past that it is black.",
+            "pass": "A shows and B does not. With the wall on the floor, everything beyond it is black.",
+            "fail": "Nothing shows beyond the raised wall, or B shows too.",
+            "setup": [
+              {
+                "do": "pan",
+                "x": 375,
+                "y": 600,
+                "scale": 0.85
+              }
+            ],
+            "press": [
+              {
+                "label": "Lower the wall to the floor",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "wall",
+                    "changes": {
+                      "flags": {
+                        "wall-profile": {
+                          "bottom": 0,
+                          "top": 20
+                        }
+                      }
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Raise the wall again",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "wall",
+                      "changes": {
+                        "flags": {
+                          "wall-profile": {
+                            "bottom": 2,
+                            "top": 20
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "title": "A higher token sees over a wall",
+            "conditions": "The wall is 8 ft tall and stands on the floor. The Player POV token stands close to it, 10 ft up.",
+            "you": "Look, then press Bring the token down to compare.",
+            "expect": "A strip of about a square and a half just beyond the wall is dark, and the floor past it shows, with tokens A and B.",
+            "pass": "A and B show. With the token down on the floor, everything beyond the wall is black.",
+            "fail": "Everything beyond the wall is black while the token is up, or no strip is dark.",
+            "setup": [
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "wall",
+                "changes": {
+                  "flags": {
+                    "wall-profile": {
+                      "bottom": 0,
+                      "top": 8
+                    }
+                  }
+                }
+              },
+              {
+                "do": "viewer",
+                "id": "viewer",
+                "x": 900,
+                "y": 700
+              },
+              {
+                "do": "update",
+                "type": "Token",
+                "id": "viewer",
+                "changes": {
+                  "elevation": 10
+                }
+              },
+              {
+                "do": "pan",
+                "x": 375,
+                "y": 600,
+                "scale": 0.85
+              }
+            ],
+            "press": [
+              {
+                "label": "Bring the token down",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Token",
+                    "id": "viewer",
+                    "changes": {
+                      "elevation": 0
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Raise the token again",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Token",
+                      "id": "viewer",
+                      "changes": {
+                        "elevation": 10
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "report": {
+          "modules": [
+            "wall-profile",
+            "lib-wrapper",
+            "penumbra",
+            "slow-doors"
+          ],
+          "settings": [
+            "wall-profile.enabled",
+            "wall-profile.lean",
+            "wall-profile.leanInset",
+            "wall-profile.leanRange",
+            "wall-profile.eyeFromDepth",
+            "wall-profile.defaultWallHeight",
+            "wall-profile.autoTokenHeight",
+            "wall-profile.tokenHeightMultiplier"
+          ]
+        }
+      }
+    }
+  },
+  "_stats": {
+    "coreVersion": "14.371"
+  },
+  "_key": "!scenes!PsEIfj8Akm8hgetK"
+}
