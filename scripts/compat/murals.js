@@ -1,4 +1,4 @@
-// compat/murals.js — Penumbra Wall Murals (optional).
+// compat/murals.js — Wall Murals (optional).
 //
 // Murals draws its own 3D eye shadow for walls with a picture, and since its
 // 0.15.5 for Slow Doors' image-barred doors. While it does that for a door
@@ -11,7 +11,7 @@
 import { moduleActive } from "../host/const.js";
 import { errorOnce } from "../host/log.js";
 
-const MURALS_ID = "penumbra-wall-murals";
+const MURALS_ID = "wall-murals";
 
 export function isActive() {
   return moduleActive(MURALS_ID);

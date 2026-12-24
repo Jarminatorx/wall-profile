@@ -20,7 +20,7 @@ function source(tokenId) {
 
 describe("Wall Murals shadowing", () => {
   let covers = () => false;
-  mods.set("penumbra-wall-murals", { active: true, api: { coversDoorSight: (id, src) => covers(id, src) } });
+  mods.set("wall-murals", { active: true, api: { coversDoorSight: (id, src) => covers(id, src) } });
   const viewer = source("viewer");
 
   it("murals not covering: the piece throws its strip", () => {
@@ -45,12 +45,12 @@ describe("Wall Murals shadowing", () => {
     expect(S.sourceInfo(viewer).walls).toHaveLength(1);
   });
   it("murals inactive: strips as before", () => {
-    mods.get("penumbra-wall-murals").active = false;
+    mods.get("wall-murals").active = false;
     covers = () => true;
     try {
       expect(S.sourceInfo(viewer).walls).toHaveLength(1);
     } finally {
-      mods.delete("penumbra-wall-murals");
+      mods.delete("wall-murals");
     }
   });
 });

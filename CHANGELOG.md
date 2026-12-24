@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Wall Murals 2.0.0 has a new module id, `wall-murals`, and Wall Profile reads that id alone.** Update the two together. With a Wall Murals before 2.0.0 (`penumbra-wall-murals`), Wall Profile shadows a mural's door itself, and a mural that stops neither movement nor sight no longer counts for the lean.
+
 ## 2.0.1
 - **The lean stays steady along a run of low walls.** The lean blended each wall's pull toward its nearest point, so a neighbouring wall's end pulled sideways and the far edge of a wall's shadow dipped at each corner. Each wall now pulls straight toward its own line, and the nearest wall alone sets how far the eye leans. Walls on one line give the same lean all along it; walls at an angle blend; walls on opposite sides cancel. The eye never leans past the nearest wall, so the lean shrinks to nothing as a token crosses one. From Enhanced Wall Height 0.6.6 and 0.6.10.
 - **Every low wall counts for the lean.** A wall that stops movement or sight and throws no strip of Wall Profile's (glass, a one-way wall seen from behind, a mural with sight None) left a gap in a run of walls, and the lean wavered there. It now counts. A wall that stops neither counts only when a provider or Wall Murals says so, as before. From Enhanced Wall Height 0.6.7.
