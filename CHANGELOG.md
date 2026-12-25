@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
 - **A guided test: Wall Profile – Heights.** Seven checks over three scenes: seeing under a raised wall and over a low one, tokens hidden behind a low wall, and the heights on the walls layer. Open it from **Open test library** in the module's settings.
 - **Wall Murals 2.0.0 has a new module id, `wall-murals`, and Wall Profile reads that id alone.** Update the two together. With a Wall Murals before 2.0.0 (`penumbra-wall-murals`), Wall Profile shadows a mural's door itself, and a mural that stops neither movement nor sight no longer counts for the lean.
 
