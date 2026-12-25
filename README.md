@@ -15,7 +15,7 @@ Wall Profile takes the place of [Wall Height](https://github.com/theripper93/wal
 - Floor: the level's base (see Floors).
 - Only token sight. Movement, lights and sound follow the plain height band.
 - Proximity and Reverse Proximity sight walls follow the same rules wherever they block that token (Foundry's own threshold test); where they let it see through, nothing changes. Limited (glass) walls follow the plain height band.
-- Slow Doors' door walls: seeing under them is Slow Doors' own (in every state); strips and token hiding are still this module's, except for a door Penumbra Wall Murals shadows itself for that token.
+- Slow Doors' door walls: seeing under them is Slow Doors' own (in every state); strips and token hiding are still this module's, except for a door Wall Murals shadows itself for that token.
 
 **Shadow strips behind walls lower than the eye.** Looking over a low wall, the floor just behind it is hidden, out to where the line of sight over its top comes down to the floor: (eye − floor) / (eye − top) times the wall's distance. A 6 ft eye over a 3 ft wall loses the floor out to twice the wall's distance; from 50 ft up, a thin band. Over a raised partition seen from above, the floor shows under it, then the hidden band behind it.
 

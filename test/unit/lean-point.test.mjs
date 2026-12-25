@@ -60,18 +60,18 @@ describe("the point stays on the token's side of every wall", () => {
 
 describe("Murals", () => {
   it("a mural wall: no strip from Wall Profile, but the eye leans toward it", () => {
-    mods.set("penumbra-wall-murals", { active: true, api: { castsEyeShadow: id => id === "M" } });
+    mods.set("wall-murals", { active: true, api: { castsEyeShadow: id => id === "M" } });
     try {
       const mural = wallEdge(wall("M", 1, 11), -500, 60, 500, 60, { sight: 0, move: 0 });
       const info = S.sourceInfo(source([mural]));
       expect(info.walls).toHaveLength(0);
       expect(info.lean.y).toBeGreaterThan(30);
     } finally {
-      mods.delete("penumbra-wall-murals");
+      mods.delete("wall-murals");
     }
   });
   it("Murals' castsEyeShadow throwing: reported once, the wall leaves the lean alone", () => {
-    mods.set("penumbra-wall-murals", { active: true, api: { castsEyeShadow: () => { throw new Error("broken"); } } });
+    mods.set("wall-murals", { active: true, api: { castsEyeShadow: () => { throw new Error("broken"); } } });
     const errors = [], error = console.error;
     console.error = (...a) => errors.push(a);
     try {
@@ -83,7 +83,7 @@ describe("Murals", () => {
       expect(errors[0][0]).toMatch(/castsEyeShadow failed/);
     } finally {
       console.error = error;
-      mods.delete("penumbra-wall-murals");
+      mods.delete("wall-murals");
     }
   });
 });
