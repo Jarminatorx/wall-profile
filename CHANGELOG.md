@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Another module can say where the ground is.** `registerProvider` takes `standingBounds` (where a wall really stands) and `groundBehind` (how high the ground is where a line of sight past a wall comes down). Made for Heightmaps: walls on a hill then throw their shadow on the hill. With no such provider nothing changes, and a wall's saved heights are never touched.
+
 ## 2.1.0
 - **A guided test: Wall Profile – Heights.** Seven checks over three scenes: seeing under a raised wall and over a low one, tokens hidden behind a low wall, and the heights on the walls layer. Open it from **Open test library** in the module's settings.
 - **Wall Murals 2.0.0 has a new module id, `wall-murals`, and Wall Profile reads that id alone.** Update the two together. With a Wall Murals before 2.0.0 (`penumbra-wall-murals`), Wall Profile shadows a mural's door itself, and a mural that stops neither movement nor sight no longer counts for the lean.

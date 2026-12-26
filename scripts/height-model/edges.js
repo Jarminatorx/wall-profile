@@ -2,7 +2,7 @@
 // The only file that asks the other modules' adapters in compat/.
 
 import * as murals from "../compat/murals.js";
-import { effectiveWallBounds, sweepBounds, FULL_HEIGHT } from "./heights.js";
+import { placedWallBounds, sweepBounds, FULL_HEIGHT } from "./heights.js";
 import { registeredEdge } from "./registry.js";
 import { seesUnder, shadowsDoor, countsForLean } from "./providers.js";
 
@@ -133,11 +133,11 @@ export function stripSegment(e, view) {
   }
   if (!isPlainWall(e, o, radius) || facesAway(e, o, mode)) {
     if (view.lean > 0 && leansOver(e)) {
-      const { top } = effectiveWallBounds(e.object, view.level);
+      const { top } = placedWallBounds(e.object, view.level);
       if (Number.isFinite(top) && top < view.eye) view.leanWalls.push({ a: point(e.a), b: point(e.b) });
     }
     return null;
   }
-  const { bottom, top } = effectiveWallBounds(e.object, view.level);
+  const { bottom, top } = placedWallBounds(e.object, view.level);
   return { id: e.id, a: point(e.a), b: point(e.b), bottom, top };
 }

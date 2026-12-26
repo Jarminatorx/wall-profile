@@ -29,6 +29,7 @@ import { eye as eyeOf, isToken } from "../height-model/eye.js";
 import { floorAt, levelOfSource } from "../height-model/floor.js";
 import { sourceOrigin, sweptEye, pushedEdges } from "../height-model/sweeps.js";
 import { stripSegment, coveredKey } from "../height-model/edges.js";
+import { groundBehind } from "../height-model/providers.js";
 import { edgeEpoch } from "../host/edge-epoch.js";
 import { leanOf } from "../height-model/lean.js";
 import { revealTexture } from "./token-reveal.js";
@@ -72,7 +73,7 @@ export function sourceInfo(visionSource) {
   const candidates = los.level.edges.getEdges(bounds, { includeInnerBounds: false, includeOuterBounds: false });
   const overhead = [];
   const lean = leanOf(token);
-  // The ground behind every wall of this line of sight: its level's floor.
+  // The ground behind every wall of this line of sight: its level's floor, unless a provider knows better.
   // (A lintel's own floor is the doorway's sill; when the doorway is raised,
   // the lintel below it hides the floor up to the sill.)
   const level = levelOfSource(visionSource);
@@ -92,8 +93,9 @@ export function sourceInfo(visionSource) {
     // behind it can still be wholly hidden (token test only).
     if (Number.isFinite(seg.bottom) && seg.bottom - eye > EPS) { overhead.push(seg); continue; }
     if (!Number.isFinite(seg.top)) continue;
-    const band = shadowBand(eye, floor, seg.bottom, seg.top);   // only for an eye above its top
-    if (band) low.push({ ...seg, floor, ...band });
+    const ground = groundBehind({ o, a: seg.a, b: seg.b, eye, height: seg.top, level }) ?? floor;
+    const band = shadowBand(eye, ground, seg.bottom, seg.top);   // only for an eye above its top
+    if (band) low.push({ ...seg, floor: ground, ...band });
   }
   // One lean point for this eye (lean.js), every wall seen from it.
   const leanAt = eyeLeanPoint(o, [...low, ...view.leanWalls], lean.reach, lean.rangePx);

@@ -85,7 +85,7 @@ export function makeApi() {
     unregisterEdge,
     // An edge changed in place with no registerEdge call: strips are worked out again and wallProfile.edgesChanged fires.
     edgesChanged,
-    // A module's answers about walls: { seesUnder(wallId), shadowsDoor(wallId, visionSource), countsForLean(wallId) }.
+    // A module's answers about walls: { seesUnder(wallId), shadowsDoor(wallId, visionSource), countsForLean(wallId) }, and more (README).
     registerProvider,
     // Whether any module answered readsLightEdges with true.
     lightEdgesRead,
