@@ -21,7 +21,7 @@ describe("fillHoles", () => {
     "...###.##...",
     "............",
     "............"]);
-  const n = R.fillHoles(t.a, t.w, t.h, 128, 0.05);
+  const n = R.fillHoles(t.a, t.w, t.h);
   it("the two enclosed eyes are filled (8 px)", () => {
     expect(n).toBe(8);
     expect(t.a[3 * 12 + 3]).toBe(255);
@@ -43,13 +43,14 @@ describe("fillHoles", () => {
       "#........#",
       "#........#",
       "##########"]);
-    expect(R.fillHoles(ring.a, ring.w, ring.h, 128, 0.05)).toBe(0);
+    expect(R.fillHoles(ring.a, ring.w, ring.h)).toBe(0);
     expect(ring.a[2 * 10 + 4]).toBe(0);
   });
   it("a faint pixel inside counts as a hole", () => {
-    const semi = new Uint8Array([255, 255, 255, 255, 60, 255, 255, 255, 255]);
-    expect(R.fillHoles(semi, 3, 3, 128, 0.5)).toBe(1);
-    expect(semi[4]).toBe(255);
+    const semi = new Uint8Array(49).fill(255);
+    semi[24] = 60;
+    expect(R.fillHoles(semi, 7, 7)).toBe(1);
+    expect(semi[24]).toBe(255);
   });
 });
 
