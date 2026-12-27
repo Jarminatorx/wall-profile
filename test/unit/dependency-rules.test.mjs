@@ -95,9 +95,10 @@ describe("the rule checker", () => {
     ]);
   });
 
-  it("rule 8: the panel kit's host outside ui/", () => {
+  it("rule 8: the panel kit's host outside ui/, and its foundry/ outside host/", () => {
     const kit = part => `import "../../node_modules/panel-kit/${part}/index.js";`;
     expect(breaches({ "core/schema.js": kit("lib"), "ui/sheet.js": kit("host") }).panelKit).toEqual([]);
+    expect(breaches({ "host/art.js": kit("foundry"), "ui/sheet.js": kit("foundry") }).panelKit).toEqual(["ui/sheet.js -> ../../node_modules/panel-kit/foundry/index.js"]);
     expect(breaches({ "vision/strips.js": kit("host") }).panelKit).toEqual(["vision/strips.js -> ../../node_modules/panel-kit/host/index.js"]);
   });
 });

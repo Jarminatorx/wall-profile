@@ -18,6 +18,6 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "panel-kit": "github:rune-goblin/panel-kit#4.0.2"
+    "panel-kit": "github:rune-goblin/panel-kit#4.1.0"
   }
 }

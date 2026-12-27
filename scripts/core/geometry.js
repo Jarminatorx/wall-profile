@@ -7,6 +7,8 @@
 // so the wall's line "pushed away from the viewer by k" is its image under
 // scaling about the viewer's position by k (each point keeps its bearing).
 
+import { nearestShare } from "../../node_modules/panel-kit/lib/segment.js";
+
 export const EPS = 1e-6;
 
 // The push factor, or null when the line of sight past `h` never comes down
@@ -20,20 +22,6 @@ export function pushFactor(eye, floor, h) {
 // A point pushed away from `o` by k.
 export function pushPoint(o, p, k) {
   return { x: o.x + (p.x - o.x) * k, y: o.y + (p.y - o.y) * k };
-}
-
-// The point of segment a-b nearest `o`, as a share of a->b (0..1).
-function nearestShare(o, a, b) {
-  const dx = b.x - a.x, dy = b.y - a.y;
-  const L2 = dx * dx + dy * dy;
-  const t = L2 > 0 ? ((o.x - a.x) * dx + (o.y - a.y) * dy) / L2 : 0;
-  return Math.min(Math.max(t, 0), 1);
-}
-
-// Distance from `o` to the segment a-b.
-export function segmentDistance(o, a, b) {
-  const t = nearestShare(o, a, b);
-  return Math.hypot(a.x + (b.x - a.x) * t - o.x, a.y + (b.y - a.y) * t - o.y);
 }
 
 // The farthest any point of `rect` ({ x, y, width, height }) is from `o`.

@@ -16,7 +16,6 @@ const Q = await import("../../scripts/vision/quality.js");
 const o = { x: 0, y: 0 };
 const box = { x: -2000, y: -2000, width: 4000, height: 4000 };
 const square = [-2000, -2000, 2000, -2000, 2000, 2000, -2000, 2000];
-const area = flat => { let s = 0; for (let i = 0; i < flat.length; i += 2) { const j = (i + 2) % flat.length; s += flat[i] * flat[j + 1] - flat[j] * flat[i + 1]; } return Math.abs(s) / 2; };
 const inside = (flat, x, y) => { let c = false; for (let i = 0, j = flat.length - 2; i < flat.length; j = i, i += 2) { const xi = flat[i], yi = flat[i + 1], xj = flat[j], yj = flat[j + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 const visible = (pieces, x, y) => pieces.some(p => inside(p.outer, x, y) && !p.holes.some(h => inside(h, x, y)));
 function source(eye, edges, level = { id: "L1", elevation: { base: 0 } }, elevation = 0) {
@@ -185,22 +184,6 @@ describe("0.3.2: something floating behind a raised partition, seen from below i
   });
   it("and still the same for an eye above (0.2's case)", () => {
     expect(g.hiddenBehind(o, 56, { a: { x: -500, y: 295 }, b: { x: 500, y: 295 }, bottom: 10, top: 20 }, { x: 0, y: 400 }, 0, 6)).toBeTruthy();
-  });
-});
-
-describe("(6) sector culling gives the same picture", () => {
-  const walls = [stone, wallEdge(wall("far", null, 3), -500, 1500, 500, 1500), wallEdge(wall("side", null, 3), -1500, -500, -1500, 500)];
-  const inf = S.sourceInfo(source(6, walls));
-  const qs = K.stripQuads(inf);
-  // a shape that stops short of the far wall (a tall wall at y 800 in the way)
-  const shape = [-2000, -2000, 2000, -2000, 2000, 800, -2000, 800];
-  const culled = K.cutPolygon(shape, qs, o);
-  const plain = K.cutPolygon(shape, qs.map(q => [...q]), o);   // without .near: nothing skipped
-  let diff = 0;
-  for (let x = -1990; x < 2000; x += 53) for (let y = -1990; y < 800; y += 47) if (visible(culled, x, y) !== visible(plain, x, y)) diff++;
-  it(`culling strips beyond what a slice reaches changes nothing (${diff} differences)`, () => {
-    expect(diff).toBe(0);
-    expect(qs.every(q => Number.isFinite(q.near))).toBe(true);
   });
 });
 

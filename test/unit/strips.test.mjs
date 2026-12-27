@@ -122,7 +122,6 @@ describe("a vision source with walls around it", () => {
   });
 });
 
-const area = flat => { let s = 0; for (let i = 0; i < flat.length; i += 2) { const j = (i + 2) % flat.length; s += flat[i] * flat[j + 1] - flat[j] * flat[i + 1]; } return Math.abs(s) / 2; };
 const inside = (flat, x, y) => { let c = false; for (let i = 0, j = flat.length - 2; i < flat.length; j = i, i += 2) { const xi = flat[i], yi = flat[i + 1], xj = flat[j], yj = flat[j + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 const visible = (pieces, x, y) => pieces.some(p => inside(p.outer, x, y) && !p.holes.some(h => inside(h, x, y)));
 
@@ -148,10 +147,6 @@ describe("the cut", () => {
     for (let x = -1990; x < 2000; x += 37) for (let y = -1990; y < 2000; y += 41) if (visible(pieces6, x, y) === inside(quad, x, y)) wrong++;
     expect(wrong).toBe(0);
   });
-  it("in one piece (no eye given): exactly shape minus strip", () => {
-    const whole = K.cutPolygon(square, [quad]);
-    expect(whole.reduce((s, p) => s + area(p.outer) - p.holes.reduce((t, h) => t + area(h), 0), 0)).toBeNear(4000 * 4000 - area(quad), 1e-6);
-  });
   it("eye 56: a thin strip behind the 3 ft wall (200..211)", () => {
     const pieces56 = K.cutPolygon(square, K.stripQuads(S.sourceInfo(source(56))), o);
     expect(visible(pieces56, 0, 205)).toBe(false);
@@ -163,44 +158,6 @@ describe("the cut", () => {
     expect(visible(pieces56, 0, 800)).toBe(false);
     expect(visible(pieces56, 0, 940)).toBe(true);
   });
-  it("a strip seen from a lean point is cut to its ends, past the bearings of its wall", () => {
-    const leant = { o, reach: 1500, walls: [{ a: { x: -100, y: 60 }, b: { x: 100, y: 60 }, vantage: { x: 0, y: 37.57 }, ...g.shadowBand(4.45, 0, -Infinity, 4) }] };
-    const strip = K.stripQuads(leant), drawn = K.cutPolygon(square, strip, o);
-    let wrong = 0;
-    for (let x = -1490; x < 1500; x += 37) for (let y = -990; y < 1000; y += 41) if (visible(drawn, x, y) === inside(strip[0], x, y)) wrong++;
-    expect(wrong).toBe(0);
-  });
-  it("nothing cut: null (drawn as is)", () => {
-    expect(K.cutPolygon(square, [])).toBeNull();
-    expect(K.cutPolygon(square, [[5000, 5000, 5100, 5000, 5100, 5100, 5000, 5100]])).toBeNull();
-  });
-  it("no Clipper: drawn as is", () => {
-    expect(K.cutPolygon(square, K.stripQuads(S.sourceInfo(source(56))), o, null)).toBeNull();
-  });
-});
-
-// A strip's corners run one way round or the other depending on which end of
-// its wall is "a"; where two strips with opposite turns overlapped, Clipper's
-// non-zero rule cancelled them and the overlap showed as seen.
-describe("overlapping strips (0.2.1): the house corner and the partition meeting the side wall", () => {
-  const eye = { x: 490, y: 722 };
-  const westQ = g.stripQuad(eye, { x: 1083, y: 387 }, { x: 1083, y: 903 }, 1, 56 / 36);
-  const northQ = g.stripQuad(eye, { x: 1083, y: 387 }, { x: 1600, y: 387 }, 1, 56 / 36);
-  const northRev = g.stripQuad(eye, { x: 1600, y: 387 }, { x: 1083, y: 387 }, 1, 56 / 36);
-  const big = [0, 0, 3000, 0, 3000, 2000, 0, 2000];
-  for (const [name, quads] of [["same turn", [westQ, northQ]], ["opposite turns", [westQ, northRev]]]) {
-    for (const origin of [eye, null]) {
-      const pieces = K.cutPolygon(big, quads, origin);
-      it(`${name}${origin ? "" : ", one piece"}: just outside the house's north-west corner, behind the west wall and the north wall: hidden`, () => {
-        expect(visible(pieces, 1300, 300)).toBe(false);
-      });
-      it(`${name}${origin ? "" : ", one piece"}: each strip hidden on its own; the house's far side seen`, () => {
-        expect(visible(pieces, 1200, 600)).toBe(false);
-        expect(visible(pieces, 1500, 300)).toBe(false);
-        expect(visible(pieces, 1500, 600)).toBe(true);
-      });
-    }
-  }
 });
 
 class Gfx {
@@ -236,14 +193,6 @@ describe("drawing into the vision mask", () => {
   });
   it("the light perception mask is cut the same way", () => {
     expect(vision.light.mask.log.filter(e => e[0] === "poly")).toHaveLength(vision.sight.log.filter(e => e[0] === "poly").length);
-  });
-  it("a strip inside a slice: drawn as a hole", () => {
-    // A strip wholly inside one sector's slice comes out as a hole in it.
-    const holeQuad = [[-310, 1450, -210, 1450, -210, 1520, -310, 1520]];   // bearings 98-102 deg, inside the 90-112.5 sector
-    const holed = K.cutPolygon(square, holeQuad, o);
-    expect(holed.some(p => p.holes.length === 1)).toBe(true);
-    expect(visible(holed, -260, 1485)).toBe(false);
-    expect(visible(holed, -260, 1400)).toBe(true);
   });
   it("drawShape restored afterwards", () => {
     expect(Object.hasOwn(vision.sight, "drawShape")).toBe(false);

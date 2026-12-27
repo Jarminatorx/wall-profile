@@ -3,8 +3,7 @@
     "vision/sight-wrappers.js -> ui/wall-label.js (vision -> ui)"
   ],
   "parts": [
-    "vision/shadow-strips.js -> vision/quality.js",
-    "vision/shadow-strips.js -> vision/token-reveal.js"
+    "vision/shadow-strips.js -> vision/quality.js"
   ],
   "coreGlobals": [],
   "compat": [],

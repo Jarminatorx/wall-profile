@@ -30,15 +30,6 @@ describe("pushPoint", () => {
   });
 });
 
-describe("segmentDistance", () => {
-  it("distance to a segment, middle", () => {
-    expect(g.segmentDistance({ x: 0, y: 0 }, { x: -5, y: 7 }, { x: 5, y: 7 })).toBeNear(7);
-  });
-  it("distance to a segment, end", () => {
-    expect(g.segmentDistance({ x: 0, y: 0 }, { x: 3, y: 4 }, { x: 9, y: 4 })).toBeNear(5);
-  });
-});
-
 describe("farthestCorner", () => {
   it("farthest corner of the bounds", () => {
     expect(g.farthestCorner({ x: 0, y: 0 }, { x: -10, y: -10, width: 40, height: 20 })).toBeNear(Math.hypot(30, 10));

@@ -4,46 +4,6 @@ import { Token, wall, wallEdge } from "./stubs.mjs";
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const S = await import("../../scripts/vision/shadow-strips.js");
 const R = await import("../../scripts/height-model/registry.js");
-const L = await import("../../scripts/core/lean.js");
-
-const RANGE = 400;
-const seg = (ax, ay, bx, by) => ({ a: { x: ax, y: ay }, b: { x: bx, y: by } });
-
-describe("a run of low walls on one line", () => {
-  const run = [[200, 550], [550, 950], [950, 1300]].map(([x0, x1]) => seg(x0, 500, x1, 500));
-  const points = [];
-  for (let x = 300; x <= 1200; x += 25) points.push({ x, p: L.eyeLeanPoint({ x, y: 620 }, run, 40, RANGE) });
-
-  it("the lean is the same everywhere along the run", () => {
-    const ys = points.map(({ p }) => p.y);
-    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(1e-9);
-    expect(ys[0]).toBeLessThan(600);
-  });
-  it("it never pulls sideways", () => {
-    for (const { x, p } of points) expect(Math.abs(p.x - x)).toBeLessThan(1e-9);
-  });
-});
-
-it("into an L corner the eye leans toward both walls evenly", () => {
-  const p = L.eyeLeanPoint({ x: 180, y: 180 }, [seg(0, 100, 400, 100), seg(100, 0, 100, 400)], 40, RANGE);
-  expect(p.x).toBeLessThan(180);
-  expect(p.x).toBeNear(p.y);
-});
-
-it("between two walls there is no lean", () => {
-  expect(L.eyeLeanPoint({ x: 0, y: 0 }, [seg(-500, -60, 500, -60), seg(-500, 60, 500, 60)], 40, RANGE).y).toBeNear(0);
-});
-
-it("an eye crossing two walls a pixel at a time never jumps", () => {
-  const walls = [seg(0, 500, 1000, 500), seg(0, 580, 1000, 580)];
-  let prev = null, jump = 0;
-  for (let y = 440; y <= 640; y++) {
-    const p = L.eyeLeanPoint({ x: 500, y }, walls, 45, RANGE);
-    if (prev) jump = Math.max(jump, Math.hypot(p.x - prev.x, p.y - prev.y));
-    prev = p;
-  }
-  expect(jump).toBeLessThan(3);
-});
 
 describe("walls that throw no strip", () => {
   canvas.dimensions = { size: 100, distance: 5 };

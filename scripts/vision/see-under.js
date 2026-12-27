@@ -32,7 +32,8 @@ import { isToken } from "../height-model/eye.js";
 import { isPlainWall, ownerSeesUnder } from "../height-model/edges.js";
 import { wallBounds, heightsOn } from "../host/height-flags.js";
 import { floorAt, levelOfSweep } from "../height-model/floor.js";
-import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "../core/geometry.js";
+import { segmentDistance } from "../../node_modules/panel-kit/lib/segment.js";
+import { EPS, pushFactor, pushPoint, farthestCorner } from "../core/geometry.js";
 
 // The viewer's eye for this sweep, or null when this sweep isn't a token's
 // sight (movement, light, sound) or heights don't apply here.

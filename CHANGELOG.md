@@ -2,6 +2,7 @@
 
 ## Unreleased
 - **The shadow behind a low wall is dark out to its ends while a token leans over the wall.** With the token close to the wall, floor at both ends of the strip showed as seen, though a token standing there was hidden.
+- Panel kit 4.1.0: Wall Profile and Heightmaps share the code for the lean and for shadows. It looks the same.
 
 ## 2.2.0
 - **The Heights section folds from its title**, and so do Foundry's own sections in the wall and light windows, whichever modules are on.

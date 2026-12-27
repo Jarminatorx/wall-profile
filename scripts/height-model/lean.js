@@ -12,8 +12,9 @@
 // line of sight still use the centre.
 
 import { setting, DEFAULT_RANGE } from "../host/settings.js";
-import { segmentDistance } from "../core/geometry.js";
-import { leanFade, leanToward } from "../core/lean.js";
+import { leanFade } from "../../node_modules/panel-kit/lib/lean.js";
+import { segmentDistance } from "../../node_modules/panel-kit/lib/segment.js";
+import { leanToward } from "../core/lean.js";
 import { sourceOrigin } from "./sweeps.js";
 
 // Lean Range (world, scene units): the lean fades out with the distance to
