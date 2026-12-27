@@ -163,6 +163,13 @@ describe("the cut", () => {
     expect(visible(pieces56, 0, 800)).toBe(false);
     expect(visible(pieces56, 0, 940)).toBe(true);
   });
+  it("a strip seen from a lean point is cut to its ends, past the bearings of its wall", () => {
+    const leant = { o, reach: 1500, walls: [{ a: { x: -100, y: 60 }, b: { x: 100, y: 60 }, vantage: { x: 0, y: 37.57 }, ...g.shadowBand(4.45, 0, -Infinity, 4) }] };
+    const strip = K.stripQuads(leant), drawn = K.cutPolygon(square, strip, o);
+    let wrong = 0;
+    for (let x = -1490; x < 1500; x += 37) for (let y = -990; y < 1000; y += 41) if (visible(drawn, x, y) === inside(strip[0], x, y)) wrong++;
+    expect(wrong).toBe(0);
+  });
   it("nothing cut: null (drawn as is)", () => {
     expect(K.cutPolygon(square, [])).toBeNull();
     expect(K.cutPolygon(square, [[5000, 5000, 5100, 5000, 5100, 5100, 5000, 5100]])).toBeNull();

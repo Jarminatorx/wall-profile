@@ -21,12 +21,18 @@ function clipHalfPlane(flat, ox, oy, dx, dy, sign) {
 const TAU = 2 * Math.PI;
 const norm = a => ((a % TAU) + TAU) % TAU;
 
-// The bearings a strip covers from o: { s, w } (start, width; under pi, as
-// a wall never passes through the eye).
+// The bearings a polygon covers from o: { s, w } (start, width); all round when it reaches round the eye.
+// Every point counts: a strip seen from a lean point spreads wider about the token's centre than its wall.
 function bearings(o, q) {
-  const ta = Math.atan2(q[1] - o.y, q[0] - o.x), tb = Math.atan2(q[3] - o.y, q[2] - o.x);
-  let d = norm(tb - ta); if (d > Math.PI) d -= TAU;
-  return d >= 0 ? { s: norm(ta), w: d } : { s: norm(tb), w: -d };
+  const from = Math.atan2(q[1] - o.y, q[0] - o.x);
+  let lo = 0, hi = 0, at = 0, last = from;
+  for (let i = 2; i < q.length; i += 2) {
+    const a = Math.atan2(q[i + 1] - o.y, q[i] - o.x);
+    let d = norm(a - last); if (d > Math.PI) d -= TAU;
+    at += d; last = a;
+    lo = Math.min(lo, at); hi = Math.max(hi, at);
+  }
+  return hi - lo >= Math.PI ? { s: 0, w: TAU } : { s: norm(from + lo), w: hi - lo };
 }
 function overlaps(a, b) {
   for (const shift of [-TAU, 0, TAU]) if (a.s < b.s + shift + b.w && b.s + shift < a.s + a.w) return true;
