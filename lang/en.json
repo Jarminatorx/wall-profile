@@ -23,14 +23,6 @@
         "Controlled": "My tokens",
         "All": "Every token (GM)"
       },
-      "LiveWallPoints": {
-        "Name": "Live Wall Points",
-        "Hint": "With a wall's configuration window open, the wall stays on the canvas: drag its points and see its heights on it. Changes in the window show once saved (Update Wall). Off: Foundry's preview copy, which shows the window's changes before saving, with the heights on it. This client only; takes effect the next time a wall's window opens."
-      },
-      "ApplyImmediately": {
-        "Name": "Apply Wall Changes Immediately",
-        "Hint": "Changes in a wall's configuration window (heights, restrictions, door state and so on) are saved as soon as you make them, instead of waiting for Update Wall. Any wall. Stands aside while Slow Doors' setting of the same name is on (it does the same). This client only; takes effect the next time a wall's window opens."
-      },
       "ScrollHeights": {
         "Name": "Scroll Wall Heights",
         "Hint": "On the walls layer, hover a wall and use Shift + mouse wheel to raise or lower its Wall Top, or Alt (Option) + wheel for its Wall Bottom, one unit per notch. With several walls selected, hovering one of them changes them all. Saved a moment after you stop. This client only."
@@ -70,10 +62,6 @@
       "TokenHeightMultiplier": {
         "Name": "Token Height Multiplier",
         "Hint": "With Automatic Token Height on, a token's eye sits this many grid distances up per grid space of size: 0.89 puts a size 1 token's eye at about 4.5 ft on a 5 ft grid."
-      },
-      "AdvancedLighting": {
-        "Name": "Advanced Lighting Everywhere",
-        "Hint": "Every light and sound is stopped by walls according to its own elevation and Range Top. Off: only lights and sounds with Advanced Lighting ticked do; the rest follow the eye of the token you control, and use their own range while you control none."
       }
     },
     "Heights": {
@@ -83,13 +71,15 @@
       "TokenHeight": "Token height",
       "TokenHeightHint": "Eye height {height} above the token's elevation, at {eye}.",
       "Automatic": "Automatic",
-      "AdvancedLighting": "Advanced lighting",
-      "AdvancedLightingHint": "Walls stop this light or sound according to its own elevation and range top, instead of the eye of the token you control.",
-      "AdvancedLightingGlobal": "On for every light and sound in Wall Profile's settings.",
       "RangeTop": "Range top",
       "AdvancedVision": "Advanced vision",
       "AdvancedVisionHint": "Walls with a top or bottom block sight, light and movement only within their height.",
       "Distance": "distance"
-    }
+    },
+    "Window": {
+      "Rejected": "The change could not be saved. The window shows the saved value again.",
+      "RestoreFailed": "The window closed, but its changes could not be undone."
+    },
+    "AdvancedLightingRetired": "Wall Profile: Advanced Lighting is now always on. Walls stop every light and sound at its own elevation and Range top. This world had it off, so check the lights that relied on the selected token's eye."
   }
 }

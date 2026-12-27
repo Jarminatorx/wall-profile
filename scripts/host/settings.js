@@ -14,8 +14,6 @@ export const SETTINGS = {
   debug: { scope: "client", type: Boolean, default: false },
   quality: { scope: "client", type: String, default: "high", choices: ["high", "medium", "low"], refresh: "redraw" },
   outlines: { scope: "client", type: String, default: "off", choices: ["off", "controlled", "all"], refresh: "overlay" },
-  liveWallPoints: { scope: "client", type: Boolean, default: true },
-  applyImmediately: { scope: "client", type: Boolean, default: true },
   scrollHeights: { scope: "client", type: Boolean, default: true },
   lean: { scope: "world", type: Boolean, default: true, refresh: "sight" },
   leanInset: { scope: "world", type: Number, default: DEFAULT_INSET, refresh: "sight" },
@@ -25,8 +23,7 @@ export const SETTINGS = {
   defaultWallHeight: { scope: "world", type: Number, default: 0, refresh: "all", hook: "wallProfile.defaultWallHeightChanged" },
   autoTokenHeight: { scope: "world", type: Boolean, default: true, refresh: "all" },
   defaultTokenHeight: { scope: "world", type: Number, default: 6, refresh: "all" },
-  tokenHeightMultiplier: { scope: "world", type: Number, default: 0.89, range: { min: 0.1, max: 2, step: 0.01 }, refresh: "all" },
-  advancedLighting: { scope: "world", type: Boolean, default: true, refresh: "all" }
+  tokenHeightMultiplier: { scope: "world", type: Number, default: 0.89, range: { min: 0.1, max: 2, step: 0.01 }, refresh: "all" }
 };
 
 let bypass = false;

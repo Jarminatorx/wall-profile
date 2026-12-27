@@ -17,7 +17,6 @@
     }));
     const sourceUpdate = d => ({
       _id: d.id,
-      "flags.wall-profile.advancedLighting": d.flags["wall-height"]?.advancedLighting === true,
       "flags.wall-profile.rangeTop": num(d.flags.levels?.rangeTop)
     });
     const lights = scene.lights.filter(l => l.flags["wall-height"] || l.flags.levels?.rangeTop != null).map(sourceUpdate);

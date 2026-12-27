@@ -1,9 +1,6 @@
 // height-model/sweeps.js — what is known of each sweep polygon.
 
-import { setting } from "../host/settings.js";
-import { advancedLighting } from "../host/height-flags.js";
 import { eye, isToken, sourceBounds } from "./eye.js";
-import { currentTokenElevation } from "./viewer.js";
 
 // poly -> { span, eye, pushed }.
 //   span:   the height span { b, t } the sweep tests walls against, set when it is initialised
@@ -63,15 +60,8 @@ function isInstance(object, cls) {
   return typeof cls === "function" && object instanceof cls;
 }
 
-// Whether a light's or sound's sweep runs at the controlled token's eye: Advanced
-// Lighting is off for the world and for the document.
-export function followsViewer(doc) {
-  return !setting("advancedLighting") && !advancedLighting(doc);
-}
-
 // The height span a sweep tests walls against: a token's eye (its feet to
-// its eye when it moves), a light's or sound's own range, or the controlled
-// token's eye for a light with Advanced Lighting off.
+// its eye when it moves), or a light's or sound's own range.
 export function objectSpan(object, type) {
   if (isToken(object)) {
     const e = eye(object);
@@ -79,13 +69,8 @@ export function objectSpan(object, type) {
   }
   const P = foundry.canvas.placeables;
   if (isInstance(object, P.AmbientLight) || isInstance(object, P.AmbientSound)) {
-    const doc = object.document ?? {};
-    const viewer = currentTokenElevation();
-    if (!followsViewer(doc) || viewer === null) {
-      const { bottom, top } = sourceBounds(doc);
-      return { b: bottom, t: top };
-    }
-    return { b: viewer, t: viewer };
+    const { bottom, top } = sourceBounds(object.document ?? {});
+    return { b: bottom, t: top };
   }
   return { b: -Infinity, t: Infinity };
 }

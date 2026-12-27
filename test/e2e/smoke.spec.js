@@ -17,6 +17,7 @@ test('doors follow a token raised to a new elevation, also when a second move in
       walls: [{ c: [500, 500, 700, 500], door: 1, flags: { 'wall-profile': { bottom: 0, top: 10 } } }],
     });
     await scene.view();
+    while (!canvas.ready || canvas.scene !== scene) await new Promise((r) => setTimeout(r, 20));
     const token = canvas.tokens.placeables[0], door = canvas.walls.placeables[0];
     const arrived = async () => { await token.movementAnimationPromise; await new Promise((r) => setTimeout(r, 100)); };
     const visible = () => door.doorControl.isVisible;

@@ -1,5 +1,4 @@
-// height-model/viewer.js — the controlled token's eye: what doors, darkness regions
-// and lights with Advanced Lighting off follow.
+// height-model/viewer.js — the controlled token's eye: what doors and darkness regions follow.
 
 import { heightsOn } from "../host/height-flags.js";
 import { eye } from "./eye.js";

@@ -12,7 +12,7 @@ canvas.perception = { update() {} };
 
 const H = { ...await import("../../scripts/vision/sight-wrappers.js"), ...await import("../../scripts/height-model/eye.js"), ...await import("../../scripts/height-model/sweeps.js"), ...await import("../../scripts/height-model/viewer.js") };
 const S = await import("../../scripts/vision/shadow-strips.js");
-const C = await import("../../scripts/ui/height-config.js");
+const { wallHeights } = await import("../../scripts/ui/live-windows.js");
 const WS = await import("../../scripts/ui/wall-scroll.js");
 const { registerSettings } = await import("../../scripts/host/settings.js");
 const { makeApi } = await import("../../scripts/api.js");
@@ -137,10 +137,9 @@ describe("the api", () => {
 
 describe("stored bounds where people edit heights", () => {
   it("wall sheet: the top stays blank", () => {
-    let html = "";
-    const root = Object.assign(new HTMLElement(), { querySelector: sel => (sel.includes('"door"') ? { closest: () => ({ insertAdjacentHTML: (_, h) => { html = h; } }) } : null) });
-    C.renderWallConfig({ document: wall("c", 0, null).document, setPosition() {} }, root);
-    expect(html).toMatch(/name="flags.wall-profile.top" value=""/);
+    const target = {}, { document } = wall("c", 0, null);
+    wallHeights.mount(target, { document, session: { get: name => name.split(".").reduce((at, key) => at?.[key], document) ?? null, subscribe: () => () => {} } });
+    expect(target.innerHTML).toMatch(/name="flags.wall-profile.top" value=""/);
   });
   it("labels: none on a wall with no heights of its own", () => {
     const line = { children: [], addChild(c) { this.children.push(c); }, removeChild() {} };

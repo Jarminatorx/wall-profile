@@ -6,7 +6,7 @@ Wall Profile takes the place of [Wall Height](https://github.com/theripper93/wal
 
 ## What it does
 
-**Wall and token heights.** A wall's window has a Wall top and Wall bottom; a wall blocks sight, light and movement only within that band. A token sees from its eye (its elevation plus its token height: its own Token height, or worked out from its size). Lights and sounds with Advanced lighting are stopped by walls according to their own elevation and Range top; the rest follow the eye of the token you control, or use their own range while you control none. Door controls and door art show only for doors around that eye. The scene's window has an Advanced vision switch (on by default). Walls with a height show it on the walls layer ("10 / 0").
+**Wall and token heights.** A wall's window has a Wall top and Wall bottom; a wall blocks sight, light and movement only within that band. A token sees from its eye (its elevation plus its token height: its own Token height, or worked out from its size). Walls stop every light and sound according to its own elevation and Range top. Door controls and door art show only for doors around that eye. The scene's window has an Advanced vision switch (on by default). Walls with a height show it on the walls layer ("10 / 0").
 
 **Seeing under raised walls.** A wall whose bottom is above the floor blocks a token whose eye is inside the wall's height band. Looking under it, the token now sees the floor beyond, out to where its line of sight under the wall meets the floor. That is further the closer the eye is to the wall's bottom: a wall 200 px away with its bottom at 10 ft, seen from an eye at 16 ft, uncovers the floor out to 200 × 16 / 6 ≈ 533 px. This is Foundry's real line of sight, so tokens over there are seen too.
 
@@ -26,6 +26,8 @@ Wall Profile takes the place of [Wall Height](https://github.com/theripper93/wal
 
 **Floors.** The floor is the base elevation of the level the token's sight is on (the sweep's own level, not the level you're viewing; 0 without levels). Slow Doors follows the same rule. Heightmaps' terrain later.
 
+**The wall window is live.** A height you type moves the wall's label, sight and light at once. Update Wall keeps the changes; the close button and Escape put back what the window opened with. The wall stays on the canvas, so its points can be dragged with the window open.
+
 **Wall heights from the canvas.** On the walls layer, hover a wall: Shift + wheel raises or lowers its Wall Top, Alt (Option) + wheel its Wall Bottom, one unit a notch. Hovering one of several selected walls changes them all. The numbers on the wall follow at once, and the change is saved when the wheel stops.
 
 **The wall's window.** With a wall's window open, the wall stays live on the canvas (drag its points, see its numbers), and each change in the window is saved as you make it.
@@ -40,15 +42,12 @@ In scenes with Advanced vision on (the default). Elsewhere, Foundry's own vision
 - **Show Wall Heights** (world): on by default. Top / bottom written along walls on the walls layer.
 - **Default Wall Height** (world): 0. A wall with no top of its own stops this high above its bottom, or above its level's floor when it has no bottom; a token whose eye rises above it sees over it. 0: such walls are as tall as the sky. The wall's window, the wheel and the labels show the wall's own heights.
 - **Automatic Token Height** (world): on by default. Eye height from the token's size × **Token Height Multiplier** (world, 0.89) × grid distance. Off: **Default Token Height** (world, 6). A token's own Token height wins.
-- **Advanced Lighting Everywhere** (world): on by default. Every light and sound uses its own height range.
 - **Quality** (client): High (default), Medium, Low. Lower levels draw strips coarser (rougher edges, no slivers thinner than a few pixels) for slower computers; strips still update every time a token's sight changes, and nothing a player can make out changes.
 - **Show Height Outlines** (client): Off, My tokens, or Every token (GM). Outlines shadow strips (orange) and the walls a token sees under (cyan). Every token works out vision for tokens that aren't seeing for you, just for this view, and draws theirs fainter.
 - **Lean Over Low Walls** (world): on by default. Strips behind low walls (and token hiding) are worked out from the edge of the token nearest each wall, less **Lean Inset** (world, 0.5 ft), as if leaning over.
 - **Lean Range** (world): 20 ft. The lean fades out by this distance from the wall.
 - **Eye Height From Token Depth** (world): on. A token's eye height follows its Z size (Z 2: just under 10 ft).
 - **Scroll Wall Heights** (client): on by default. Shift / Alt + wheel over a wall changes its top / bottom.
-- **Live Wall Points** (client): on by default. With a wall's configuration window open, the wall stays on the canvas, so its points can be dragged and its heights stay on it; the window's changes show once saved. Off: Foundry's preview copy (shows unsaved changes, no dragging), with the heights added to it.
-- **Apply Wall Changes Immediately** (client): on by default. Each change in a wall's window is saved as it's made. Stands aside while Slow Doors' setting of the same name is on.
 - **Debug Logging** (client).
 
 ## Works with
@@ -95,7 +94,7 @@ Vision:
 Edges and walls another module owns:
 - `registerEdge(id, { bottom, top, role, wallId? })`: the bounds of an edge the caller makes, kept by edge id (sweeps copy edges; the id survives). `role` is `piece` or `lintel` (both throw shadow strips like walls), `light` (left to its owner) or `other` (an edge its owner handles whole: it throws no strip, `bottom` and `top` are ignored, and `edgeBounds` gives its wall's bounds). `wallId` names the door wall a piece or lintel belongs to. A missing or null `bottom` or `top` is no limit. Registering an id again replaces its bounds; call it again whenever the edge moves.
 - `unregisterEdge(id)`: forgets the edge. Wall Profile also forgets every registered edge when the canvas is torn down, so a module registers its edges again for each scene it draws.
-- `registerProvider(moduleId, { seesUnder?, shadowsDoor?, countsForLean?, appliesWallChanges?, ownsConfigField?, readsLightEdges? })`: the caller's answers about its walls. `seesUnder(wallId)`: the caller looks under this wall itself, so see-under leaves it alone. `shadowsDoor(wallId, visionSource)`: the caller hides this door for this vision source itself, so its pieces and lintels throw no strip for that source. `countsForLean(wallId)`: a wall with no strip of Wall Profile's still pulls the eye's lean point. `appliesWallChanges()`: the caller saves each change in a wall's window itself, so Apply Wall Changes Immediately stands aside. `ownsConfigField(element)`: the caller saves this field of a wall's window itself. Each answer is `true` or `false`, asked in hot loops, so it must be cheap. A provider that throws is reported once and counts as answering no. Registering again replaces the caller's earlier answers.
+- `registerProvider(moduleId, { seesUnder?, shadowsDoor?, countsForLean?, appliesWallChanges?, ownsConfigField?, readsLightEdges? })`: the caller's answers about its walls. `seesUnder(wallId)`: the caller looks under this wall itself, so see-under leaves it alone. `shadowsDoor(wallId, visionSource)`: the caller hides this door for this vision source itself, so its pieces and lintels throw no strip for that source. `countsForLean(wallId)`: a wall with no strip of Wall Profile's still pulls the eye's lean point. `appliesWallChanges` and `ownsConfigField` are accepted and no longer asked: one session of the panel kit saves the wall window. Each answer is `true` or `false`, asked in hot loops, so it must be cheap. A provider that throws is reported once and counts as answering no. Registering again replaces the caller's earlier answers.
 - `edgesChanged()`: the caller changed an edge in place with no `registerEdge` call (Slow Doors holds a door's own Edge open while its pieces block). It counts as a registered edge changing.
 - `lightEdgesRead()`: whether any provider answers `readsLightEdges()` with true. A module that makes `light` edges asks before it places them; a module that draws light from them (Penumbra) registers the answer.
 - Every `registerEdge`, `unregisterEdge`, `edgesChanged` and canvas teardown advances one edge epoch. Each viewer's strips and the outline view are worked out again after it, and the vision is redrawn.

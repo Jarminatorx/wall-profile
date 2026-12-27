@@ -10,7 +10,7 @@ import { drawLabel } from "../ui/wall-label.js";
 import { eye } from "../height-model/eye.js";
 import { sweepBounds, blocks } from "../height-model/heights.js";
 import { levelOfSweep } from "../height-model/floor.js";
-import { followsViewer, recordedSpan, recordSpan, objectSpan, sweepObject } from "../height-model/sweeps.js";
+import { recordedSpan, recordSpan, objectSpan, sweepObject } from "../height-model/sweeps.js";
 import { currentTokenElevation, resetViewer, updateViewer } from "../height-model/viewer.js";
 
 function withinRange(value, bottom, top) {
@@ -51,7 +51,7 @@ function rebuildLightsSoon(placeables) {
 }
 
 const lightsFor = {
-  viewer: () => canvas.lighting.placeables.filter(light => followsViewer(light.document)),
+  viewer: () => [],
   all: () => [...canvas.lighting.placeables, ...canvas.tokens.placeables]
 };
 
@@ -59,7 +59,7 @@ const lightsFor = {
 //   "redraw":  the vision mask (strips are cut as it is drawn)
 //   "sight":   every vision source swept again, then redrawn
 //   "sources": every light, sound and vision source worked out again
-//   "viewer":  every sound and vision source, and the lights that follow the controlled token's eye
+//   "viewer":  every sound and vision source, and no light
 //   "all":     every sound and vision source, and every light's and token's light source built from fresh data
 export function refreshPerception(level) {
   if (!canvas.ready) return;

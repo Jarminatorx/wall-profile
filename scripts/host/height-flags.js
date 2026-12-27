@@ -1,7 +1,7 @@
 // height-flags.js — every height this module stores, under flags["wall-profile"].
 //   Wall:                top, bottom (null: no limit)
 //   Token:               tokenHeight (null or 0: automatic)
-//   AmbientLight, Sound: rangeTop, advancedLighting
+//   AmbientLight, Sound: rangeTop
 //   Scene:               advancedVision (unset: on)
 
 import { MODULE_ID } from "./const.js";
@@ -44,10 +44,6 @@ export function tokenHeight(token) {
 // A light's or sound's top, or null when it has none.
 export function lightRangeTop(source) {
   return finiteOrNull(own(source).rangeTop);
-}
-
-export function advancedLighting(source) {
-  return own(source).advancedLighting === true;
 }
 
 // The scene's Advanced Vision: heights apply unless it is switched off.

@@ -31,17 +31,8 @@ describe("settings and hooks", () => {
     expect(enabled.cfg.default).toBe(true);
     expect(enabled.cfg.type).toBe(Boolean);
   });
-  it("client setting liveWallPoints, on by default", () => {
-    const live = registered.find(r => r.key === "liveWallPoints");
-    expect(live?.cfg.scope).toBe("client");
-    expect(live.cfg.default).toBe(true);
-  });
-  it("applyImmediately setting and renderWallConfig hook", () => {
-    expect(hooks.renderWallConfig?.[0]).toBeTypeOf("function");
-    expect(registered.find(r => r.key === "applyImmediately")?.cfg.default).toBe(true);
-  });
-  it("refreshWall hook for the window copy's label", () => {
-    expect(hooks.refreshWall?.[0]).toBeTypeOf("function");
+  it("the settings with one way left are gone", () => {
+    for (const key of ["liveWallPoints", "applyImmediately", "advancedLighting"]) expect(registered.some(r => r.key === key), key).toBe(false);
   });
   it("client debug setting", () => {
     expect(registered.find(r => r.key === "debug")?.cfg.scope).toBe("client");
@@ -53,11 +44,11 @@ describe("settings and hooks", () => {
 
 describe("wrappers", () => {
   const targets = () => wrappers.map(w => w.target);
-  for (const t of ["WallConfig.prototype._createPreview", "ClockwiseSweepPolygon.prototype._identifyEdges", "CanvasVisibility.prototype.refreshVisibility", "DetectionMode.prototype._testLOS", "ClockwiseSweepPolygon.prototype._testEdgeInclusion"])
+  for (const t of ["ClockwiseSweepPolygon.prototype._identifyEdges", "CanvasVisibility.prototype.refreshVisibility", "DetectionMode.prototype._testLOS", "ClockwiseSweepPolygon.prototype._testEdgeInclusion"])
     it(`wraps ${t}`, () => {
       expect(targets().some(x => x.endsWith(t))).toBe(true);
     });
-  it("WRAPPERs (they always call through); MIXED only on the wall window's preview and door meshes", () => {
+  it("WRAPPERs (they always call through); MIXED only on door meshes", () => {
     for (const w of wrappers) {
       expect(w.id).toBe("wall-profile");
       expect(w.type === "WRAPPER" || (w.type === "MIXED" && /_createPreview|DoorMesh/.test(w.target))).toBe(true);
@@ -198,7 +189,7 @@ describe("Heights: their settings, the line-of-sight filter and the window field
   });
   it("height settings registered", () => {
     const keys = registered.map(r => r.key);
-    for (const k of ["wallLabels", "autoTokenHeight", "defaultTokenHeight", "tokenHeightMultiplier", "advancedLighting"]) expect(keys).toContain(k);
+    for (const k of ["wallLabels", "autoTokenHeight", "defaultTokenHeight", "tokenHeightMultiplier"]) expect(keys).toContain(k);
   });
   it("height setting names from lang/en.json", () => {
     for (const r of registered) expect(r.cfg.config === false || r.cfg.name.startsWith("WALLPROFILE.")).toBe(true);
@@ -207,10 +198,10 @@ describe("Heights: their settings, the line-of-sight filter and the window field
     expect("WallHeight" in globalThis).toBe(false);
   });
   it("no dependency notice", () => {
-    expect(hooks.ready?.length).toBeFalsy();
+    expect(warned).toEqual([]);
   });
   it("height fields hooked into the windows", () => {
-    expect(hooks.renderWallConfig?.length).toBeTypeOf("number");
+    expect(globalThis[Symbol.for("rune-goblin.panel-host.1")].waiting.map(({ window }) => window)).toEqual(expect.arrayContaining(["wall", "light"]));
     expect(hooks.renderSceneConfig?.length).toBe(1);
   });
 });

@@ -14,7 +14,7 @@ import { edgeBounds, edgeRole } from "./height-model/edges.js";
 import { registerEdge, unregisterEdge, edgesChanged } from "./height-model/registry.js";
 import { registerProvider, lightEdgesRead } from "./height-model/providers.js";
 import { vantage, leanShare, leanSettings } from "./height-model/lean.js";
-import { wallConfigSection } from "./ui/height-config.js";
+import { wallConfigSection } from "./ui/live-windows.js";
 
 function controlledWalls() {
   const { controlled, placeables } = canvas.walls;

@@ -141,21 +141,13 @@ describe("sweep spans", () => {
     expect(init(t, "move").b).toBe(10);
     expect(init(t, "move").t).toBeNear(H.eye(t));
   });
-  it("light with Advanced Lighting (on everywhere by default): its own range", () => {
+  it("light: its own range", () => {
     expect(init(light, "light").b).toBe(4);
     expect(init(light, "light").t).toBe(9);
   });
-  it("Advanced Lighting off, no token controlled: its own range", () => {
-    settings.advancedLighting = false;
-    try {
-      expect(init(light, "light").t).toBe(9);
-    } finally {
-      delete settings.advancedLighting;
-    }
-  });
 });
 
-describe("doors and lights follow the controlled token's eye", () => {
+describe("doors follow the controlled token's eye", () => {
   beforeAll(() => {
     canvas.tokens.controlled = [placed(tokenDoc({ elevation: 20, sight: { enabled: true } }))];
     H.updateCurrentTokenElevation();
@@ -170,25 +162,9 @@ describe("doors and lights follow the controlled token's eye", () => {
   it("perception updated when it changes", () => {
     expect(perception.length).toBeGreaterThan(0);
   });
-  it("Advanced Lighting off: the controlled token's eye", () => {
-    settings.advancedLighting = false;
-    try {
-      expect(init(light, "light").b).toBeNear(H.currentTokenElevation());
-      expect(init(light, "light").t).toBeNear(H.currentTokenElevation());
-    } finally {
-      delete settings.advancedLighting;
-    }
-  });
-  it("the light's own Advanced Lighting", () => {
-    settings.advancedLighting = false;
-    light.document.flags["wall-profile"].advancedLighting = true;
-    try {
-      expect(init(light, "light").b).toBe(4);
-      expect(init(light, "light").t).toBe(9);
-    } finally {
-      delete settings.advancedLighting;
-      delete light.document.flags["wall-profile"].advancedLighting;
-    }
+  it("a light keeps its own range beside a controlled token", () => {
+    expect(init(light, "light").b).toBe(4);
+    expect(init(light, "light").t).toBe(9);
   });
   it("door below the eye: hidden with its mesh", () => {
     expect(H.doorVisible.call(door(0, 10), yes)).toBe(false);
@@ -254,7 +230,7 @@ describe("a height change rebuilds the lights it affects, each once", () => {
   const built = [];
   const lightWith = (name, flags = {}) => ({ document: { flags: { "wall-profile": flags } }, initializeLightSource() { built.push(name); } });
   const tokenLit = name => Object.assign(placed(tokenDoc({ sight: { enabled: true } })), { initializeLightSource() { built.push(name); } });
-  const own = lightWith("own heights", { advancedLighting: true }), follows = lightWith("follows");
+  const lamp = lightWith("lamp"), torch = lightWith("torch");
   const first = tokenLit("first"), second = tokenLit("second");
   const rebuilds = async change => {
     built.length = perception.length = 0;
@@ -268,30 +244,23 @@ describe("a height change rebuilds the lights it affects, each once", () => {
   beforeAll(async () => {
     Object.assign(real, { lighting: canvas.lighting, effects: canvas.effects, visibility: canvas.visibility });
     globalThis.foundry.canvas.placeables.regions ??= { RegionMesh: class {} };
-    canvas.lighting = { placeables: [own, follows] };
+    canvas.lighting = { placeables: [lamp, torch] };
     canvas.effects = { illumination: { darknessLevelMeshes: { children: [] }, invalidateDarknessLevelContainer() {} } };
     canvas.visibility = { vision: { light: { global: { meshes: { children: [] } } } } };
     canvas.tokens.placeables = [first, second];
     await rebuilds(() => select(null));
   });
   afterAll(() => {
-    delete settings.advancedLighting;
     Object.assign(canvas, real);
     canvas.tokens.placeables = canvas.tokens.controlled = [];
     H.updateCurrentTokenElevation();
   });
 
-  it("Advanced Lighting on: a token selected rebuilds none, and Foundry is asked for none", async () => {
+  it("a token selected rebuilds none, and Foundry is asked for none", async () => {
     expect(await rebuilds(() => select(first))).toEqual([]);
     expect(perception).toHaveLength(1);
     expect(perception[0]).toMatchObject({ initializeVision: true, initializeSounds: true });
     expect(perception[0]).not.toHaveProperty("initializeLightSources");
-  });
-  it("Advanced Lighting off: the lights that follow the eye, once for a release and a selection together", async () => {
-    settings.advancedLighting = false;
-    second.document.elevation = 30;
-    expect(await rebuilds(() => { select(null); select(second); })).toEqual(["follows"]);
-    delete settings.advancedLighting;
   });
   it("a token's own height: that token's light", async () => {
     H.tokenOnUpdate.call(first, () => {});
@@ -299,13 +268,13 @@ describe("a height change rebuilds the lights it affects, each once", () => {
   });
   it("the scene's Advanced Vision switch: every light and token light", async () => {
     canvas.scene.flags["wall-profile"] = { advancedVision: false };
-    expect(await rebuilds(() => H.updateCurrentTokenElevation())).toEqual(["first", "follows", "own heights", "second"]);
+    expect(await rebuilds(() => H.updateCurrentTokenElevation())).toEqual(["first", "lamp", "second", "torch"]);
     canvas.scene.flags["wall-profile"] = {};
     await rebuilds(() => H.updateCurrentTokenElevation());
   });
   it("a light deleted while it waits is left alone", async () => {
-    expect(await rebuilds(() => { H.refreshPerception("all"); own.destroyed = true; })).toEqual(["first", "follows", "second"]);
-    delete own.destroyed;
+    expect(await rebuilds(() => { H.refreshPerception("all"); lamp.destroyed = true; })).toEqual(["first", "second", "torch"]);
+    delete lamp.destroyed;
   });
 });
 

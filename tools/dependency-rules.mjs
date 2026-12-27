@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "acorn";
 import { analyze } from "eslint-scope";
 
+const PANEL_KIT = "node_modules/panel-kit/";
 const LAYERS = ["core", "host", "compat", "height-model", "vision", "ui", "root"];
 const ROOT_FILES = new Set(["wall-profile.js", "api.js"]);
 
@@ -17,7 +18,8 @@ export const RULES = {
   compat: `4. compat/ is imported only by ${SOLE_HOME.compat}.`,
   rawFlags: `5. Raw flags[MODULE_ID] access appears only in ${SOLE_HOME.rawFlags}.`,
   wraps: `6. libWrapper and direct prototype assignment appear only in ${SOLE_HOME.wraps}.`,
-  cycles: "7. No import cycles."
+  cycles: "7. No import cycles.",
+  panelKit: "8. core/ takes only the panel kit's lib/, and ui/ alone takes the rest of it."
 };
 
 // Present in Node and in browsers alike, so a file that uses them still loads in a unit test.
@@ -118,7 +120,7 @@ function scan(source) {
 }
 
 function resolve(from, specifier, known) {
-  if (!specifier.startsWith(".")) return null;
+  if (!specifier.startsWith(".") || specifier.includes(PANEL_KIT)) return null;
   const target = posix.normalize(posix.join(posix.dirname(from), specifier));
   if (!known.has(target)) throw new Error(`${from} imports ${specifier}, which is no runtime file`);
   return target;
@@ -157,12 +159,14 @@ function recordImport(breaches, file, target) {
 /** The breaches of each rule in `sources`, a map from a path under the module's root to the file's text. */
 export function findBreaches(sources) {
   const known = new Set(Object.keys(sources));
-  const breaches = { layers: [], parts: [], coreGlobals: [], compat: [], rawFlags: {}, wraps: {}, cycles: [] };
+  const breaches = { layers: [], parts: [], coreGlobals: [], compat: [], rawFlags: {}, wraps: {}, cycles: [], panelKit: [] };
   const graph = new Map();
 
   for (const file of [...known].sort()) {
     const { imports, flags, wraps, globals } = scan(sources[file]);
     const targets = [...imports].sort().map(specifier => resolve(file, specifier, known)).filter(Boolean);
+    const allowed = specifier => layerOf(file) === "ui" || specifier.includes(`${PANEL_KIT}lib/`);
+    breaches.panelKit.push(...[...imports].filter(specifier => specifier.includes(PANEL_KIT) && !allowed(specifier)).map(specifier => `${file} -> ${specifier}`));
     for (const target of targets) recordImport(breaches, file, target);
     graph.set(file, new Set(targets));
 

@@ -1,22 +1,12 @@
-// height-config.js — height fields in the wall, light, sound, token and scene
-// windows (height-flags.js).
+// height-config.js — height fields in the sound, token and scene windows.
+// The wall and light windows take theirs through live-windows.js.
 
-import { setting } from "../host/settings.js";
 import { errorOnce } from "../host/log.js";
-import { field, wallBounds, tokenHeight, lightRangeTop, advancedLighting, heightsOn } from "../host/height-flags.js";
+import { field, tokenHeight, lightRangeTop, heightsOn } from "../host/height-flags.js";
 import { eye as eyeOf } from "../height-model/eye.js";
+import { anchor, checkbox, fieldset, formGroup, hint, numberInput, rangeTopRow, t, unitsOf } from "./fields.js";
 
-const KEY = "WALLPROFILE.Heights";
-
-function t(key) {
-  return game.i18n.localize(`${KEY}.${key}`);
-}
-
-function esc(value) {
-  return foundry.utils.escapeHTML(String(value ?? ""));
-}
-
-export function rootOf(app, html) {
+function rootOf(app, html) {
   if (html instanceof HTMLElement) return html;
   return html?.[0] ?? app.element ?? null;
 }
@@ -25,90 +15,19 @@ function has(root, name) {
   return !!root?.querySelector(`[name="${name}"]`);
 }
 
-function anchor(root, name, container) {
-  return root?.querySelector(`[name="${name}"]`)?.closest(container) ?? null;
-}
-
-function unitsOf(scene) {
-  return scene?.grid?.units || game.system.grid.units || t("Distance");
-}
-
-function finiteText(v) {
-  return Number.isFinite(v) ? String(v) : "";
-}
-
-function numberInput(name, value, placeholder) {
-  return `<input type="number" step="any" name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}">`;
-}
-
-function checkbox(name, checked, disabled = false) {
-  const attrs = [`type="checkbox"`, `name="${name}"`];
-  if (checked) attrs.push("checked");
-  if (disabled) attrs.push("disabled");
-  return `<input ${attrs.join(" ")}>`;
-}
-
-function hint(text) {
-  return `<p class="hint">${esc(text)}</p>`;
-}
-
-function formGroup(label, input, { units, hints = [] } = {}) {
-  const unitsHtml = units ? ` <span class="units">(${esc(units)})</span>` : "";
-  return `<div class="form-group"><label>${esc(label)}${unitsHtml}</label><div class="form-fields">${input}</div>${hints.join("")}</div>`;
-}
-
-function fieldset(groups) {
-  return `<fieldset><legend>${esc(t("Legend"))}</legend>${groups.join("")}</fieldset>`;
-}
-
 function fitted(app, added) {
   if (added) app.setPosition({ height: "auto" });
   return added;
 }
 
-// api.wallConfigSection: the fieldset renderWallConfig adds to a wall's window, or null.
-export function wallConfigSection(root) {
-  return anchor(root, field("top"), "fieldset");
-}
-
-export function renderWallConfig(app, html) {
+export function renderAmbientSoundConfig(app, html) {
   const root = rootOf(app, html);
-  if (!root || !heightsOn() || has(root, field("top"))) return false;
-  const after = anchor(root, "door", "fieldset");
-  if (!after) return false;
-  const { top, bottom } = wallBounds(app.document);
-  after.insertAdjacentHTML("afterend", fieldset([
-    formGroup(t("WallTop"), numberInput(field("top"), finiteText(top), "Infinity")),
-    formGroup(t("WallBottom"), numberInput(field("bottom"), finiteText(bottom), "-Infinity"))
-  ]));
+  if (!root || !heightsOn() || has(root, field("rangeTop"))) return false;
+  const elevation = anchor(root, "elevation", ".form-group");
+  if (!elevation) return false;
+  elevation.insertAdjacentHTML("afterend", rangeTopRow(lightRangeTop(app.document), app.document.parent));
   return fitted(app, true);
 }
-
-export function renderAmbientLightConfig(app, html) {
-  const root = rootOf(app, html);
-  if (!root || !heightsOn()) return false;
-  const doc = app.document ?? {};
-  let added = false;
-  const lightingName = field("advancedLighting");
-  const walls = anchor(root, "walls", ".form-group");
-  if (walls && !has(root, lightingName)) {
-    const global = setting("advancedLighting");
-    const hints = [global && hint(t("AdvancedLightingGlobal")), hint(t("AdvancedLightingHint"))].filter(Boolean);
-    const own = advancedLighting(doc);
-    walls.insertAdjacentHTML("afterend", formGroup(t("AdvancedLighting"), checkbox(lightingName, own, global), { hints }));
-    added = true;
-  }
-  const rangeName = field("rangeTop");
-  const elevation = anchor(root, "elevation", ".form-group");
-  if (elevation && !has(root, rangeName)) {
-    const input = numberInput(rangeName, finiteText(lightRangeTop(doc)), "Infinity");
-    elevation.insertAdjacentHTML("afterend", formGroup(t("RangeTop"), input, { units: unitsOf(doc.parent) }));
-    added = true;
-  }
-  return fitted(app, added);
-}
-
-export const renderAmbientSoundConfig = renderAmbientLightConfig;
 
 function round2(v) {
   return Math.round(v * 100) / 100;
@@ -126,7 +45,7 @@ export function renderTokenConfig(app, html) {
   if (app.document?.object) {
     const eye = eyeOf(app.document);
     const height = round2(eye - Number(data.elevation ?? 0));
-    hints.push(hint(game.i18n.format(`${KEY}.TokenHeightHint`, { height, eye: round2(eye) })));
+    hints.push(hint(game.i18n.format("WALLPROFILE.Heights.TokenHeightHint", { height, eye: round2(eye) })));
   }
   const input = numberInput(name, value, t("Automatic"));
   after.insertAdjacentHTML("afterend", formGroup(t("TokenHeight"), input, { units: unitsOf(canvas.scene), hints }));
@@ -147,8 +66,6 @@ export function renderSceneConfig(app, html) {
 }
 
 const RENDERERS = {
-  renderWallConfig,
-  renderAmbientLightConfig,
   renderAmbientSoundConfig,
   renderTokenConfig,
   renderPrototypeTokenConfig: renderTokenConfig,

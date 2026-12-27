@@ -1,7 +1,7 @@
 // The height fields in Foundry's windows (height-config.js), on a fake DOM
 // holding the V14 14.371 fields each one is placed beside.
 import { describe, it, expect } from "vitest";
-import { settings } from "./stubs.mjs";
+import "./stubs.mjs";
 
 // Fields by name; insertAdjacentHTML records the names it adds.
 function fakeRoot(names) {
@@ -27,60 +27,22 @@ const app = (document, extra = {}) => ({ document, setPosition() {}, ...extra })
 
 const C = await import("../../scripts/ui/height-config.js");
 
-describe("wall config", () => {
-  const { root, added } = fakeRoot(["door"]);
-  const wall = { flags: { "wall-profile": { top: 10, bottom: null } } };
-  it("wall: heights after the door fieldset", () => {
-    expect(C.renderWallConfig(app(wall), root)).toBeTruthy();
+describe("sound config", () => {
+  const sound = { flags: { "wall-profile": { rangeTop: 15 } }, parent: { grid: { units: "ft" } } };
+  it("Range Top after Elevation, in scene units, once", () => {
+    const { root, added } = fakeRoot(["walls", "elevation"]);
+    expect(C.renderAmbientSoundConfig(app(sound), root)).toBe(true);
+    expect(C.renderAmbientSoundConfig(app(sound), root)).toBe(false);
     expect(added).toHaveLength(1);
-    expect(added[0].after).toBe("door");
+    expect(added[0].after).toBe("elevation");
+    expect(added[0].html).toMatch(/\(ft\).*name="flags.wall-profile.rangeTop" value="15"/);
   });
-  it("wall: top 10, bottom blank (no limit)", () => {
-    expect(added[0].html).toMatch(/name="flags.wall-profile.top" value="10"/);
-    expect(added[0].html).toMatch(/name="flags.wall-profile.bottom" value=""/);
-  });
-  it("wall: not added twice on re-render", () => {
-    expect(C.renderWallConfig(app(wall), root)).toBe(false);
-    expect(added).toHaveLength(1);
-  });
-  it("Advanced Vision off: no wall heights", () => {
+  it("nothing where the scene's Advanced Vision is off", () => {
     canvas.scene.flags["wall-profile"] = { advancedVision: false };
     try {
-      const off = fakeRoot(["door"]);
-      expect(C.renderWallConfig(app({ flags: {} }), off.root)).toBe(false);
-      expect(off.added).toHaveLength(0);
+      expect(C.renderAmbientSoundConfig(app(sound), fakeRoot(["elevation"]).root)).toBe(false);
     } finally {
       canvas.scene.flags["wall-profile"] = {};
-    }
-  });
-  it("no anchor: nothing added, no error", () => {
-    expect(C.renderWallConfig(app({ flags: {} }), fakeRoot([]).root)).toBe(false);
-  });
-});
-
-describe("light and sound config", () => {
-  const { root, added } = fakeRoot(["walls", "elevation"]);
-  const light = { flags: { "wall-profile": { rangeTop: 15 } }, parent: { grid: { units: "ft" } } };
-  it("light: fields added", () => {
-    expect(C.renderAmbientLightConfig(app(light), root)).toBeTruthy();
-  });
-  it("light: Advanced Lighting after Walls, disabled while on everywhere", () => {
-    expect(added[0].after).toBe("walls");
-    expect(added[0].html.replace(/ checked/, "")).toMatch(/advancedLighting" +disabled/);
-  });
-  it("light: Range Top after Elevation, in scene units", () => {
-    expect(added[1].after).toBe("elevation");
-    expect(added[1].html).toMatch(/name="flags.wall-profile.rangeTop" value="15"/);
-    expect(added[1].html).toMatch(/\(ft\)/);
-  });
-  it("sound: its own Advanced Lighting ticked and editable", () => {
-    settings.advancedLighting = false;
-    try {
-      const again = fakeRoot(["walls", "elevation"]);
-      C.renderAmbientSoundConfig(app({ flags: { "wall-profile": { advancedLighting: true } } }), again.root);
-      expect(again.added[0].html).toMatch(/advancedLighting" checked>/);
-    } finally {
-      delete settings.advancedLighting;
     }
   });
 });

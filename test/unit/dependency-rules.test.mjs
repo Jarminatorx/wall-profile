@@ -12,7 +12,7 @@ describe("the runtime files and the dependency rules of the architecture review"
 });
 
 describe("the rule checker", () => {
-  const clean = { layers: [], parts: [], coreGlobals: [], compat: [], rawFlags: {}, wraps: {}, cycles: [] };
+  const clean = { layers: [], parts: [], coreGlobals: [], compat: [], rawFlags: {}, wraps: {}, cycles: [], panelKit: [] };
   const breaches = sources => findBreaches({ "core/maths.js": "", "host/log.js": "", "height-model/eye.js": "", ...sources });
 
   it("accepts imports that run downward", () => {
@@ -93,5 +93,11 @@ describe("the rule checker", () => {
       "5. Raw flags[MODULE_ID] access appears only in host/height-flags.js. b.js has 1 sites, 0 recorded",
       "7. No import cycles. c.js <-> d.js"
     ]);
+  });
+
+  it("rule 8: the panel kit's host outside ui/", () => {
+    const kit = part => `import "../../node_modules/panel-kit/${part}/index.js";`;
+    expect(breaches({ "core/schema.js": kit("lib"), "ui/sheet.js": kit("host") }).panelKit).toEqual([]);
+    expect(breaches({ "vision/strips.js": kit("host") }).panelKit).toEqual(["vision/strips.js -> ../../node_modules/panel-kit/host/index.js"]);
   });
 });

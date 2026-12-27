@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0
+- **The Heights section folds from its title**, and so do Foundry's own sections in the wall and light windows, whichever modules are on.
+- **The wall window edits the wall live.** A height moves its label, sight and light as you type, and saves once you leave the box. Update Wall keeps the changes. The close button and Escape put back what the window opened with. The wall stays on the canvas, so its points can be dragged while the window is open, and a dragged point stays where you left it.
+- **Live Wall Points and Apply Wall Changes Immediately are gone from the settings.** Both are always on.
+- **Advanced Lighting is always on.** Walls stop every light and sound at its own elevation and Range top. The tick is gone from the light and sound windows, and Advanced Lighting Everywhere is gone from the settings. A world that had the setting off loses one behaviour: its lights no longer follow the eye of the token you control. The GM sees one notice about it. Give those lights a Range top if walls now cut them short.
+- **Beside an older Slow Doors (2.2 or earlier) or Penumbra (2.7 or earlier), the window saves as it did before**, because the older module saves it itself. Closing then restores nothing.
+
 ## 2.1.0
 - **A guided test: Wall Profile – Heights.** Seven checks over three scenes: seeing under a raised wall and over a low one, tokens hidden behind a low wall, and the heights on the walls layer. Open it from **Open test library** in the module's settings.
 - **Wall Murals 2.0.0 has a new module id, `wall-murals`, and Wall Profile reads that id alone.** Update the two together. With a Wall Murals before 2.0.0 (`penumbra-wall-murals`), Wall Profile shadows a mural's door itself, and a mural that stops neither movement nor sight no longer counts for the lean.
