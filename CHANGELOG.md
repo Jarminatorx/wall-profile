@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- **A token seen over a low wall shows whole, exactly as its art is.** While it stood in the dark strip, Foundry's soft vision edge ate into it: thin lines faded or vanished. Gaps in the art, such as eyes, are no longer filled with the floor behind them. The floor around the token stays hidden, as before.
+- **A token seen over a low wall shows whole, exactly as its art is.** While it stood in the dark strip, Foundry's soft vision edge ate into it: thin lines faded or vanished. Gaps in the art, such as eyes, are no longer filled with the floor behind them. The floor around the token stays hidden, as before. A token standing at the strip's edge is no longer cut off there.
 
 ## 2.3.0
 - **Another module can say where the ground is.** `registerProvider` takes `standingBounds` (where a wall really stands) and `groundBehind` (how high the ground is where a line of sight past a wall comes down). Walls on a hill then throw their shadow on the hill. With no such provider nothing changes, and a wall's saved heights are never touched.

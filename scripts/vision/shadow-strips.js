@@ -38,7 +38,7 @@ import { leanOf } from "../height-model/lean.js";
 import { quality, simplify, QUALITY } from "./quality.js";
 import { EPS, shadowBand, farthestCorner, hiddenBehind } from "../core/geometry.js";
 import { vantageFor } from "../core/lean.js";
-import { stripQuads, insideFlat } from "../core/strips.js";
+import { stripQuads, overlapsRect } from "../core/strips.js";
 import { deepFreeze } from "../core/freeze.js";
 
 // A source's los polygon -> { info, epoch, doorIds, covered }: its low walls
@@ -140,9 +140,17 @@ function quadsOf(info) {
 }
 
 
-// Whether this viewer's floor at p is hidden (in a strip).
-export function inShadow(info, p) {
-  return quadsOf(info).some(q => insideFlat(q, p.x, p.y));
+// Whether a strip of this viewer reaches over any of a rectangle.
+export function shadowTouches(info, rect) {
+  return quadsOf(info).some(q => overlapsRect(q, rect));
+}
+
+// The square a token's art fits in: its own space, or more where the art is drawn larger, and a margin for the soft edge
+// Foundry's blur gives a strip.
+function artSquare(token) {
+  const { x, y } = token.center;
+  const side = Math.max(token.w ?? 0, token.h ?? 0, Math.abs(token.mesh?.width ?? 0), Math.abs(token.mesh?.height ?? 0)) + canvas.dimensions.size / 5;
+  return { x: x - side / 2, y: y - side / 2, width: side, height: side };
 }
 
 // The pieces to draw for one shape of a viewer, cached on the shape.
@@ -229,8 +237,10 @@ export function revealSeenTokens(vision, infos) {
   const sharp = [], canBeSharp = hookVisionMask();
   for (const token of canvas.tokens.placeables) {
     if (token.isPreview) continue;
-    const c = token.center;
-    if (!c || !infos.some(info => inShadow(info, c))) continue;
+    if (!token.center) continue;
+    // Any of it: a token standing at a strip's edge would be cut off there like the floor.
+    const square = artSquare(token);
+    if (!infos.some(info => shadowTouches(info, square))) continue;
     let seen = false;
     try { seen = token.isVisible === true; }
     catch (err) { errorOnce("strips.isVisible", "a token's visibility failed; tokens in shadow strips stay hidden", err); }

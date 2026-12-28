@@ -20,12 +20,24 @@ export function stripQuads(info, minStrip = 0) {
   return out;
 }
 
-// Whether (x, y) is inside the flat polygon (even-odd).
-export function insideFlat(flat, x, y) {
-  let c = false;
+// Whether a strip (flat [x, y, ...], convex) reaches over any of a rectangle; edges that only meet don't count.
+export function overlapsRect(flat, { x, y, width, height }) {
+  const corners = [x, y, x + width, y, x + width, y + height, x, y + height];
+  const span = (points, nx, ny) => {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < points.length; i += 2) {
+      const d = points[i] * nx + points[i + 1] * ny;
+      lo = Math.min(lo, d); hi = Math.max(hi, d);
+    }
+    return { lo, hi };
+  };
+  const apart = (nx, ny) => {
+    const s = span(flat, nx, ny), r = span(corners, nx, ny);
+    return s.hi <= r.lo || r.hi <= s.lo;
+  };
+  if (apart(1, 0) || apart(0, 1)) return false;
   for (let i = 0, j = flat.length - 2; i < flat.length; j = i, i += 2) {
-    const yi = flat[i + 1], yj = flat[j + 1];
-    if ((yi > y) !== (yj > y) && x < (flat[j] - flat[i]) * (y - yi) / (yj - yi) + flat[i]) c = !c;
+    if (apart(flat[i + 1] - flat[j + 1], flat[j] - flat[i])) return false;
   }
-  return c;
+  return true;
 }

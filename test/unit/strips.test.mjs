@@ -6,6 +6,7 @@ import { Token, AmbientLight, settings, wall, wallEdge, ownedEdge } from "./stub
 globalThis.ClipperLib = createRequire(import.meta.url)("clipper-lib");
 const g = await import("../../scripts/core/geometry.js");
 const S = await import("../../scripts/vision/shadow-strips.js");
+const { overlapsRect } = await import("../../scripts/core/strips.js");
 const { K } = await import("./cutting.mjs");
 
 describe("the band behind a wall", () => {
@@ -212,6 +213,27 @@ describe("drawing into the vision mask", () => {
     } finally {
       settings.enabled = true;
     }
+  });
+});
+
+describe("a token at a strip's edge", () => {
+  // Eye 6, a 3 ft wall 200 px away: the strip runs from y 200 to 400.
+  const info = S.sourceInfo(viewer);
+  const token = y => ({ x: -50, y, width: 100, height: 100 });
+  it("wholly in it, or only partly (its centre on the seen floor past the edge): touched", () => {
+    expect(S.shadowTouches(info, token(250))).toBe(true);
+    expect(S.shadowTouches(info, token(370))).toBe(true);
+  });
+  it("wholly past it, short of the wall, or beside it: not touched", () => {
+    expect(S.shadowTouches(info, token(401))).toBe(false);
+    expect(S.shadowTouches(info, token(99))).toBe(false);
+    expect(S.shadowTouches(info, { x: 1500, y: 250, width: 100, height: 100 })).toBe(false);
+  });
+  it("a strip thinner than the token, crossing its middle: touched", () => {
+    expect(overlapsRect([-500, 40, 500, 40, 500, 45, -500, 45], { x: 0, y: 0, width: 100, height: 100 })).toBe(true);
+  });
+  it("a slanted strip whose bounding box alone meets it: not touched", () => {
+    expect(overlapsRect([0, 100, 100, 0, 110, 10, 10, 110], { x: 0, y: 0, width: 45, height: 45 })).toBe(false);
   });
 });
 
