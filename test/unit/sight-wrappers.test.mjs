@@ -209,6 +209,13 @@ describe("a token that slides to a new elevation", () => {
 });
 
 describe("a token update that moves its eye redraws the sources", () => {
+  it("a token never updated before, standing up: redrawn the first time too", () => {
+    const croucher = placed(tokenDoc({ flags: { "wall-profile": { tokenHeight: 1 } } }));
+    const count = perception.length;
+    croucher.document.flags["wall-profile"] = {};
+    H.tokenOnUpdate.call(croucher, () => {});
+    expect(perception.length).toBe(count + 1);
+  });
   it("same eye: nothing redrawn", () => {
     H.tokenOnUpdate.call(mover, () => {});
     before = perception.length;

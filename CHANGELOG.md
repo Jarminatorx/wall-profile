@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **A token's first height change shows at once.** The first time a token stood up, crouched or changed its Z size, what everyone saw wasn't redrawn: behind a low wall its name could appear without its picture.
+
 ## 2.3.1
 - **A token seen over a low wall shows whole, exactly as its art is.** While it stood in the dark strip, Foundry's soft vision edge ate into it: thin lines faded or vanished. Gaps in the art, such as eyes, are no longer filled with the floor behind them. The floor around the token stays hidden, as before. A token standing at the strip's edge is no longer cut off there.
 

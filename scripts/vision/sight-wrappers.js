@@ -117,11 +117,12 @@ export function sourceDataAtEye(wrapped, ...args) {
 
 // A token update that moves its eye (a Token Height or Z size change) redraws
 // what every source sees. Of the lights, only the token's own sits at that eye.
+// A token's first update has no eye to compare with, so it redraws too.
 const lastEye = new WeakMap();
 export function tokenOnUpdate(wrapped, ...args) {
   const result = wrapped(...args);
   const e = eye(this);
-  if (lastEye.has(this) && lastEye.get(this) !== e) {
+  if (lastEye.get(this) !== e) {
     refreshPerception("viewer");
     rebuildLightsSoon([this]);
   }
