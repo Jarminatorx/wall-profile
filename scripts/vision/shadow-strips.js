@@ -33,7 +33,6 @@ import { sourceOrigin, sweptEye, pushedEdges } from "../height-model/sweeps.js";
 import { stripSegment, coveredKey } from "../height-model/edges.js";
 import { groundBehind } from "../height-model/providers.js";
 import { edgeEpoch } from "../host/edge-epoch.js";
-import { revealTexture } from "../host/token-art.js";
 import { ALPHA_TO_RED, hookVisionMask, drawSharpInMask } from "../host/vision-mask.js";
 import { leanOf } from "../height-model/lean.js";
 import { quality, simplify, QUALITY } from "./quality.js";
@@ -214,14 +213,10 @@ function silhouette(token) {
   const mesh = token.mesh;
   if (!mesh?.texture) return null;
   alphaFilter ??= new PIXI.Filter(undefined, ALPHA_TO_RED);
-  // The art with its small enclosed holes filled (the kit's revealTexture), so a
-  // face's eyes aren't dark holes.
-  const art = revealTexture(mesh.texture);
-  const s = new PIXI.Sprite(art.texture);
+  const s = new PIXI.Sprite(mesh.texture);
   if (mesh.anchor) s.anchor.set(mesh.anchor.x, mesh.anchor.y);
   if (mesh.localTransform && (!mesh.parent || mesh.parent === canvas.primary)) s.transform.setFromMatrix(mesh.localTransform);
   else { s.position.set(mesh.x ?? token.center.x, mesh.y ?? token.center.y); s.scale.set(mesh.scale.x, mesh.scale.y); s.rotation = mesh.rotation ?? 0; }
-  if (art.sx !== 1 || art.sy !== 1) s.scale.set(s.scale.x * art.sx, s.scale.y * art.sy);
   s.filters = [alphaFilter];
   s.eventMode = "none";
   return s;

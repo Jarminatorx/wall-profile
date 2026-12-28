@@ -29,7 +29,7 @@ test('a token leaning over a low wall sees none of the floor in its shadow, out 
   expect(seen).toEqual({ before: true, middle: false, left: false, right: false, beyond: true });
 });
 
-test('the art of a token seen over a low wall is revealed with its small holes filled', async ({ gmPage }) => {
+test('a token seen over a low wall is revealed by its own art, gaps and all', async ({ gmPage }) => {
   await gmPage.route('**/modules/wall-profile/e2e-art.png', async (route) => route.fulfill({ contentType: 'image/png', body: await holedArt(gmPage) }));
   await gmPage.evaluate(async (name) => {
     const scene = await Scene.create({
@@ -46,5 +46,5 @@ test('the art of a token seen over a low wall is revealed with its small holes f
     canvas.tokens.placeables.find((t) => t.name === 'viewer').control();
   }, SCENE);
 
-  await expect.poll(() => revealedArt(gmPage)).toEqual([{ side: 256, hole: 255, outside: 0, width: 100 }]);
+  await expect.poll(() => revealedArt(gmPage)).toEqual([{ side: 512, hole: 0, outside: 0, width: 100 }]);
 });
