@@ -2,6 +2,7 @@
 
 ## Unreleased
 - **The shadow behind a low wall is dark out to its ends while a token leans over the wall.** With the token close to the wall, floor at both ends of the strip showed as seen, though a token standing there was hidden.
+- Panel kit 4.3.0: Foundry's own numbers in the wall and light windows drag sideways, and its range pickers are the kit's slider and box. A drag on a number box saves once, on release.
 - Panel kit 4.2.0: rows and sections that the wall window shows or hides slide open and shut. The window keeps its height and scrolls to reach them.
 - Panel kit 4.1.0: Wall Profile and Heightmaps share the code for the lean and for shadows. It looks the same.
 
