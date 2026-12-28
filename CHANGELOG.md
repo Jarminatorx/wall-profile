@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.1
 - **A token seen over a low wall shows whole, exactly as its art is.** While it stood in the dark strip, Foundry's soft vision edge ate into it: thin lines faded or vanished. Gaps in the art, such as eyes, are no longer filled with the floor behind them. The floor around the token stays hidden, as before. A token standing at the strip's edge is no longer cut off there.
 
 ## 2.3.0
