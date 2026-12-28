@@ -7,23 +7,60 @@
 import { restoreTargetAfter } from "../../node_modules/panel-kit/foundry/render.js";
 import { errorOnce } from "./log.js";
 
+// Writes the mask's red from the art's alpha. Doubled: at its own half-clear edge pixels the art, faint already, would be
+// dimmed a second time into a dark rim.
+export const ALPHA_TO_RED = `varying vec2 vTextureCoord;
+uniform sampler2D uSampler;
+void main(void) {
+  float a = min(1.0, 2.0 * texture2D(uSampler, vTextureCoord).a);
+  gl_FragColor = vec4(a, 0.0, 0.0, a);
+}`;
+
+const QUAD_VERTEX = `attribute vec2 aVertexPosition;
+attribute vec2 aTextureCoord;
+uniform mat3 projectionMatrix;
+varying vec2 vTextureCoord;
+void main(void) {
+  vTextureCoord = aTextureCoord;
+  gl_Position = vec4((projectionMatrix * vec3(aVertexPosition, 1.0)).xy, 0.0, 1.0);
+}`;
+
 const reachesOurs = new WeakSet();   // mask render functions that are ours, or have been seen to call ours
 let sprites = [];
 let draws = 0;
 let broken = false;
 
+let quad = null;
+
+function quadMesh() {
+  if (quad) return quad;
+  const geometry = new PIXI.Geometry()
+    .addAttribute("aVertexPosition", new PIXI.Buffer(new Float32Array(8), false), 2)
+    .addAttribute("aTextureCoord", new PIXI.Buffer(new Float32Array(8), false), 2)
+    .addIndex([0, 1, 2, 0, 2, 3]);
+  return quad = new PIXI.Mesh(geometry, PIXI.Shader.from(QUAD_VERTEX, ALPHA_TO_RED, { uSampler: PIXI.Texture.EMPTY }));
+}
+
+function fill(buffer, values) {
+  buffer.data.set(values);
+  buffer.update();
+}
+
+// Drawn as plain quads: Foundry renders the mask while a filter of its own is under way, and PIXI sends a filtered
+// sprite's result to that one's target, not to the one bound here.
 function drawSharp(renderer, target) {
   renderer.batch.flush();
   restoreTargetAfter(renderer, () => {
     renderer.renderTexture.bind(target);
+    const mesh = quadMesh();
     for (const sprite of sprites) {
       if (sprite.destroyed) continue;
-      for (const filter of sprite.filters ?? []) filter.resolution = target.resolution;
-      sprite.renderable = true;
-      try { sprite.render(renderer); }
-      finally { sprite.renderable = false; }
+      sprite.calculateVertices();
+      fill(mesh.geometry.getBuffer("aVertexPosition"), sprite.vertexData);
+      fill(mesh.geometry.getBuffer("aTextureCoord"), sprite.texture._uvs.uvsFloat32);
+      mesh.shader.uniforms.uSampler = sprite.texture;
+      mesh.render(renderer);
     }
-    renderer.batch.flush();
   });
 }
 

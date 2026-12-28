@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import "./stubs.mjs";
 
 let M, order, mask, renderer;
-const sprite = name => ({ name, destroyed: false, renderable: true, filters: [{}], render() { order.push(this.renderable ? name : `${name} (off)`); } });
+const sprite = name => ({ name, destroyed: false, renderable: true, vertexData: new Float32Array(8), texture: { name, _uvs: { uvsFloat32: new Float32Array(8) } }, calculateVertices() {} });
+class Buffer { constructor(data) { this.data = data; } update() {} }
+class Geometry { buffers = {}; addAttribute(id, buffer) { this.buffers[id] = buffer; return this; } addIndex() { return this; } getBuffer(id) { return this.buffers[id]; } }
+class Mesh { constructor(geometry, shader) { Object.assign(this, { geometry, shader }); } render() { order.push(this.shader.uniforms.uSampler.name); } }
+Object.assign(globalThis.PIXI ??= {}, { Buffer, Geometry, Mesh, Shader: { from: () => ({ uniforms: {} }) }, Texture: { EMPTY: {} } });
 beforeEach(async () => {
   vi.resetModules();
   M = await import("../../scripts/host/vision-mask.js");
@@ -15,7 +19,7 @@ beforeEach(async () => {
 });
 
 describe("sprites drawn sharp into the vision mask", () => {
-  it("left out of the blurred pass and drawn once after it, at the mask's resolution", () => {
+  it("left out of the blurred pass and drawn once after it", () => {
     const token = sprite("token");
     expect(M.hookVisionMask()).toBe(true);
     M.drawSharpInMask([token]);
@@ -23,7 +27,6 @@ describe("sprites drawn sharp into the vision mask", () => {
     mask.render(renderer);
     expect(order).toEqual(["blurred pass", "bind mask", "token"]);
     expect(token.renderable).toBe(false);
-    expect(token.filters[0].resolution).toBe(2);
   });
   it("not drawn again over a mask Foundry keeps as it is", () => {
     M.hookVisionMask();
@@ -70,7 +73,7 @@ it("drawing fails: the tokens go back into the blurred pass, and stay there", ()
   const error = console.error;
   console.error = () => {};
   try {
-    const token = { ...sprite("token"), render() { throw new Error("lost"); } };
+    const token = { ...sprite("token"), calculateVertices() { throw new Error("lost"); } };
     M.hookVisionMask();
     M.drawSharpInMask([token]);
     mask.render(renderer);

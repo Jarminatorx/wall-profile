@@ -34,7 +34,7 @@ import { stripSegment, coveredKey } from "../height-model/edges.js";
 import { groundBehind } from "../height-model/providers.js";
 import { edgeEpoch } from "../host/edge-epoch.js";
 import { revealTexture } from "../host/token-art.js";
-import { hookVisionMask, drawSharpInMask } from "../host/vision-mask.js";
+import { ALPHA_TO_RED, hookVisionMask, drawSharpInMask } from "../host/vision-mask.js";
 import { leanOf } from "../height-model/lean.js";
 import { quality, simplify, QUALITY } from "./quality.js";
 import { EPS, shadowBand, farthestCorner, hiddenBehind } from "../core/geometry.js";
@@ -197,20 +197,12 @@ function planFor(sources) {
 //
 // Each silhouette is a sprite of the token's texture, placed like its mesh,
 // with a tiny filter writing the vision mask's red from the art's alpha.
-// Doubled: at its own half-clear edge pixels the art, faint already, would be
-// dimmed a second time into a dark rim.
 // They're children of the two preview Graphics (which core clears, but not
 // their children), so they're removed at the start of every refresh. The mask
 // is drawn without them and then takes them sharp (host/vision-mask.js); where
 // that isn't possible, both are drawn with it and blurred.
 const silhouettes = [];
 let alphaFilter = null;
-const ALPHA_TO_RED = `varying vec2 vTextureCoord;
-uniform sampler2D uSampler;
-void main(void) {
-  float a = min(1.0, 2.0 * texture2D(uSampler, vTextureCoord).a);
-  gl_FragColor = vec4(a, 0.0, 0.0, a);
-}`;
 
 export function clearSilhouettes() {
   drawSharpInMask([]);
