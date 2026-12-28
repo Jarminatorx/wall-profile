@@ -30,7 +30,9 @@ import { errorOnce } from "../host/log.js";
 import { recordedSpan, sweepObject, recordEye, recordPushed, forgetPushed } from "../height-model/sweeps.js";
 import { isToken } from "../height-model/eye.js";
 import { isPlainWall, ownerSeesUnder } from "../height-model/edges.js";
-import { wallBounds, heightsOn } from "../host/height-flags.js";
+import { heightsOn } from "../host/height-flags.js";
+import { placedWallBounds } from "../height-model/heights.js";
+import { groundBehind } from "../height-model/providers.js";
 import { floorAt, levelOfSweep } from "../height-model/floor.js";
 import { segmentDistance } from "../../node_modules/panel-kit/lib/segment.js";
 import { EPS, pushFactor, pushPoint, farthestCorner } from "../core/geometry.js";
@@ -58,17 +60,18 @@ export function seeUnder(poly) {
   recordEye(poly, eye);
   const box = poly.config.boundingBox;
   const reach = box ? farthestCorner(o, box) : Infinity;
-  const floor = floorAt(levelOfSweep(poly));
+  const level = levelOfSweep(poly), floor = floorAt(level);
   let changed = 0, EdgeCls = null;
   const movedIds = new Set();
   for (const e of [...edges]) {
     if (!isPlainWall(e, o, poly.config.externalRadius ?? 0)) continue;
     if (ownerSeesUnder(e)) continue;
-    const { bottom } = wallBounds(e.object);
+    const { bottom } = placedWallBounds(e.object, level);
     if (!Number.isFinite(bottom)) continue;
     // Only here when it blocks this eye (the height test kept it): eye within
     // [bottom, top]. Eye exactly at the bottom: the wall blocks.
-    const k = pushFactor(eye, floor, bottom);
+    const ground = groundBehind({ o, a: e.a, b: e.b, eye, height: bottom, level }) ?? floor;
+    const k = pushFactor(eye, ground, bottom);
     if (k === null) continue;
     EdgeCls ??= e.constructor;
     // Pushed out past everything this sweep can see: the floor shows all the
