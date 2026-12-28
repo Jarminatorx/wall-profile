@@ -34,6 +34,7 @@ import { stripSegment, coveredKey } from "../height-model/edges.js";
 import { groundBehind } from "../height-model/providers.js";
 import { edgeEpoch } from "../host/edge-epoch.js";
 import { revealTexture } from "../host/token-art.js";
+import { hookVisionMask, drawSharpInMask } from "../host/vision-mask.js";
 import { leanOf } from "../height-model/lean.js";
 import { quality, simplify, QUALITY } from "./quality.js";
 import { EPS, shadowBand, farthestCorner, hiddenBehind } from "../core/geometry.js";
@@ -196,18 +197,23 @@ function planFor(sources) {
 //
 // Each silhouette is a sprite of the token's texture, placed like its mesh,
 // with a tiny filter writing the vision mask's red from the art's alpha.
+// Doubled: at its own half-clear edge pixels the art, faint already, would be
+// dimmed a second time into a dark rim.
 // They're children of the two preview Graphics (which core clears, but not
-// their children), so they're removed at the start of every refresh.
+// their children), so they're removed at the start of every refresh. The mask
+// is drawn without them and then takes them sharp (host/vision-mask.js); where
+// that isn't possible, both are drawn with it and blurred.
 const silhouettes = [];
 let alphaFilter = null;
 const ALPHA_TO_RED = `varying vec2 vTextureCoord;
 uniform sampler2D uSampler;
 void main(void) {
-  float a = texture2D(uSampler, vTextureCoord).a;
+  float a = min(1.0, 2.0 * texture2D(uSampler, vTextureCoord).a);
   gl_FragColor = vec4(a, 0.0, 0.0, a);
 }`;
 
 export function clearSilhouettes() {
+  drawSharpInMask([]);
   // A silhouette whose vision Graphics went with the canvas is already destroyed with it.
   for (const s of silhouettes.splice(0)) if (!s.destroyed) s.destroy();
 }
@@ -217,7 +223,7 @@ function silhouette(token) {
   if (!mesh?.texture) return null;
   alphaFilter ??= new PIXI.Filter(undefined, ALPHA_TO_RED);
   // The art with its small enclosed holes filled (the kit's revealTexture), so a
-  // face's eyes don't turn into dark holes once Foundry blurs the mask.
+  // face's eyes aren't dark holes.
   const art = revealTexture(mesh.texture);
   const s = new PIXI.Sprite(art.texture);
   if (mesh.anchor) s.anchor.set(mesh.anchor.x, mesh.anchor.y);
@@ -233,6 +239,7 @@ export function revealSeenTokens(vision, infos) {
   const targets = [vision.sight.preview, vision.light.mask.preview];
   if (!targets.length || !infos.length) return 0;
   let n = 0;
+  const sharp = [], canBeSharp = hookVisionMask();
   for (const token of canvas.tokens.placeables) {
     if (token.isPreview) continue;
     const c = token.center;
@@ -246,9 +253,13 @@ export function revealSeenTokens(vision, infos) {
       const s = silhouette(token);
       if (!s) break;
       g.addChild(s); silhouettes.push(s); added++;
+      if (!canBeSharp) continue;
+      s.renderable = false;
+      if (g === vision.sight.preview) sharp.push(s);
     }
     if (added) n++;
   }
+  drawSharpInMask(sharp);
   return n;
 }
 
@@ -256,6 +267,7 @@ export function revealSeenTokens(vision, infos) {
 export function refreshVisibilityWrapper(wrapped, ...args) {
   const vision = this.vision;
   clearSilhouettes();
+  hookVisionMask();   // from the first refresh, so ours is drawn before what another module lays over the mask
   let plan = null, infos = [];
   try { if (vision) ({ plan, infos } = planFor(canvas.effects.visionSources.values())); }
   catch (err) { errorOnce("strips.plan", "strips: planning failed; vision keeps the plain height band", err); }
