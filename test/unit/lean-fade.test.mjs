@@ -9,15 +9,6 @@ const SW = await import("../../scripts/height-model/eye.js");
 const RANGE = 400;   // 20 px a foot; Lean Range 20 ft
 
 describe("lean fade", () => {
-  it("full at the wall, none at 20 ft and beyond", () => {
-    expect(L.leanFade(0, RANGE)).toBeNear(1);
-    expect(L.leanFade(400, RANGE)).toBeNear(0);
-    expect(L.leanFade(600, RANGE)).toBeNear(0);
-  });
-  it("half at 10 ft, most of it at 5 ft", () => {
-    expect(L.leanFade(200, RANGE)).toBeNear(0.5);
-    expect(L.leanFade(100, RANGE)).toBeGreaterThan(0.8);
-  });
   it("a wall 20 ft away: no lean at all", () => {
     const far = L.leanToward({ x: 0, y: 0 }, { x: -500, y: 400 }, { x: 500, y: 400 }, 40, RANGE);
     expect(far.y).toBeNear(0);

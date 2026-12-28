@@ -22,6 +22,8 @@
 // or their feet are below the line under a raised wall. Not registered when
 // Alternative Token Visibility is active: it decides token visibility.
 
+import { cutPolygon } from "../../node_modules/panel-kit/lib/cut.js";
+import { eyeLeanPoint } from "../../node_modules/panel-kit/lib/lean.js";
 import { sightEffectsOn, debugOn } from "../host/settings.js";
 import { log, traceChanges, errorOnce } from "../host/log.js";
 import { heightsOn } from "../host/height-flags.js";
@@ -30,13 +32,12 @@ import { floorAt, levelOfSource } from "../height-model/floor.js";
 import { sourceOrigin, sweptEye, pushedEdges } from "../height-model/sweeps.js";
 import { stripSegment, coveredKey } from "../height-model/edges.js";
 import { edgeEpoch } from "../host/edge-epoch.js";
+import { revealTexture } from "../host/token-art.js";
 import { leanOf } from "../height-model/lean.js";
-import { revealTexture } from "./token-reveal.js";
 import { quality, simplify, QUALITY } from "./quality.js";
 import { EPS, shadowBand, farthestCorner, hiddenBehind } from "../core/geometry.js";
-import { eyeLeanPoint, vantageFor } from "../core/lean.js";
+import { vantageFor } from "../core/lean.js";
 import { stripQuads, insideFlat } from "../core/strips.js";
-import { cutPolygon } from "../core/cut.js";
 import { deepFreeze } from "../core/freeze.js";
 
 // A source's los polygon -> { info, epoch, doorIds, covered }: its low walls
@@ -213,7 +214,7 @@ function silhouette(token) {
   const mesh = token.mesh;
   if (!mesh?.texture) return null;
   alphaFilter ??= new PIXI.Filter(undefined, ALPHA_TO_RED);
-  // The art with its small enclosed holes filled (token-reveal.js), so a
+  // The art with its small enclosed holes filled (the kit's revealTexture), so a
   // face's eyes don't turn into dark holes once Foundry blurs the mask.
   const art = revealTexture(mesh.texture);
   const s = new PIXI.Sprite(art.texture);

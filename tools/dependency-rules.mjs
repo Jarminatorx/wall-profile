@@ -19,7 +19,7 @@ export const RULES = {
   rawFlags: `5. Raw flags[MODULE_ID] access appears only in ${SOLE_HOME.rawFlags}.`,
   wraps: `6. libWrapper and direct prototype assignment appear only in ${SOLE_HOME.wraps}.`,
   cycles: "7. No import cycles.",
-  panelKit: "8. core/ takes only the panel kit's lib/, and ui/ alone takes the rest of it."
+  panelKit: "8. Any layer takes the panel kit's lib/, host/ alone its foundry/, and ui/ alone the rest of it."
 };
 
 // Present in Node and in browsers alike, so a file that uses them still loads in a unit test.
@@ -119,6 +119,12 @@ function scan(source) {
   return found;
 }
 
+function mayImport(layer, specifier) {
+  const part = specifier.split(PANEL_KIT)[1];
+  if (part === undefined || part.startsWith("lib/")) return true;
+  return layer === (part.startsWith("foundry/") ? "host" : "ui");
+}
+
 function resolve(from, specifier, known) {
   if (!specifier.startsWith(".") || specifier.includes(PANEL_KIT)) return null;
   const target = posix.normalize(posix.join(posix.dirname(from), specifier));
@@ -165,8 +171,7 @@ export function findBreaches(sources) {
   for (const file of [...known].sort()) {
     const { imports, flags, wraps, globals } = scan(sources[file]);
     const targets = [...imports].sort().map(specifier => resolve(file, specifier, known)).filter(Boolean);
-    const allowed = specifier => layerOf(file) === "ui" || specifier.includes(`${PANEL_KIT}lib/`);
-    breaches.panelKit.push(...[...imports].filter(specifier => specifier.includes(PANEL_KIT) && !allowed(specifier)).map(specifier => `${file} -> ${specifier}`));
+    breaches.panelKit.push(...[...imports].filter(specifier => !mayImport(layerOf(file), specifier)).map(specifier => `${file} -> ${specifier}`));
     for (const target of targets) recordImport(breaches, file, target);
     graph.set(file, new Set(targets));
 

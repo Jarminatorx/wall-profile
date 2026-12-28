@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- **The shadow behind a low wall is dark out to its ends while a token leans over the wall.** With the token close to the wall, floor at both ends of the strip showed as seen, though a token standing there was hidden.
+- Panel kit 4.2.0: rows and sections that the wall window shows or hides slide open and shut. The window keeps its height and scrolls to reach them.
+- Panel kit 4.1.0: Wall Profile and Heightmaps share the code for the lean and for shadows. It looks the same.
+
 ## 2.2.0
 - **The Heights section folds from its title**, and so do Foundry's own sections in the wall and light windows, whichever modules are on.
 - **The wall window edits the wall live.** A height moves its label, sight and light as you type, and saves once you leave the box. Update Wall keeps the changes. The close button and Escape put back what the window opened with. The wall stays on the canvas, so its points can be dragged while the window is open, and a dragged point stays where you left it.

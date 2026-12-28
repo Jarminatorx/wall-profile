@@ -21,6 +21,6 @@ it("builds a zip with the module and every kit file its code imports", () => {
   const { esmodules, languages } = JSON.parse(readFileSync(new URL("../../module.json", import.meta.url), "utf8"));
   for (const path of ["module.json", "LICENSE", ...esmodules, ...languages.map(({ path }) => path)]) expect(entries).toContain(path);
   expect(entries).toContain("packs/check-scenes/CURRENT");
-  for (const path of ["host/index.js", "session/index.js", "lib/settings.js", "foundry/operators.js"]) expect(entries).toContain(`node_modules/panel-kit/${path}`);
+  for (const path of ["host/index.js", "session/index.js", "lib/settings.js", "lib/cut.js", "foundry/operators.js", "foundry/render.js"]) expect(entries).toContain(`node_modules/panel-kit/${path}`);
   expect(entries.filter(forbidden)).toEqual([]);
 });

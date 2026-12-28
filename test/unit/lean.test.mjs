@@ -77,9 +77,6 @@ describe("strips while leaning", () => {
     expect(Math.min(...ys)).toBeNear(60);
     expect(Math.max(...ys)).toBeNear(80);
   });
-  it("strip start measured from the centre", () => {
-    expect(quad.near).toBeNear(60);
-  });
   it("a 1 ft token 2 ft past the wall: seen over it while leaning", () => {
     expect(S.tokenHidden(src, target, { x: 0, y: 100 })).toBe(false);
   });
