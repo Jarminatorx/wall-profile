@@ -7,6 +7,7 @@
 - Panel kit 4.3.0: Foundry's own numbers in the wall and light windows drag sideways, and its range pickers are the kit's slider and box. A drag on a number box saves once, on release.
 - Panel kit 4.2.0: rows and sections that the wall window shows or hides slide open and shut. The window keeps its height and scrolls to reach them.
 - Panel kit 4.1.0: the code for the lean and for shadows comes from the panel kit. It looks the same.
+- **Reset Test takes the check's answer back**, so a check you reset counts as not done.
 
 ## 2.2.0
 - **The Heights section folds from its title**, and so do Foundry's own sections in the wall and light windows, whichever modules are on.
