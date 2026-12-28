@@ -6,7 +6,7 @@
 import { errorOnce } from "../host/log.js";
 import { wrap } from "../host/lib-wrapper.js";
 import { wallBounds, heightsChanged } from "../host/height-flags.js";
-import { drawLabel } from "../ui/wall-label.js";
+import { drawLabel, placeLabel } from "../ui/wall-label.js";
 import { eye } from "../height-model/eye.js";
 import { sweepBounds, blocks } from "../height-model/heights.js";
 import { levelOfSweep } from "../height-model/floor.js";
@@ -192,6 +192,10 @@ export const heights = {
       if (!heightsChanged(changes)) return;
       refreshPerception("sources");
       try { doc.object?.refresh(); } catch (err) { errorOnce("sight.wallRefresh", "a wall failed to redraw; its height label may be stale", err); }
+    }],
+    // Foundry redraws a moved wall without calling its refresh().
+    ["refreshWall", wall => {
+      try { placeLabel(wall); } catch (err) { errorOnce("sight.wallLabel", "a wall's height label failed to follow it", err); }
     }],
     ["activateWallsLayer", refreshWalls]
   ]

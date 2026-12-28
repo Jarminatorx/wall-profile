@@ -25,9 +25,20 @@ export function findLabel(wall) {
   return wall.line?.children.find(c => c.name === LABEL_NAME) ?? null;
 }
 
+function place(label, [x0, y0, x1, y1]) {
+  label.position.set((x0 + x1) / 2, (y0 + y1) / 2);
+  label.angle = uprightAngle(x0, y0, x1, y1);
+}
+
+// Puts a wall's label, if it has one, where the wall is now. Its text stays: the wheel shows heights not saved yet.
+export function placeLabel(wall) {
+  const label = wall.line && !wall.destroyed ? findLabel(wall) : null;
+  if (label) place(label, wall.coords);
+}
+
 // Draws, updates or removes the label on a wall (or the wall window's copy),
-// at the middle of [x0, y0, x1, y1]. Returns whether it is shown.
-export function drawLabel(wall, bounds, [x0, y0, x1, y1]) {
+// at the middle of its coords [x0, y0, x1, y1]. Returns whether it is shown.
+export function drawLabel(wall, bounds, coords) {
   const line = wall.line;
   let label = findLabel(wall);
   if (!labelsShown(bounds)) {
@@ -45,7 +56,6 @@ export function drawLabel(wall, bounds, [x0, y0, x1, y1]) {
   }
   label.style.fill = wall._getWallColor();
   label.text = labelText(bounds);
-  label.position.set((x0 + x1) / 2, (y0 + y1) / 2);
-  label.angle = uprightAngle(x0, y0, x1, y1);
+  place(label, coords);
   return true;
 }

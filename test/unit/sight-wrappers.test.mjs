@@ -340,3 +340,20 @@ describe("labels redrawn when Show Wall Heights, the scene's Advanced Vision or 
     expect(refreshed.at(-1)).toBe("dotted");
   });
 });
+
+describe("a wall that moves takes its label along", () => {
+  const labelled = text => ({ name: L.LABEL_NAME, text, position: { set(x, y) { this.x = x; this.y = y; } }, angle: 0 });
+  it("to its new middle, turned with it, its text left alone", () => {
+    const label = labelled("12 / 0");
+    const moved = { line: { children: [label] }, coords: [100, 200, 100, 400], document: { flags: { "wall-profile": { bottom: 0, top: 10 } } } };
+    hooks.refreshWall.forEach(f => f(moved));
+    expect([label.position.x, label.position.y]).toEqual([100, 300]);
+    expect(label.angle).toBe(90);
+    expect(label.text).toBe("12 / 0");
+  });
+  it("a wall with no label, not drawn yet or already gone: nothing", () => {
+    const label = labelled("10 / 0");
+    for (const w of [{ line: { children: [] }, coords: [0, 0, 1, 1] }, {}, { line: { children: [label] }, destroyed: true, coords: [0, 0, 1, 1] }]) hooks.refreshWall.forEach(f => f(w));
+    expect(label.position.x).toBeUndefined();
+  });
+});
