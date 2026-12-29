@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.2
 - **A token's first height change shows at once.** The first time a token stood up, crouched or changed its Z size, what everyone saw wasn't redrawn: behind a low wall its name could appear without its picture.
 
 ## 2.3.1
